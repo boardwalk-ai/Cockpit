@@ -43,6 +43,8 @@ class OctoNotesModule extends CockpitModule {
 
   @override
   List<RouteBase> routes() => [
+    // The Deck (Organize): saved notebooks, studios and the user's files.
+    GoRoute(path: '/deck', builder: (_, _) => const DeckPage()),
     GoRoute(
       path: '/notes',
       builder: (_, _) => const OctoNotesHomePage(),

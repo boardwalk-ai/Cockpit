@@ -10,8 +10,8 @@ import 'mobile_style.dart';
 import 'study_greeting.dart';
 
 /// Study Studio's home on a phone, centred: the studio to pick up again as
-/// one large mastery ring with Continue and New, the AI's next topic, and
-/// the other studios. Hairlines and space, not cards.
+/// one large mastery ring with Continue and New at its lower corners, the
+/// AI's next topic, and the other studios. Hairlines and space, not cards.
 class StudyHomeMobile extends StatelessWidget {
   const StudyHomeMobile({
     super.key,
@@ -37,7 +37,7 @@ class StudyHomeMobile extends StatelessWidget {
   final int? greetingSeed;
 
   /// The other studios listed under the ring; the rest are in the library.
-  static const listed = 3;
+  static const listed = 5;
 
   @override
   Widget build(BuildContext context) {
@@ -84,18 +84,49 @@ class StudyHomeMobile extends StatelessWidget {
                 style: t.greeting.copyWith(fontSize: 23),
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
+            // The ring, Continue and New tucked in at its lower corners.
             appear(
-              SmPressable(
-                semanticLabel: 'Open ${current.title}',
-                scale: 0.96,
-                onTap: () => context.go('/study/${current.id}'),
-                child: SmRing(
-                  value: current.overallMastery,
-                  size: 170,
-                  stroke: 10,
-                  labelSize: 34,
-                  caption: 'mastered',
+              SizedBox(
+                width: 290,
+                height: 180,
+                child: Stack(
+                  alignment: Alignment.topCenter,
+                  children: [
+                    SmPressable(
+                      semanticLabel: 'Open ${current.title}',
+                      scale: 0.96,
+                      onTap: () => context.go('/study/${current.id}'),
+                      child: SmRing(
+                        value: current.overallMastery,
+                        size: 170,
+                        stroke: 10,
+                        labelSize: 34,
+                        caption: 'mastered',
+                      ),
+                    ),
+                    Positioned(
+                      left: 0,
+                      bottom: 0,
+                      child: _CornerButton(
+                        label: 'Continue',
+                        icon: Icons.play_arrow_rounded,
+                        filled: true,
+                        onTap: () => context.go('/study/${current.id}'),
+                      ),
+                    ),
+                    Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: _CornerButton(
+                        label: 'New',
+                        icon: Icons.add_rounded,
+                        filled: false,
+                        haptic: SmHaptics.thud,
+                        onTap: newStudio,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -119,29 +150,7 @@ class StudyHomeMobile extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 18),
-            appear(
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  _Pill(
-                    label: 'Continue',
-                    icon: Icons.play_arrow_rounded,
-                    filled: true,
-                    onTap: () => context.go('/study/${current.id}'),
-                  ),
-                  const SizedBox(width: 10),
-                  _Pill(
-                    label: 'New',
-                    icon: Icons.add_rounded,
-                    filled: false,
-                    haptic: SmHaptics.thud,
-                    onTap: newStudio,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             appear(_Totals(studios: studios)),
           ],
         ),
@@ -361,8 +370,9 @@ class _NewStudioButton extends StatelessWidget {
   }
 }
 
-class _Pill extends StatelessWidget {
-  const _Pill({
+/// A round button at a corner of the ring, its label under it.
+class _CornerButton extends StatelessWidget {
+  const _CornerButton({
     required this.label,
     required this.icon,
     required this.filled,
@@ -379,37 +389,45 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = SmColors.of(context);
-    final fg = filled ? Colors.white : c.text;
+    final t = SmText.of(context);
     return SmPressable(
       semanticLabel: label,
       haptic: haptic,
+      scale: 0.88,
       onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: filled ? 28 : 20,
-          vertical: 12,
-        ),
-        decoration: BoxDecoration(
-          color: filled ? c.accent : Colors.transparent,
-          borderRadius: BorderRadius.circular(999),
-          border: filled ? null : Border.all(color: c.line),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: fg, size: 19),
-            const SizedBox(width: 4),
-            Text(
-              label,
-              style: TextStyle(
-                fontFamily: SmFonts.heading,
-                color: fg,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 50,
+            height: 50,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: filled ? c.accent : Colors.transparent,
+              border: filled ? null : Border.all(color: c.line),
+              boxShadow: filled
+                  ? [
+                      BoxShadow(
+                        color: c.accent.withValues(alpha: 0.35),
+                        blurRadius: 16,
+                        offset: const Offset(0, 6),
+                      ),
+                    ]
+                  : null,
             ),
-          ],
-        ),
+            child: Icon(icon, color: filled ? Colors.white : c.text, size: 24),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            label,
+            style: t.small.copyWith(
+              fontFamily: SmFonts.heading,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: filled ? c.text : c.muted,
+            ),
+          ),
+        ],
       ),
     );
   }

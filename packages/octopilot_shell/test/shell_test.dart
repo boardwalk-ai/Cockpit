@@ -155,6 +155,34 @@ void main() {
     expect(find.text('What will you do today?'), findsOneWidget);
   });
 
+  testWidgets('away from home the orb waits as a pill; a tap opens voice', (
+    tester,
+  ) async {
+    final h = Harness(account: ada);
+    await h.pump(tester);
+    expect(find.bySemanticsLabel('Ask Octo'), findsNothing, reason: 'home has the orb');
+
+    await tester.tap(find.text('Create'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('GhostWriter'));
+    await tester.pumpAndSettle();
+    expect(find.text('GhostWriter here'), findsOneWidget);
+    expect(find.bySemanticsLabel('Ask Octo'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Ask Octo'));
+    await tester.pumpAndSettle();
+    // Voice mode is open: its orb, and no pill over it.
+    expect(find.byType(VoiceOrb), findsWidgets);
+    expect(find.bySemanticsLabel('Ask Octo'), findsNothing);
+
+    // Back on the page, the pill waits again.
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Ask Octo'), findsOneWidget);
+    // Voice mode's own timers run out.
+    await tester.pump(const Duration(seconds: 10));
+  });
+
   testWidgets('a mode with nothing in it says so', (tester) async {
     await Harness().pump(tester);
     await tester.tap(find.text('Organize'));

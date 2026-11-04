@@ -67,6 +67,26 @@ class OctoNotesApi {
       client.postJson('/v1/devices', {'id': id, 'name': name, 'platform': platform});
   Future<List<dynamic>> deckDestinations() => client.getList('/v1/deck/destinations');
 
+  /// The Deck's shelf: saved notebooks and the user's own files.
+  Future<List<dynamic>> deckItems() => client.getList('/v1/deck/items');
+
+  /// Puts a notebook on the Deck ([ref] = course id, or `loose`).
+  Future<Map<String, dynamic>> saveNotebookToDeck(String ref, String title) =>
+      client.postJson('/v1/deck/notebooks', {'ref': ref, 'title': title});
+
+  Future<Map<String, dynamic>> uploadToDeck(List<int> bytes, String filename, String contentType) =>
+      client.postFile('/v1/deck/files', bytes, filename, contentType);
+
+  /// A short-lived link to open a file on the Deck: `{url, expiresIn}`.
+  Future<Map<String, dynamic>> deckFileLink(String id) => client.getJson('/v1/deck/items/$id/link');
+
+  Future<void> removeFromDeck(String id) => client.delete('/v1/deck/items/$id');
+
+  /// Notes that match [query] across every lecture, best first:
+  /// `{items: [{sessionId, sessionTitle, label, excerpt, openPath, score}]}`.
+  Future<Map<String, dynamic>> searchNotes(String query, {int limit = 5}) =>
+      client.postJson('/v1/deck/search', {'query': query, 'limit': limit});
+
   // ── Recording on another phone (pairing) ──────────────────────────────────
   /// The receiver (this device, where the session is worked on) asks for a code.
   Future<Pairing> createPairing(String receiverDeviceId) async =>
@@ -95,8 +115,24 @@ class OctoNotesApi {
   Future<Map<String, dynamic>> blockFromSource(String sessionId, String kind, String sourceId, {String? afterBlockId}) =>
       client.postJson('/v1/sessions/$sessionId/blocks/from-source', {'kind': kind, 'sourceId': sourceId, 'afterBlockId': ?afterBlockId});
   Future<Map<String, dynamic>> inkPages(String sessionId) => client.getJson('/v1/sessions/$sessionId/ink/pages');
-  Future<Map<String, dynamic>> addInkPage(String sessionId, {String? id, String background = 'blank'}) =>
-      client.postJson('/v1/sessions/$sessionId/ink/pages', {'id': id ?? newId(), 'background': background});
+  Future<Map<String, dynamic>> addInkPage(String sessionId, {String? id, String background = 'blank', String? backgroundRef}) =>
+      client.postJson('/v1/sessions/$sessionId/ink/pages',
+          {'id': id ?? newId(), 'background': background, 'backgroundRef': ?backgroundRef});
+
+  /// Makes a page a picture to write on (`<material id>:<page>`), or plain again.
+  Future<Map<String, dynamic>> setInkPageBackground(String pageId, String background, {String? backgroundRef}) =>
+      client.patchJson('/v1/ink/pages/$pageId', {'background': background, 'backgroundRef': ?backgroundRef});
+
+  /// A photo or a PDF for the session, through the API (multipart).
+  Future<Map<String, dynamic>> uploadMaterial(String sessionId, List<int> bytes, String filename, String contentType) =>
+      client.postFile('/v1/sessions/$sessionId/materials', bytes, filename, contentType);
+
+  /// The pages the server made of a material: `{number, hasImage, …}`.
+  Future<List<dynamic>> materialPages(String materialId) => client.getList('/v1/materials/$materialId/pages');
+
+  /// A short-lived link to a material page's picture: `{url, expiresIn}`.
+  Future<Map<String, dynamic>> materialPageImage(String materialId, int page) =>
+      client.getJson('/v1/materials/$materialId/pages/$page/image');
   Future<Map<String, dynamic>> strokeOps(String pageId, List<Map<String, dynamic>> ops, {String? deviceId}) =>
       client.postJson('/v1/ink/pages/$pageId/ops', {'deviceId': ?deviceId, 'ops': ops});
   Future<Map<String, dynamic>> inkStrokes(String pageId) => client.getJson('/v1/ink/pages/$pageId/strokes');
@@ -111,6 +147,14 @@ class OctoNotesApi {
       client.postJson('/v1/ink/pages/$pageId/recognitions', {'strokeIds': strokeIds, 'text': text, 'confidence': confidence});
   Future<Map<String, dynamic>> recognizeInk(String pageId, List<String> strokeIds) =>
       client.postJson('/v1/ink/pages/$pageId/recognize', {'strokeIds': strokeIds});
+
+  /// Spelling and grammar fixes for a line read from handwriting (free).
+  Future<Map<String, dynamic>> proofreadInk(String recognitionId) =>
+      client.postJson('/v1/ink/recognitions/$recognitionId/proofread');
+
+  /// The line's text as the student corrected it, with the fixes still open.
+  Future<Map<String, dynamic>> correctInkLine(String recognitionId, String text, List<Map<String, dynamic>> fixes) =>
+      client.patchJson('/v1/ink/recognitions/$recognitionId', {'status': 'corrected', 'text': text, 'fixes': fixes});
 
   // ── Capture + transcript ──────────────────────────────────────────────────
   Future<Map<String, dynamic>> startRecording(String sessionId, String deviceId,
@@ -166,6 +210,10 @@ class OctoNotesApi {
       client.postJson('/v1/ai/suggestions/$id/apply', {'mode': mode, 'selection': ?selection, 'baseRevision': ?baseRevision});
   Stream<SseEvent> command(String sessionId, String command, {List<Map<String, dynamic>> contexts = const []}) =>
       client.sse('/v1/sessions/$sessionId/ai/command', {'command': command, 'contexts': contexts});
+
+  /// Puts a finished AI answer into the notes, below [afterBlockId] (or at the end).
+  Future<Map<String, dynamic>> insertAiRun(String runId, {String? afterBlockId}) =>
+      client.postJson('/v1/ai/runs/$runId/insert', {'mode': 'insertBelow', 'afterBlockId': ?afterBlockId});
   Stream<SseEvent> summarize(String sessionId) => client.sse('/v1/sessions/$sessionId/summarize');
   Stream<SseEvent> research(String sessionId, String question, {String scope = 'courseFirst', String depth = 'standard'}) =>
       client.sse('/v1/sessions/$sessionId/research', {'question': question, 'scope': scope, 'depth': depth});

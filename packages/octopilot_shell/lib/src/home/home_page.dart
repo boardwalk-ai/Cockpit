@@ -45,6 +45,20 @@ class _ShellHomePageState extends State<ShellHomePage> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _focus.requestFocus());
   }
 
+  /// "Open OctoNotes" opens it; anything else goes to the chat.
+  Future<void> _send(String text) async {
+    final services = ShellScope.of(context);
+    final opened = await services.openPlace(context, text, leave: () => _focus.unfocus());
+    if (!mounted) return;
+    if (opened == null) {
+      services.conversation.send(text);
+    } else if (opened.startsWith("I couldn't")) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(behavior: SnackBarBehavior.floating, content: Text(opened)),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final services = ShellScope.of(context);
@@ -141,7 +155,7 @@ class _ShellHomePageState extends State<ShellHomePage> {
                                 key: const ValueKey('composer'),
                                 focusNode: _focus,
                                 replying: conversation.replying,
-                                onSend: conversation.send,
+                                onSend: _send,
                                 onStop: conversation.stop,
                                 onVoice: () {
                                   setState(() => _typing = false);

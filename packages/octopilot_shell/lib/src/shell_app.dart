@@ -11,6 +11,7 @@ import 'settings/settings_page.dart';
 import 'shell_models.dart';
 import 'shell_scope.dart';
 import 'shell_theme.dart';
+import 'voice/ai_dock.dart';
 import 'voice/voice_page.dart';
 
 /// The shell's own screens: Home (`/`), a mode's Library (`/mode/:mode`),
@@ -64,7 +65,11 @@ class OctopilotShellApp extends StatefulWidget {
     this.initialLocation = '/',
     this.textScale = 0.92,
     this.overlay,
+    this.aiDock = true,
   });
+
+  /// The AI orb's pill at the foot of every page but Home.
+  final bool aiDock;
 
   final ShellServices services;
   final List<RouteBase> moduleRoutes;
@@ -129,7 +134,22 @@ class _OctopilotShellAppState extends State<OctopilotShellApp> {
             ),
             child: ShellScope(
               services: widget.services,
-              child: widget.overlay?.call(context, child!) ?? child!,
+              child: Stack(
+                alignment: Alignment.topLeft,
+                children: [
+                  Positioned.fill(
+                    child: widget.overlay?.call(context, child!) ?? child!,
+                  ),
+                  // The AI orb as a glowing pill on every page but Home.
+                  if (widget.aiDock)
+                    Positioned.fill(
+                      child: ValueListenableBuilder(
+                        valueListenable: widget.services.voiceId,
+                        builder: (_, _, _) => ShellAiDock(router: _router),
+                      ),
+                    ),
+                ],
+              ),
             ),
           );
         },

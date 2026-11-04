@@ -109,11 +109,44 @@ class _OctopilotAppState extends ConsumerState<OctopilotApp> {
     (
       const ShellModuleEntry(
         id: 'octo_notes',
-        mode: ShellMode.organize,
+        mode: ShellMode.create,
         title: 'OctoNotes',
         description: 'Notes that organise themselves.',
         icon: Icons.sticky_note_2_outlined,
         path: '/notes',
+      ),
+      null,
+    ),
+    // Saved files: The Deck.
+    (
+      const ShellModuleEntry(
+        id: 'the_deck',
+        mode: ShellMode.organize,
+        title: 'The Deck',
+        description: 'Saved notebooks, studios and your files.',
+        icon: Icons.folder_copy_outlined,
+        path: '/deck',
+      ),
+      null,
+    ),
+    // Organize, coming next: no path yet, so they show as "Soon".
+    (
+      const ShellModuleEntry(
+        id: 'calendar',
+        mode: ShellMode.organize,
+        title: 'Calendar',
+        description: 'Classes, deadlines and exams.',
+        icon: Icons.calendar_month_outlined,
+      ),
+      null,
+    ),
+    (
+      const ShellModuleEntry(
+        id: 'study_planner',
+        mode: ShellMode.organize,
+        title: 'Study Planner',
+        description: 'A plan for when to study what.',
+        icon: Icons.event_note_outlined,
       ),
       null,
     ),
@@ -145,6 +178,8 @@ class _OctopilotAppState extends ConsumerState<OctopilotApp> {
     onSignOut: _auth.enabled ? _signOut : null,
     // Needs the account-deletion endpoint.
     onDeleteAccount: (context) async => _soon(context),
+    // "Open my Krebs cycle notes": a notebook by name, else the notes search.
+    findNote: (query) => ref.read(octoNoteFinderProvider)(query),
   );
 
   @override

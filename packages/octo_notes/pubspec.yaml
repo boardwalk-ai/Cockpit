@@ -26,6 +26,7 @@ dependencies:
   mobile_scanner: ^7.4.2
   record: ^7.1.2
   image_picker: ^1.2.4
+  file_picker: ^8.1.6
   flutter_foreground_task: ^11.0.3
   http_parser: ^4.1.2
   url_launcher: ^6.3.3

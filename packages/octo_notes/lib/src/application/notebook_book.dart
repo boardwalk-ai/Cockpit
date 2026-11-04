@@ -130,10 +130,12 @@ Future<BookChapter> _chapter(OctoNotesApi api, NotesSession s) async {
       final text = (x['text'] as String? ?? '').trim();
       if (text.isEmpty) continue;
       final formula = text.length > 4 && text.startsWith(r'$$') && text.endsWith(r'$$');
+      // The lecturer's words quoted onto the page with Magic Pencil.
+      final quote = text.length > 2 && text.startsWith('“') && text.endsWith('”');
       extras.add(BookItem(
         id: 'r${x['id']}',
-        kind: formula ? 'formula' : 'pen',
-        text: formula ? text.substring(2, text.length - 2) : text,
+        kind: formula ? 'formula' : (quote ? 'quote' : 'pen'),
+        text: formula || quote ? text.substring(quote ? 1 : 2, text.length - (quote ? 1 : 2)) : text,
         atMs: since(x['createdAt'] as String?),
       ));
     }

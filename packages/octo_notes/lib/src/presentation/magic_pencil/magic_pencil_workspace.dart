@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui' show PointMode;
+import 'dart:ui' show ImageFilter, PointMode;
 
 import 'package:cockpit_ui/cockpit_ui.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../application/ink_sync.dart';
 import '../../data/api/notes_api_client.dart';
@@ -406,11 +408,23 @@ class _InkCanvas extends StatefulWidget {
     required this.notes,
     required this.onSwitchToTypewriter,
     this.onFormula,
+    this.onAskAi,
+    this.snapHighlight,
+    this.pageImage,
   });
   final InkController ink;
 
+  /// The picture under a photo or PDF page's ink.
+  final Widget Function(InkPage page)? pageImage;
+
   /// Reads the selection as a formula (a saved page only).
   final ValueChanged<List<Stroke>>? onFormula;
+
+  /// Asks AI about the selection (a saved page only).
+  final VoidCallback? onAskAi;
+
+  /// Lays a finished highlighter stroke along the line it covers.
+  final Stroke Function(Stroke)? snapHighlight;
   final NotesController notes;
   final VoidCallback onSwitchToTypewriter;
 
@@ -418,7 +432,79 @@ class _InkCanvas extends StatefulWidget {
   State<_InkCanvas> createState() => _InkCanvasState();
 }
 
-class _InkCanvasState extends State<_InkCanvas> {
+class _InkCanvasState extends State<_InkCanvas> with SingleTickerProviderStateMixin {
+  // A highlighter stroke settling onto its line: the drawn points ease into
+  // the neat band, then the band is kept.
+  late final AnimationController _settle = AnimationController(vsync: this, duration: const Duration(milliseconds: 520))
+    ..addListener(() => setState(() {}))
+    ..addStatusListener((s) {
+      if (s == AnimationStatus.completed) _settled();
+    });
+  List<Offset> _settleFrom = const [], _settleTo = const [];
+  double _settleFromWidth = 0;
+  Stroke? _settling;
+
+  @override
+  void dispose() {
+    if (_settling != null) ink.addStroke(_settling!);
+    _settle.dispose();
+    super.dispose();
+  }
+
+  void _settled() {
+    final s = _settling;
+    _settling = null;
+    if (s != null) ink.addStroke(s);
+  }
+
+  /// [n] points evenly spaced along [pts].
+  static List<Offset> _resample(List<Offset> pts, int n) {
+    if (pts.length < 2) return List.filled(n, pts.isEmpty ? Offset.zero : pts.first);
+    final seg = <double>[0];
+    for (var i = 1; i < pts.length; i++) {
+      seg.add(seg.last + (pts[i] - pts[i - 1]).distance);
+    }
+    final total = seg.last;
+    var j = 1;
+    return [
+      for (var k = 0; k < n; k++)
+        () {
+          final d = total * k / (n - 1);
+          while (j < pts.length - 1 && seg[j] < d) {
+            j++;
+          }
+          final span = seg[j] - seg[j - 1];
+          final t = span == 0 ? 0.0 : ((d - seg[j - 1]) / span).clamp(0.0, 1.0);
+          return Offset.lerp(pts[j - 1], pts[j], t)!;
+        }(),
+    ];
+  }
+
+  /// The settling stroke at this moment, for the painter.
+  List<Offset> get _settleNow {
+    final t = Curves.easeOutCubic.transform(_settle.value);
+    return [for (var i = 0; i < _settleFrom.length; i++) Offset.lerp(_settleFrom[i], _settleTo[i], t)!];
+  }
+
+  void _addHighlight(Stroke drawn) {
+    final snapped = widget.snapHighlight?.call(drawn) ?? drawn;
+    if (identical(snapped, drawn)) {
+      ink.addStroke(drawn);
+      return;
+    }
+    if (_settling != null) _settled();
+    HapticFeedback.selectionClick();
+    const n = 32;
+    _settleFrom = _resample(drawn.points, n);
+    _settleTo = _resample(snapped.points, n);
+    // Keep the direction it was drawn in.
+    if ((_settleFrom.first - _settleTo.last).distance < (_settleFrom.first - _settleTo.first).distance) {
+      _settleTo = _settleTo.reversed.toList();
+    }
+    _settleFromWidth = drawn.width;
+    _settling = snapped;
+    _settle.forward(from: 0);
+  }
   // The finger that draws; a second finger means a pinch, not a stroke.
   final Set<int> _fingers = {};
   int? _drawer;
@@ -540,9 +626,14 @@ class _InkCanvasState extends State<_InkCanvas> {
 
   void _up(PointerUpEvent e) {
     switch (ink.tool) {
+      case InkTool.highlighter:
+        if (_current.length > 1) _addHighlight(_stroke(_current, _pressures, ink.tool));
+        setState(() {
+          _current = [];
+          _pressures = [];
+        });
       case InkTool.pen:
       case InkTool.pencil:
-      case InkTool.highlighter:
         if (_current.length > 1) {
           ink.addStroke(_stroke(_current, _pressures, ink.tool));
         }
@@ -612,9 +703,17 @@ class _InkCanvasState extends State<_InkCanvas> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final sel = ink.selectionBounds;
+    final picture = ink.page.hasImage ? widget.pageImage?.call(ink.page) : null;
     return ClipRect(
       child: Stack(
         children: [
+          if (picture != null)
+            Positioned.fill(
+              child: ColoredBox(
+                color: scheme.surfaceContainerLowest,
+                child: IgnorePointer(child: picture),
+              ),
+            ),
           Positioned.fill(
             child: Listener(
               behavior: HitTestBehavior.opaque,
@@ -629,16 +728,19 @@ class _InkCanvasState extends State<_InkCanvas> {
                 child: CustomPaint(
                   painter: _InkPainter(
                     page: ink.page,
-                    current: _current,
-                    currentTool: ink.tool,
-                    currentColor: ink.color,
-                    currentWidth: ink.width,
+                    current: _settling != null ? _settleNow : _current,
+                    currentTool: _settling != null ? InkTool.highlighter : ink.tool,
+                    currentColor: _settling?.color ?? ink.color,
+                    currentWidth: _settling != null
+                        ? _settleFromWidth + (_settling!.width - _settleFromWidth) * Curves.easeOutCubic.transform(_settle.value)
+                        : ink.width,
                     lasso: _lasso,
                     selectionBounds: sel,
                     selectedIds: ink.selected,
                     surface: scheme.surfaceContainerLowest,
                     grid: scheme.outlineVariant,
                     accent: scheme.primary,
+                    paper: picture == null,
                   ),
                   child: const SizedBox.expand(),
                 ),
@@ -650,7 +752,7 @@ class _InkCanvasState extends State<_InkCanvas> {
             Positioned(
               left: sel.left.clamp(0, 10000),
               top: (sel.top - 52).clamp(0, 10000),
-              child: _LiveLassoMenu(ink: ink, onFormula: widget.onFormula),
+              child: _LiveLassoMenu(ink: ink, onFormula: widget.onFormula, onAskAi: widget.onAskAi),
             ),
           if (sel != null && !ink.live) ...[
             Positioned(
@@ -702,9 +804,10 @@ class _InkCanvasState extends State<_InkCanvas> {
 
 /// The lasso on a saved page: what's real for a selection.
 class _LiveLassoMenu extends StatelessWidget {
-  const _LiveLassoMenu({required this.ink, this.onFormula});
+  const _LiveLassoMenu({required this.ink, this.onFormula, this.onAskAi});
   final InkController ink;
   final ValueChanged<List<Stroke>>? onFormula;
+  final VoidCallback? onAskAi;
 
   @override
   Widget build(BuildContext context) {
@@ -736,6 +839,16 @@ class _LiveLassoMenu extends StatelessWidget {
                 icon: const Icon(Icons.functions_rounded, size: 18),
                 label: const Text('Read as formula'),
               ),
+            ),
+          if (onAskAi != null)
+            TextButton.icon(
+              onPressed: () {
+                HapticFeedback.selectionClick();
+                onAskAi!();
+              },
+              style: TextButton.styleFrom(foregroundColor: const Color(0xFFE8B84B)),
+              icon: const Icon(Icons.auto_awesome_rounded, size: 17),
+              label: const Text('Ask AI'),
             ),
           action(Icons.copy_rounded, 'Duplicate', ink.duplicateSelection),
           action(Icons.delete_outline_rounded, 'Delete', ink.deleteSelection),
@@ -905,8 +1018,11 @@ class _InkPainter extends CustomPainter {
     required this.surface,
     required this.grid,
     required this.accent,
+    this.paper = true,
   });
 
+  /// Paint the paper; false when a picture lies under the ink.
+  final bool paper;
   final InkPage page;
   final List<Offset> current;
   final InkTool currentTool;
@@ -921,8 +1037,10 @@ class _InkPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = surface);
-    _paintBackground(canvas, size);
+    if (paper) {
+      canvas.drawRect(Offset.zero & size, Paint()..color = surface);
+      _paintBackground(canvas, size);
+    }
 
     for (final s in page.strokes) {
       _paintStroke(canvas, s);
@@ -997,6 +1115,20 @@ class _InkPainter extends CustomPainter {
 
 /// Shared stroke rendering (used by canvas + thumbnails).
 void _paintStroke(Canvas canvas, Stroke s, {bool thumbnail = false}) {
+  if (s.isQuote) {
+    final at = s.points.isNotEmpty ? s.points.first : Offset.zero;
+    final tp = quotePainter(s);
+    canvas.drawLine(
+      at.translate(-quoteRuleGap, 3),
+      at.translate(-quoteRuleGap, tp.height - 3),
+      Paint()
+        ..color = const Color(0xFFE8B84B)
+        ..strokeWidth = 2,
+    );
+    tp.paint(canvas, at);
+    tp.dispose();
+    return;
+  }
   if (s.tool == InkTool.text) {
     final tp = TextPainter(
       text: TextSpan(
@@ -1382,6 +1514,7 @@ class PhoneMagicPencil extends StatefulWidget {
 class _PhoneMagicPencilState extends State<PhoneMagicPencil> {
   InkController get ink => widget.ink;
   final _zoom = TransformationController();
+  final _ai = GlobalKey<_PencilAiState>();
   int _fingers = 0;
   bool _notesOpen = false;
   int _lineCount = 0;
@@ -1413,6 +1546,70 @@ class _PhoneMagicPencilState extends State<PhoneMagicPencil> {
     _zoom.value = Matrix4.identity();
   }
 
+  /// What's happening with a picture on its way in, over the page.
+  String? _busy;
+
+  void _say(String msg) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(behavior: SnackBarBehavior.floating, content: Text(msg)));
+  }
+
+  /// "Add page": paper, or a photo or PDF to write on.
+  Future<void> _newPage() async {
+    HapticFeedback.mediumImpact();
+    final sync = widget.sync;
+    final kind = await showModalBottomSheet<_NewPage>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (_) => _NewPageSheet(online: sync?.api != null),
+    );
+    if (kind == null || !mounted) return;
+    _fitPage();
+    switch (kind) {
+      case _NewPage.blank:
+        ink.addPage();
+      case _NewPage.camera:
+      case _NewPage.photos:
+        final shot = await ImagePicker().pickImage(
+          source: kind == _NewPage.camera ? ImageSource.camera : ImageSource.gallery,
+          maxWidth: 2400,
+          imageQuality: 85,
+        );
+        if (shot == null) return;
+        final bytes = await shot.readAsBytes();
+        if (sync == null) {
+          ink.addPage(localImage: bytes);
+          return;
+        }
+        try {
+          await sync.addPhotoPage(bytes, filename: shot.name.toLowerCase().endsWith('.png') ? 'page.png' : 'page.jpg');
+          unawaited(HapticFeedback.mediumImpact());
+        } on Object catch (e) {
+          _say(e is NotesApiException ? e.message : "Couldn't keep that photo with the session. It's on this page for now.");
+        }
+      case _NewPage.pdf:
+        if (sync == null) return;
+        final picked = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: const ['pdf'], withData: true);
+        final file = picked?.files.singleOrNull;
+        final bytes = file?.bytes;
+        if (file == null || bytes == null) return;
+        setState(() => _busy = 'Uploading the PDF…');
+        try {
+          final n = await sync.addPdfPages(bytes, filename: file.name, onProgress: (s) {
+            if (mounted) setState(() => _busy = s);
+          });
+          unawaited(HapticFeedback.mediumImpact());
+          _say(n == 1 ? 'The page is ready to write on.' : '$n pages are ready to write on.');
+        } on Object catch (e) {
+          unawaited(HapticFeedback.heavyImpact());
+          _say(e is NotesApiException ? e.message : '$e'.replaceFirst('Bad state: ', ''));
+        } finally {
+          if (mounted) setState(() => _busy = null);
+        }
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -1441,8 +1638,11 @@ class _PhoneMagicPencilState extends State<PhoneMagicPencil> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final sync = widget.sync;
     return Scaffold(
       backgroundColor: scheme.surfaceContainerLowest,
+      // The keyboard lifts the AI pill; the page stays where it is.
+      resizeToAvoidBottomInset: false,
       body: AnimatedBuilder(
         animation: ink,
         builder: (context, _) => SafeArea(
@@ -1469,7 +1669,10 @@ class _PhoneMagicPencilState extends State<PhoneMagicPencil> {
                       Positioned.fill(
                         // One finger draws; two pinch to zoom and move the page.
                         child: Listener(
-                          onPointerDown: (_) => setState(() => _fingers++),
+                          onPointerDown: (_) {
+                            _ai.currentState?.collapse();
+                            setState(() => _fingers++);
+                          },
                           onPointerUp: (_) => setState(() => _fingers = math.max(0, _fingers - 1)),
                           onPointerCancel: (_) => setState(() => _fingers = math.max(0, _fingers - 1)),
                           child: InteractiveViewer(
@@ -1483,7 +1686,10 @@ class _PhoneMagicPencilState extends State<PhoneMagicPencil> {
                                 ink: ink,
                                 notes: widget.notes,
                                 onSwitchToTypewriter: widget.onClose,
-                                onFormula: widget.sync == null ? null : _formula,
+                                onFormula: sync == null ? null : _formula,
+                                onAskAi: sync == null ? null : () => _ai.currentState?.open(selection: true),
+                                snapHighlight: sync == null ? null : (s) => sync.snapHighlight(ink.page, s),
+                                pageImage: (p) => _PageImage(key: ValueKey(p.id), page: p, sync: sync),
                               ),
                             ),
                           ),
@@ -1492,6 +1698,29 @@ class _PhoneMagicPencilState extends State<PhoneMagicPencil> {
                       if (widget.top != null)
                         Positioned(left: CockpitSpacing.sm, right: CockpitSpacing.sm, top: CockpitSpacing.sm, child: widget.top!),
                       Positioned(left: CockpitSpacing.sm, bottom: CockpitSpacing.sm, child: _ZoomPill(zoom: _zoom, onFit: _fitPage)),
+                      // A PDF being turned into pages.
+                      Positioned(
+                        top: 52,
+                        left: 0,
+                        right: 0,
+                        child: Center(
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 420),
+                            transitionBuilder: (c, a) => FadeTransition(
+                              opacity: a,
+                              child: SlideTransition(
+                                position: Tween(begin: const Offset(0, -0.4), end: Offset.zero).animate(CurvedAnimation(parent: a, curve: Curves.easeOutCubic)),
+                                child: c,
+                              ),
+                            ),
+                            child: _busy == null
+                                ? const SizedBox.shrink()
+                                : _BusyPill(key: ValueKey(_busy), text: _busy!),
+                          ),
+                        ),
+                      ),
+                      if (sync != null)
+                        _PencilAi(key: _ai, sync: sync, drawing: _fingers > 0),
                       if (widget.sync != null)
                         _NotesDrawer(
                           sync: widget.sync!,
@@ -1540,10 +1769,7 @@ class _PhoneMagicPencilState extends State<PhoneMagicPencil> {
                   _RailButton(
                     icon: Icons.note_add_outlined,
                     tooltip: 'Add page',
-                    onTap: () {
-                      HapticFeedback.mediumImpact();
-                      ink.addPage();
-                    },
+                    onTap: _newPage,
                   ),
                   _RailButton(
                     icon: Icons.keyboard_arrow_up_rounded,
@@ -1841,6 +2067,8 @@ class _NotesDrawer extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final lines = sync.linesOf(page);
+    final lit = sync.highlightedOn(page);
+    final fixes = sync.fixCount(page);
     const curve = Curves.easeOutCubic;
     const d = Duration(milliseconds: 420);
     String time(DateTime t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
@@ -1870,6 +2098,28 @@ class _NotesDrawer extends StatelessWidget {
                           if (sync.reading) const SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 1.6)),
                         ],
                       ),
+                      AnimatedSize(
+                        duration: d,
+                        curve: curve,
+                        child: fixes == 0
+                            ? const SizedBox(width: double.infinity)
+                            : Align(
+                                alignment: Alignment.centerLeft,
+                                child: TextButton.icon(
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: _gold,
+                                    padding: EdgeInsets.zero,
+                                    visualDensity: VisualDensity.compact,
+                                  ),
+                                  onPressed: () {
+                                    HapticFeedback.mediumImpact();
+                                    unawaited(sync.acceptAll(page));
+                                  },
+                                  icon: const Icon(Icons.auto_fix_high_rounded, size: 16),
+                                  label: Text('Fix all ($fixes)'),
+                                ),
+                              ),
+                      ),
                       const SizedBox(height: 8),
                       Expanded(
                         child: lines.isEmpty
@@ -1891,12 +2141,14 @@ class _NotesDrawer extends StatelessWidget {
                                       ),
                                       child: Padding(
                                         padding: const EdgeInsets.symmetric(vertical: 7),
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            _LineText(text: l.text, style: theme.textTheme.bodyMedium),
-                                            Text(time(l.at), style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant)),
-                                          ],
+                                        child: _DrawerLine(
+                                          line: l,
+                                          highlighted: lit.contains(l),
+                                          time: time(l.at),
+                                          onAccept: (f) {
+                                            HapticFeedback.selectionClick();
+                                            unawaited(sync.acceptFix(l, f));
+                                          },
                                         ),
                                       ),
                                     ),
@@ -1958,6 +2210,786 @@ class _NotesDrawer extends StatelessWidget {
   }
 }
 
+
+// ===========================================================================
+// Pictures to write on: a photo or a PDF page under the ink.
+// ===========================================================================
+
+enum _NewPage { blank, camera, photos, pdf }
+
+/// "New page": paper, a photo taken now, one from the gallery, or a PDF.
+class _NewPageSheet extends StatelessWidget {
+  const _NewPageSheet({required this.online});
+
+  /// PDFs are turned into pages on the server.
+  final bool online;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    const gold = Color(0xFFE8B84B);
+    final options = [
+      (_NewPage.blank, Icons.description_outlined, 'Blank', false),
+      (_NewPage.camera, Icons.photo_camera_outlined, 'Take a photo', true),
+      (_NewPage.photos, Icons.photo_library_outlined, 'From photos', true),
+      if (online) (_NewPage.pdf, Icons.picture_as_pdf_outlined, 'PDF pages', true),
+    ];
+    return SafeArea(
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+        padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
+        decoration: BoxDecoration(
+          color: scheme.surface,
+          borderRadius: BorderRadius.circular(26),
+          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 30, offset: const Offset(0, 10))],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('New page', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 2),
+            Text('Write on paper, or on a photo or PDF.', style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                for (final (i, (kind, icon, label, picture)) in options.indexed) ...[
+                  if (i > 0) const SizedBox(width: 10),
+                  Expanded(
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween(begin: 0, end: 1),
+                      duration: Duration(milliseconds: 480 + i * 90),
+                      curve: Curves.easeOutCubic,
+                      builder: (_, t, child) => Opacity(
+                        opacity: t,
+                        child: Transform.translate(offset: Offset(0, (1 - t) * 14), child: child),
+                      ),
+                      child: Material(
+                        color: scheme.surfaceContainerHigh,
+                        borderRadius: BorderRadius.circular(18),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(18),
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            Navigator.of(context).pop(kind);
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 6),
+                            child: Column(
+                              children: [
+                                Icon(icon, size: 24, color: picture ? gold : scheme.onSurface),
+                                const SizedBox(height: 6),
+                                Text(label,
+                                    textAlign: TextAlign.center,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.labelMedium),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The picture under the ink: laid on the page like a print, coming into
+/// focus as it arrives. "Original kept" says the picture itself is never
+/// drawn on.
+class _PageImage extends StatefulWidget {
+  const _PageImage({super.key, required this.page, this.sync});
+  final InkPage page;
+  final InkSync? sync;
+
+  @override
+  State<_PageImage> createState() => _PageImageState();
+}
+
+class _PageImageState extends State<_PageImage> {
+  Future<String?>? _url;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  void _load() {
+    final p = widget.page;
+    if (p.localImage == null && p.imageRef != null) _url = widget.sync?.imageUrl(p);
+  }
+
+  Widget _reveal(Widget image, bool ready) => TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: ready ? 1 : 0),
+        duration: const Duration(milliseconds: 1100),
+        curve: Curves.easeOutCubic,
+        builder: (_, t, child) => Opacity(
+          opacity: t,
+          child: Transform.scale(
+            scale: 1.04 - 0.04 * t,
+            child: ImageFiltered(
+              imageFilter: ImageFilter.blur(sigmaX: (1 - t) * 8, sigmaY: (1 - t) * 8),
+              child: child,
+            ),
+          ),
+        ),
+        child: image,
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final local = widget.page.localImage;
+    Widget frame(Widget image) => Padding(
+          padding: const EdgeInsets.fromLTRB(16, 44, 16, 16),
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(6),
+                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.22), blurRadius: 18, offset: const Offset(0, 6))],
+              ),
+              child: ClipRRect(borderRadius: BorderRadius.circular(6), child: image),
+            ),
+          ),
+        );
+    Widget fromFrames(Image image) => Image(
+          image: image.image,
+          fit: BoxFit.contain,
+          gaplessPlayback: true,
+          frameBuilder: (_, child, frame, sync) => _reveal(child, sync || frame != null),
+          errorBuilder: (_, _, _) => _missing(scheme),
+        );
+
+    final Widget body;
+    if (local != null) {
+      body = frame(fromFrames(Image.memory(local)));
+    } else {
+      body = FutureBuilder<String?>(
+        future: _url,
+        builder: (_, snap) {
+          final url = snap.data;
+          if (snap.hasError) return _missing(scheme);
+          if (url == null) return Center(child: _BusyPill(text: 'Opening the page…', quiet: true));
+          return frame(fromFrames(Image.network(url)));
+        },
+      );
+    }
+    return Stack(
+      children: [
+        Positioned.fill(child: body),
+        Positioned(
+          right: 22,
+          bottom: 22,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+            decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.5), borderRadius: BorderRadius.circular(99)),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.image_outlined, size: 13, color: Colors.white),
+                SizedBox(width: 5),
+                Text('Original kept', style: TextStyle(color: Colors.white, fontSize: 11)),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _missing(ColorScheme scheme) => Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.broken_image_outlined, color: scheme.onSurfaceVariant),
+            const SizedBox(height: 6),
+            Text("Couldn't open the picture", style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12)),
+            TextButton(onPressed: () => setState(_load), child: const Text('Try again')),
+          ],
+        ),
+      );
+}
+
+/// A small floating pill with a spinner: something is on its way.
+class _BusyPill extends StatelessWidget {
+  const _BusyPill({super.key, required this.text, this.quiet = false});
+  final String text;
+  final bool quiet;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        color: quiet ? scheme.surfaceContainerHigh : scheme.onSurface,
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: 13,
+            height: 13,
+            child: CircularProgressIndicator(strokeWidth: 1.6, color: quiet ? scheme.onSurfaceVariant : const Color(0xFFE8B84B)),
+          ),
+          const SizedBox(width: 9),
+          Text(text, style: TextStyle(fontSize: 12, color: quiet ? scheme.onSurfaceVariant : scheme.surface)),
+        ],
+      ),
+    );
+  }
+}
+
+// ===========================================================================
+// AI on the page: a pill at the foot of the page that opens into a question,
+// and the answer above it. It works on the page's handwriting as text, or on
+// the lines inside the lasso. Answers stay apart until "Add to notes".
+// ===========================================================================
+
+class _PencilAi extends StatefulWidget {
+  const _PencilAi({super.key, required this.sync, required this.drawing});
+  final InkSync sync;
+
+  /// A finger or pen is on the page: the pill steps back.
+  final bool drawing;
+
+  @override
+  State<_PencilAi> createState() => _PencilAiState();
+}
+
+class _PencilAiState extends State<_PencilAi> {
+  static const _gold = Color(0xFFE8B84B);
+  static const _ease = Curves.easeOutCubic;
+  static const _chips = ['What did I miss?', 'Explain this', 'Quiz me on this'];
+
+  final _ask = TextEditingController();
+  final _focus = FocusNode();
+  StreamSubscription<SseEvent>? _sub;
+
+  bool _open = false;
+  bool _selection = false;
+
+  // The answer: asked, streaming, done or failed.
+  String? _question;
+  String _body = '';
+  List<String> _points = const [];
+  String? _runId;
+  String? _error;
+  bool _streaming = false;
+  bool _added = false;
+  bool _adding = false;
+
+  InkSync get sync => widget.sync;
+
+  @override
+  void dispose() {
+    unawaited(_sub?.cancel());
+    _ask.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  /// Opens the question; [selection] asks about the lines in the lasso.
+  void open({bool selection = false}) {
+    HapticFeedback.selectionClick();
+    setState(() {
+      _open = true;
+      _selection = selection && sync.ink.hasSelection;
+    });
+    _focus.requestFocus();
+  }
+
+  /// Folds the question away (the answer stays until it's closed).
+  void collapse() {
+    if (!_open) return;
+    _focus.unfocus();
+    setState(() => _open = false);
+  }
+
+  void _closeAnswer() {
+    HapticFeedback.selectionClick();
+    unawaited(_sub?.cancel());
+    setState(() {
+      _question = null;
+      _streaming = false;
+    });
+  }
+
+  /// The handwriting the question is about, as text.
+  String _context() {
+    final page = sync.ink.page;
+    final sel = sync.ink.selected;
+    final lines = [
+      for (final l in sync.linesOf(page))
+        if (!_selection || l.strokeIds.any(sel.contains)) l.text,
+    ];
+    return lines.join('\n');
+  }
+
+  Future<void> _send(String command) async {
+    final cmd = command.trim();
+    final api = sync.api;
+    if (cmd.isEmpty || api == null) return;
+    final text = _context();
+    HapticFeedback.lightImpact();
+    _focus.unfocus();
+    _ask.clear();
+    await _sub?.cancel();
+    setState(() {
+      _open = false;
+      _question = cmd;
+      _body = '';
+      _points = const [];
+      _runId = null;
+      _error = null;
+      _added = false;
+      _streaming = true;
+    });
+    final contexts = [
+      if (text.isNotEmpty) {'type': 'selection', 'text': text},
+    ];
+    var first = true;
+    _sub = api.command(sync.sessionId, cmd, contexts: contexts).listen(
+      (e) {
+        if (!mounted) return;
+        switch (e.event) {
+          case 'delta':
+            if (first) {
+              first = false;
+              HapticFeedback.selectionClick();
+            }
+            setState(() => _body += '${e.data['text'] ?? ''}');
+          case 'result':
+            setState(() {
+              final body = e.data['body'];
+              if (body is String && body.trim().isNotEmpty) _body = body;
+              _points = [
+                for (final p in e.data['points'] as List? ?? const [])
+                  if (p is Map && p['text'] is String) p['text'] as String,
+              ];
+            });
+          case 'done':
+            setState(() => _runId = e.data['runId'] as String?);
+          case 'error':
+            setState(() => _error = '${e.data['message'] ?? 'AI could not help this time.'}');
+        }
+      },
+      onError: (Object e) {
+        if (!mounted) return;
+        setState(() => _error = e is NotesApiException
+            ? (e.isInsufficientCredits ? 'Not enough OctoCredits for AI.' : e.message)
+            : 'AI could not help this time.');
+      },
+      onDone: () {
+        if (!mounted) return;
+        setState(() => _streaming = false);
+        HapticFeedback.mediumImpact();
+      },
+    );
+  }
+
+  Future<void> _addToNotes() async {
+    final api = sync.api, run = _runId;
+    if (api == null || run == null || _added || _adding) return;
+    setState(() => _adding = true);
+    try {
+      await api.insertAiRun(run);
+      HapticFeedback.mediumImpact();
+      if (mounted) setState(() => _added = true);
+    } on Object catch (e) {
+      if (mounted) setState(() => _error = e is NotesApiException ? e.message : "Couldn't add it to your notes.");
+    } finally {
+      if (mounted) setState(() => _adding = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final media = MediaQuery.of(context);
+    final keyboard = media.viewInsets.bottom;
+    final pillBg = scheme.onSurface;
+    final pillFg = scheme.surface;
+    final label = _selection ? 'Ask about the selection' : 'Ask about this page';
+    // Steps back while you write, unless it's in use.
+    final quiet = widget.drawing && !_open && _question == null;
+
+    return Positioned(
+      left: 0,
+      right: 0,
+      bottom: CockpitSpacing.sm + keyboard,
+      child: AnimatedOpacity(
+        duration: const Duration(milliseconds: 320),
+        curve: _ease,
+        opacity: quiet ? 0.18 : 1,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AnimatedSize(
+              duration: const Duration(milliseconds: 520),
+              curve: _ease,
+              alignment: Alignment.bottomCenter,
+              child: _question == null
+                  ? const SizedBox(width: 0)
+                  : _answer(theme, scheme, media.size.height - keyboard),
+            ),
+            GestureDetector(
+              onTap: _open ? null : () => open(selection: sync.ink.hasSelection),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 560),
+                curve: _ease,
+                width: _open ? 440 : 236,
+                padding: EdgeInsets.fromLTRB(16, _open ? 10 : 11, _open ? 8 : 16, _open ? 12 : 11),
+                decoration: BoxDecoration(
+                  color: pillBg,
+                  borderRadius: BorderRadius.circular(_open ? 22 : 99),
+                  boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.22), blurRadius: 18, offset: const Offset(0, 6))],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.auto_awesome_rounded, size: 18, color: scheme.primary),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _open
+                              ? TextField(
+                                  controller: _ask,
+                                  focusNode: _focus,
+                                  textInputAction: TextInputAction.send,
+                                  onSubmitted: _send,
+                                  cursorColor: scheme.primary,
+                                  style: theme.textTheme.bodyMedium?.copyWith(color: pillFg),
+                                  decoration: InputDecoration.collapsed(
+                                    hintText: '$label…',
+                                    hintStyle: theme.textTheme.bodyMedium?.copyWith(color: pillFg.withValues(alpha: 0.55)),
+                                  ),
+                                )
+                              : Text(label,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.labelLarge?.copyWith(color: pillFg.withValues(alpha: 0.8))),
+                        ),
+                        if (_open)
+                          IconButton(
+                            tooltip: 'Ask',
+                            visualDensity: VisualDensity.compact,
+                            onPressed: () => _send(_ask.text),
+                            icon: Icon(Icons.arrow_upward_rounded, color: pillFg),
+                          ),
+                      ],
+                    ),
+                    AnimatedSize(
+                      duration: const Duration(milliseconds: 480),
+                      curve: _ease,
+                      child: !_open
+                          ? const SizedBox(height: 0, width: double.infinity)
+                          : Padding(
+                              padding: const EdgeInsets.only(top: 10),
+                              child: Wrap(
+                                spacing: 6,
+                                runSpacing: 6,
+                                children: [
+                                  for (var i = 0; i < _chips.length; i++)
+                                    TweenAnimationBuilder<double>(
+                                      key: ValueKey('chip$i'),
+                                      tween: Tween(begin: 0, end: 1),
+                                      duration: Duration(milliseconds: 420 + i * 110),
+                                      curve: _ease,
+                                      builder: (_, t, child) => Opacity(
+                                        opacity: t,
+                                        child: Transform.translate(offset: Offset(0, (1 - t) * 10), child: child),
+                                      ),
+                                      child: ActionChip(
+                                        label: Text(_chips[i]),
+                                        labelStyle: theme.textTheme.labelMedium?.copyWith(color: scheme.onSurface),
+                                        backgroundColor: scheme.surface,
+                                        side: BorderSide.none,
+                                        shape: const StadiumBorder(),
+                                        onPressed: () => _send(_chips[i]),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _answer(ThemeData theme, ColorScheme scheme, double room) {
+    final waiting = _streaming && _body.isEmpty && _points.isEmpty && _error == null;
+    final body = _body.replaceAll('**', '').replaceAll(RegExp(r'^#+\s*', multiLine: true), '').trim();
+    return Container(
+      width: 460,
+      constraints: BoxConstraints(maxHeight: math.max(120, room * 0.55)),
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.fromLTRB(18, 12, 8, 12),
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 24, offset: const Offset(0, 8))],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.auto_awesome_rounded, size: 16, color: _gold),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(_question ?? '',
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.labelLarge?.copyWith(color: _gold)),
+              ),
+              IconButton(
+                tooltip: 'Close',
+                visualDensity: VisualDensity.compact,
+                onPressed: _closeAnswer,
+                icon: Icon(Icons.close_rounded, size: 18, color: scheme.onSurfaceVariant),
+              ),
+            ],
+          ),
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.only(right: 10),
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 360),
+                child: waiting
+                    ? const _Thinking(key: ValueKey('thinking'))
+                    : Column(
+                        key: const ValueKey('answer'),
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (body.isNotEmpty) Text(body, style: theme.textTheme.bodyMedium?.copyWith(height: 1.55)),
+                          for (final p in _points)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Padding(
+                                    padding: EdgeInsets.only(top: 8, right: 8),
+                                    child: SizedBox(width: 5, height: 5, child: DecoratedBox(decoration: BoxDecoration(color: _gold, shape: BoxShape.circle))),
+                                  ),
+                                  Expanded(child: Text(p, style: theme.textTheme.bodyMedium?.copyWith(height: 1.5))),
+                                ],
+                              ),
+                            ),
+                          if (_error != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Text(_error!, style: theme.textTheme.bodySmall?.copyWith(color: scheme.error)),
+                            ),
+                        ],
+                      ),
+              ),
+            ),
+          ),
+          if (_runId != null && _error == null)
+            Align(
+              alignment: Alignment.centerRight,
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 320),
+                child: _added
+                    ? Padding(
+                        key: const ValueKey('added'),
+                        padding: const EdgeInsets.fromLTRB(0, 8, 12, 4),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          Icon(Icons.check_rounded, size: 16, color: CockpitColors.brand.success),
+                          const SizedBox(width: 6),
+                          Text('In your notes', style: theme.textTheme.labelMedium?.copyWith(color: scheme.onSurfaceVariant)),
+                        ]),
+                      )
+                    : TextButton.icon(
+                        key: const ValueKey('add'),
+                        onPressed: _adding ? null : _addToNotes,
+                        icon: const Icon(Icons.playlist_add_rounded, size: 18),
+                        label: const Text('Add to notes'),
+                      ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Three dots breathing in turn while the AI reads the page.
+class _Thinking extends StatefulWidget {
+  const _Thinking({super.key});
+
+  @override
+  State<_Thinking> createState() => _ThinkingState();
+}
+
+class _ThinkingState extends State<_Thinking> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = theme.colorScheme.onSurfaceVariant;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          AnimatedBuilder(
+            animation: _c,
+            builder: (_, _) => Row(
+              children: [
+                for (var i = 0; i < 3; i++)
+                  Container(
+                    width: 6,
+                    height: 6,
+                    margin: const EdgeInsets.only(right: 5),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: color.withValues(alpha: 0.25 + 0.75 * (0.5 + 0.5 * math.sin((_c.value - i * 0.18) * 2 * math.pi))),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 6),
+          Text('Reading your page and the lecture', style: theme.textTheme.bodySmall?.copyWith(color: color)),
+        ],
+      ),
+    );
+  }
+}
+
+/// One line in the notes drawer: highlighted when the highlighter runs
+/// along it, a quote in the lecturer's serif, and any open fixes underlined
+/// (gold for spelling, blue for grammar) with a tap to take each one.
+class _DrawerLine extends StatelessWidget {
+  const _DrawerLine({required this.line, required this.highlighted, required this.time, required this.onAccept});
+  final InkLine line;
+  final bool highlighted;
+  final String time;
+  final ValueChanged<InkFix> onAccept;
+
+  static const _spelling = Color(0xFFE8B84B);
+  static const _grammar = Color(0xFF7FA6E8);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final base = line.isQuote
+        ? theme.textTheme.bodyMedium?.copyWith(fontFamily: quoteFont, fontStyle: FontStyle.italic, color: scheme.onSurfaceVariant)
+        : theme.textTheme.bodyMedium;
+    final Widget text = line.fixes.isEmpty || line.text.startsWith(r'$$')
+        ? _LineText(text: line.text, style: base)
+        : Text.rich(TextSpan(style: base, children: _spans(base)));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 600),
+          curve: Curves.easeOutCubic,
+          padding: EdgeInsets.symmetric(horizontal: highlighted ? 4 : 0, vertical: highlighted ? 1 : 0),
+          decoration: BoxDecoration(
+            color: highlighted ? _spelling.withValues(alpha: 0.28) : Colors.transparent,
+            borderRadius: BorderRadius.circular(4),
+          ),
+          child: text,
+        ),
+        for (final f in line.fixes)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Semantics(
+              button: true,
+              label: 'Change ${f.from} to ${f.to}',
+              child: InkWell(
+                borderRadius: BorderRadius.circular(99),
+                onTap: () => onAccept(f),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: (f.isGrammar ? _grammar : _spelling).withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text.rich(
+                          TextSpan(children: [
+                            TextSpan(text: f.isGrammar ? 'Grammar · ' : 'Spelling · ', style: TextStyle(color: scheme.onSurfaceVariant)),
+                            TextSpan(text: f.to, style: const TextStyle(fontWeight: FontWeight.w600)),
+                          ]),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelSmall,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Icon(Icons.check_rounded, size: 14, color: f.isGrammar ? _grammar : _spelling),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        Text(time, style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant)),
+      ],
+    );
+  }
+
+  /// The line's text with each fix's words underlined in its colour.
+  List<InlineSpan> _spans(TextStyle? base) {
+    final t = line.text;
+    final marks = <(int, int, InkFix)>[];
+    for (final f in line.fixes) {
+      final i = t.indexOf(f.from);
+      if (i >= 0 && !marks.any((m) => i < m.$2 && i + f.from.length > m.$1)) marks.add((i, i + f.from.length, f));
+    }
+    marks.sort((a, b) => a.$1.compareTo(b.$1));
+    final out = <InlineSpan>[];
+    var at = 0;
+    for (final (s, e, f) in marks) {
+      if (s > at) out.add(TextSpan(text: t.substring(at, s)));
+      out.add(TextSpan(
+        text: t.substring(s, e),
+        style: base?.copyWith(
+          decoration: TextDecoration.underline,
+          decorationStyle: TextDecorationStyle.wavy,
+          decorationColor: f.isGrammar ? _grammar : _spelling,
+        ),
+      ));
+      at = e;
+    }
+    if (at < t.length) out.add(TextSpan(text: t.substring(at)));
+    return out;
+  }
+}
 
 /// A line of the page as text; a formula (`$$…$$`) is drawn as maths.
 class _LineText extends StatelessWidget {

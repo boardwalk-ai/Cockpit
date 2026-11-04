@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -12,13 +13,42 @@ import '../domain/ink_models.dart';
 /// Reads a line of handwriting; null when there's nothing to read.
 typedef InkReader = Future<({String text, double confidence})?> Function(List<Stroke> strokes);
 
+/// A spelling or grammar fix the server proposes for a line: [from] in the
+/// line's text becomes [to].
+class InkFix {
+  const InkFix({required this.from, required this.to, required this.kind});
+  final String from;
+  final String to;
+
+  /// `spelling` | `grammar`
+  final String kind;
+
+  bool get isGrammar => kind == 'grammar';
+
+  static InkFix? fromJson(Object? j) {
+    if (j is! Map) return null;
+    final from = j['from'], to = j['to'], kind = j['kind'];
+    if (from is! String || to is! String || kind is! String) return null;
+    return InkFix(from: from, to: to, kind: kind);
+  }
+
+  Map<String, dynamic> toJson() => {'from': from, 'to': to, 'kind': kind};
+}
+
 /// A line of handwriting as text, kept with the strokes it came from.
 class InkLine {
-  InkLine({required this.text, required this.strokeIds, required this.at, this.id});
-  final String text;
+  InkLine({required this.text, required this.strokeIds, required this.at, this.id, List<InkFix>? fixes})
+      : fixes = fixes ?? [];
+  String text;
   final List<String> strokeIds;
   final DateTime at;
   String? id;
+
+  /// Proposed fixes still open, in the order they appear.
+  final List<InkFix> fixes;
+
+  /// The lecturer's words placed on the page, not handwriting.
+  bool get isQuote => text.startsWith('“');
 }
 
 /// Magic Pencil with the server: loads the session's pages and strokes, then
@@ -58,6 +88,10 @@ class InkSync extends ChangeNotifier {
   final Map<String, Stroke> _sent = {};
   final Map<String, int> _rev = {};
   final Set<String> _pages = {};
+  // The picture each page has on the server.
+  final Map<String, String?> _imageSent = {};
+  // Picture links, with when they were made (they expire).
+  final Map<String, (String, DateTime)> _imageUrls = {};
   // A stroke erased then brought back by undo returns under a new id.
   final Map<String, String> _alias = {};
   final Set<String> _erased = {};
@@ -86,7 +120,9 @@ class InkSync extends ChangeNotifier {
     for (var i = 0; i < raw.length; i++) {
       final id = raw[i]['id'] as String;
       final strokes = await a.inkStrokes(id);
-      final page = InkPage(id: id, title: 'Page ${i + 1}', background: PaperBackground.blank);
+      final image = raw[i]['background'] == 'image' ? raw[i]['backgroundRef'] as String? : null;
+      final page = InkPage(id: id, title: 'Page ${i + 1}', background: PaperBackground.blank, imageRef: image);
+      _imageSent[id] = image;
       for (final j in (strokes['strokes'] as List? ?? const []).cast<Map<String, dynamic>>()) {
         if (j['deletedAt'] != null) continue;
         final s = strokeFromJson(j, id);
@@ -107,6 +143,7 @@ class InkSync extends ChangeNotifier {
               text: x['text'] as String? ?? '',
               strokeIds: [...(x['strokeIds'] as List? ?? const []).cast<String>()],
               at: DateTime.tryParse(x['createdAt'] as String? ?? '') ?? DateTime.now(),
+              fixes: [for (final f in x['fixes'] as List? ?? const []) ?InkFix.fromJson(f)],
             ),
         ];
       } on Object {
@@ -154,6 +191,7 @@ class InkSync extends ChangeNotifier {
         await flush(); // the server needs the strokes first
         final saved = await a.addInkRecognition(pageId, [for (final id in line.strokeIds) _server(id)], text, r!.confidence);
         line.id = saved['id'] as String?;
+        unawaited(_proofread(line));
       }
     } on Object catch (e) {
       debugPrint('ink read: $e');
@@ -161,6 +199,236 @@ class InkSync extends ChangeNotifier {
       reading = false;
       if (!_disposed) notifyListeners();
     }
+  }
+
+  /// Asks the server for spelling and grammar fixes to the line.
+  Future<void> _proofread(InkLine line) async {
+    final a = api, id = line.id;
+    if (a == null || id == null || line.text.startsWith(r'$$')) return;
+    try {
+      final res = await a.proofreadInk(id);
+      if (_disposed) return;
+      line.fixes
+        ..clear()
+        ..addAll([for (final f in res['fixes'] as List? ?? const []) ?InkFix.fromJson(f)]);
+      if (line.fixes.isNotEmpty) notifyListeners();
+    } on Object catch (e) {
+      // An older server, or offline: the line just stays as read.
+      debugPrint('ink proofread: $e');
+    }
+  }
+
+  /// Takes [fix] into the line's text (the ink stays as written).
+  Future<void> acceptFix(InkLine line, InkFix fix) async {
+    final i = line.text.indexOf(fix.from);
+    line.fixes.remove(fix);
+    if (i >= 0) line.text = line.text.replaceRange(i, i + fix.from.length, fix.to);
+    // A fix whose words the change took away no longer applies.
+    line.fixes.removeWhere((f) => !line.text.contains(f.from));
+    notifyListeners();
+    final a = api, id = line.id;
+    if (a == null || id == null) return;
+    try {
+      await a.correctInkLine(id, line.text, [for (final f in line.fixes) f.toJson()]);
+    } on Object catch (e) {
+      debugPrint('ink fix: $e');
+    }
+  }
+
+  /// Every open fix on [page], one line after another.
+  Future<void> acceptAll(InkPage page) async {
+    for (final l in linesOf(page)) {
+      for (final f in [...l.fixes]) {
+        await acceptFix(l, f);
+      }
+    }
+  }
+
+  /// Open fixes on [page].
+  int fixCount(InkPage page) => linesOf(page).fold(0, (n, l) => n + l.fixes.length);
+
+  /// Puts the lecturer's [words] on the page under the last ink, as a quote,
+  /// and keeps them with the page's text.
+  Future<void> addQuote(String words, {double left = 28}) async {
+    final w = words.trim();
+    if (w.isEmpty) return;
+    final page = ink.page;
+    var bottom = 24.0;
+    for (final s in page.strokes) {
+      final b = s.isQuote ? quoteRect(s) : s.bounds;
+      if (b.bottom > bottom) bottom = b.bottom;
+    }
+    final text = '“$w”';
+    final stroke = Stroke(
+      id: ink.newStrokeId(),
+      tool: InkTool.text,
+      points: [Offset(left, bottom + 14)],
+      pressures: const [1],
+      color: ink.color,
+      width: 2,
+      pageId: page.id,
+      text: text,
+    );
+    ink.beginEdit();
+    _seen.add(stroke.id);
+    ink.addStroke(stroke);
+    final line = InkLine(text: text, strokeIds: [stroke.id], at: DateTime.now());
+    (lines[page.id] ??= []).add(line);
+    notifyListeners();
+    final a = api;
+    if (a == null) return;
+    try {
+      await flush(); // the server needs the stroke first
+      final saved = await a.addInkRecognition(page.id, [_server(stroke.id)], text, 1);
+      line.id = saved['id'] as String?;
+    } on Object catch (e) {
+      debugPrint('ink quote: $e');
+    }
+  }
+
+  // ── Pictures to write on ─────────────────────────────────────────────────
+
+  /// A new page that is [bytes], a photo: it shows at once from the bytes,
+  /// and becomes the session's own picture once it's uploaded.
+  Future<InkPage> addPhotoPage(Uint8List bytes, {String filename = 'page.jpg'}) async {
+    final page = ink.addPage(localImage: bytes);
+    final a = api;
+    if (a == null) return page;
+    final m = await a.uploadMaterial(sessionId, bytes, filename, filename.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg');
+    page.imageRef = '${m['id']}:1';
+    notifyListeners();
+    unawaited(flush());
+    return page;
+  }
+
+  /// One page per page of the PDF in [bytes], each to write on. The server
+  /// turns the PDF into pictures first; [onProgress] hears how far it got.
+  /// Returns how many pages were added.
+  Future<int> addPdfPages(
+    Uint8List bytes, {
+    String filename = 'document.pdf',
+    void Function(String status)? onProgress,
+    Duration every = const Duration(milliseconds: 1500),
+    Duration patience = const Duration(minutes: 2),
+  }) async {
+    final a = api;
+    if (a == null) throw StateError('PDF pages need the OctoNotes server.');
+    onProgress?.call('Uploading the PDF…');
+    final m = await a.uploadMaterial(sessionId, bytes, filename, 'application/pdf');
+    final id = m['id'] as String;
+    final until = DateTime.now().add(patience);
+    while (true) {
+      if (_disposed) return 0;
+      final pages = (await a.materialPages(id)).cast<Map<String, dynamic>>();
+      final ready = [
+        for (final p in pages)
+          if (p['hasImage'] == true) (p['number'] as num).toInt(),
+      ]..sort();
+      if (pages.isNotEmpty && ready.length == pages.length) {
+        for (final n in ready) {
+          ink.addPage(imageRef: '$id:$n');
+        }
+        // Back to the first of them.
+        ink.setPage(ink.pageCount - ready.length);
+        notifyListeners();
+        unawaited(flush());
+        return ready.length;
+      }
+      if (pages.isNotEmpty && ready.isEmpty) {
+        throw StateError("Couldn't turn that PDF into pages.");
+      }
+      if (DateTime.now().isAfter(until)) throw StateError('The PDF is taking too long. Try again in a moment.');
+      onProgress?.call(pages.isEmpty ? 'Turning the PDF into pages…' : 'Preparing ${pages.length} pages…');
+      await Future<void>.delayed(every);
+    }
+  }
+
+  /// A link to the page's picture (links last 15 minutes; this keeps one
+  /// for 12).
+  Future<String?> imageUrl(InkPage page) async {
+    final ref = page.imageRef, a = api;
+    if (ref == null || a == null) return null;
+    final cached = _imageUrls[ref];
+    if (cached != null && DateTime.now().difference(cached.$2) < const Duration(minutes: 12)) return cached.$1;
+    final i = ref.lastIndexOf(':');
+    if (i <= 0) return null;
+    final res = await a.materialPageImage(ref.substring(0, i), int.tryParse(ref.substring(i + 1)) ?? 1);
+    final url = res['url'] as String?;
+    if (url != null) _imageUrls[ref] = (url, DateTime.now());
+    return url;
+  }
+
+  // ── Highlights ───────────────────────────────────────────────────────────
+
+  /// Where a line's ink sits on [page]: the bounds of its pen strokes.
+  Rect? lineRect(InkPage page, InkLine line) {
+    Rect? r;
+    for (final s in page.strokes) {
+      if (!line.strokeIds.contains(s.id)) continue;
+      final b = s.isQuote ? quoteRect(s) : _inkBounds(s);
+      r = r == null ? b : r.expandToInclude(b);
+    }
+    return r;
+  }
+
+  /// The line a highlighter stroke [s] runs along, if it runs along one: it
+  /// covers most of its own length inside the line's height.
+  InkLine? lineUnder(InkPage page, Stroke s) {
+    final h = _inkBounds(s);
+    if (h.width < 12) return null;
+    InkLine? best;
+    var bestCover = 0.0;
+    for (final l in linesOf(page)) {
+      final r = lineRect(page, l);
+      if (r == null) continue;
+      final band = r.inflate(r.height * 0.25);
+      if (h.center.dy < band.top || h.center.dy > band.bottom) continue;
+      final cover = (math.min(h.right, r.right) - math.max(h.left, r.left)) / h.width;
+      if (cover > 0.5 && cover > bestCover) {
+        best = l;
+        bestCover = cover;
+      }
+    }
+    return best;
+  }
+
+  /// Lines on [page] that a highlighter stroke runs along.
+  Set<InkLine> highlightedOn(InkPage page) => {
+        for (final s in page.strokes)
+          if (s.tool == InkTool.highlighter) ?lineUnder(page, s),
+      };
+
+  /// A freehand highlighter stroke laid neatly along the line it covers: one
+  /// straight band through the middle of the writing, as wide as the stroke
+  /// went. Strokes that cover no line stay as drawn.
+  Stroke snapHighlight(InkPage page, Stroke s) {
+    final l = lineUnder(page, s);
+    if (l == null) return s;
+    final r = lineRect(page, l)!;
+    final h = _inkBounds(s);
+    final y = r.center.dy;
+    final from = math.max(h.left, r.left - 6), to = math.min(h.right, r.right + 6);
+    // The painter draws a highlighter at five times its width.
+    final width = (r.height * 0.62 / 5).clamp(1.0, 14.0);
+    return Stroke(
+      id: s.id,
+      tool: s.tool,
+      points: [Offset(from, y), Offset(to, y)],
+      pressures: const [1, 1],
+      color: s.color,
+      width: width,
+      pageId: s.pageId,
+      audioTimestamp: s.audioTimestamp,
+    );
+  }
+
+  static Rect _inkBounds(Stroke s) {
+    if (s.points.isEmpty) return Rect.zero;
+    var r = Rect.fromPoints(s.points.first, s.points.first);
+    for (final p in s.points) {
+      r = r.expandToInclude(Rect.fromPoints(p, p));
+    }
+    return r;
   }
 
   /// Reads [strokes] as a formula on the server. It replaces any text read
@@ -192,9 +460,14 @@ class InkSync extends ChangeNotifier {
     _flushing = true;
     try {
       for (final p in ink.pages) {
+        final image = p.imageRef;
         if (!_pages.contains(p.id)) {
-          await a.addInkPage(sessionId, id: p.id, background: 'blank');
+          await a.addInkPage(sessionId, id: p.id, background: image == null ? 'blank' : 'image', backgroundRef: image);
           _pages.add(p.id);
+          _imageSent[p.id] = image;
+        } else if (_imageSent[p.id] != image) {
+          await a.setInkPageBackground(p.id, image == null ? 'blank' : 'image', backgroundRef: image);
+          _imageSent[p.id] = image;
         }
         final ops = <Map<String, dynamic>>[];
         final here = {for (final s in p.strokes) s.id: s};

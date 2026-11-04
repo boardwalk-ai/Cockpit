@@ -2,18 +2,24 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:cockpit_ui/cockpit_ui.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../application/open_session.dart';
 import '../../application/session_providers.dart';
+import '../../data/api/notes_api_client.dart';
 import '../../data/api/octo_notes_api.dart';
+import '../../domain/ink_models.dart' show quoteFont;
 import '../../domain/notes_session.dart';
 import '../../theme/octo_notes_theme.dart';
 import '../new_session/new_session_dialog.dart';
 import '../new_session/new_session_sheet.dart';
+
+part 'deck_page.dart';
 
 /// A course as a notebook: its pages are the lecture sessions.
 class Notebook {
@@ -666,10 +672,26 @@ class _ShelfState extends State<_Shelf> {
 
 /// A notebook's cover: coloured board, spine, elastic band, page edges.
 class _Cover extends StatelessWidget {
-  const _Cover({super.key, required this.book, required this.pages, this.shine = 0, this.width = 176, this.height = 236, this.found});
+  const _Cover({
+    super.key,
+    required this.book,
+    required this.pages,
+    this.shine = 0,
+    this.width = 176,
+    this.height = 236,
+    this.found,
+    this.kicker,
+    this.badge,
+  });
   final Notebook book;
   final List<NotesSession> pages;
   final double shine;
+
+  /// A small line above the name (where it comes from, on the Deck).
+  final String? kicker;
+
+  /// The chip at the foot, instead of the page count.
+  final (IconData, String)? badge;
 
   /// While searching: pages in here that match.
   final int? found;
@@ -741,6 +763,15 @@ class _Cover extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        if (kicker != null) ...[
+                          Text(kicker!,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: Colors.white.withValues(alpha: 0.7),
+                                letterSpacing: 1.2,
+                                fontWeight: FontWeight.w700,
+                              )),
+                          const SizedBox(height: 6),
+                        ],
                         Text(book.name,
                             maxLines: 3,
                             overflow: TextOverflow.ellipsis,
@@ -766,9 +797,9 @@ class _Cover extends StatelessWidget {
                       decoration: BoxDecoration(color: const Color(0x47000000), borderRadius: BorderRadius.circular(99)),
                       child: Row(
                         children: [
-                          const Icon(Icons.sticky_note_2_outlined, size: 13, color: Colors.white),
+                          Icon(badge?.$1 ?? Icons.sticky_note_2_outlined, size: 13, color: Colors.white),
                           const SizedBox(width: 5),
-                          Text('${pages.length} pages', style: theme.textTheme.labelSmall?.copyWith(color: Colors.white)),
+                          Text(badge?.$2 ?? '${pages.length} pages', style: theme.textTheme.labelSmall?.copyWith(color: Colors.white)),
                         ],
                       ),
                     ),
@@ -869,8 +900,9 @@ class _PingState extends State<_Ping> with SingleTickerProviderStateMixin {
 }
 
 class _NewCover extends StatelessWidget {
-  const _NewCover({required this.onTap});
+  const _NewCover({required this.onTap, this.label = 'New notebook'});
   final VoidCallback onTap;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
@@ -887,7 +919,7 @@ class _NewCover extends StatelessWidget {
             children: [
               Icon(Icons.add_rounded, size: 26, color: muted),
               const SizedBox(height: 8),
-              Text('New notebook', style: Theme.of(context).textTheme.labelLarge?.copyWith(color: muted)),
+              Text(label, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: muted)),
             ],
           ),
         ),

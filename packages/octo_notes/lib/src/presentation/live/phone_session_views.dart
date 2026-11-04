@@ -467,10 +467,25 @@ class _MicPulseState extends State<_MicPulse> {
   }
 }
 
-/// Over the landscape page: who records, the newest transcript line.
+/// Over the landscape page: who records, the newest transcript line. A tap
+/// on the line puts it on the page as a quote.
 class _PencilTop extends StatelessWidget {
   const _PencilTop({required this.state});
   final _LiveSessionHubPageState state;
+
+  void _quote(BuildContext context, TranscriptLine? line) {
+    final sync = state._inkSync;
+    if (line == null || line.text.trim().isEmpty) {
+      _snack(context, 'No transcript yet.');
+      return;
+    }
+    if (sync == null) {
+      _snack(context, 'Sign in to quote the lecture.');
+      return;
+    }
+    HapticFeedback.mediumImpact();
+    unawaited(sync.addQuote(line.text));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -482,29 +497,40 @@ class _PencilTop extends StatelessWidget {
         _RecordingPill(state: state),
         const SizedBox(width: CockpitSpacing.sm),
         Expanded(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            decoration: BoxDecoration(
-              color: scheme.surfaceContainerHigh.withValues(alpha: 0.92),
-              borderRadius: BorderRadius.circular(99),
-            ),
-            child: Row(
-              children: [
-                Icon(Icons.format_quote_rounded, size: 16, color: CockpitColors.brand.tertiary),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 400),
-                    child: Text(
-                      line?.text ?? 'Live transcript',
-                      key: ValueKey(line?.id),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.labelMedium,
-                    ),
-                  ),
+          child: Semantics(
+            button: true,
+            label: 'Quote the lecture',
+            child: GestureDetector(
+              onTap: () => _quote(context, line),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerHigh.withValues(alpha: 0.92),
+                  borderRadius: BorderRadius.circular(99),
                 ),
-              ],
+                child: Row(
+                  children: [
+                    Icon(Icons.format_quote_rounded, size: 16, color: CockpitColors.brand.tertiary),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 400),
+                        child: Text(
+                          line?.text ?? 'Live transcript',
+                          key: ValueKey(line?.id),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelMedium,
+                        ),
+                      ),
+                    ),
+                    if (line != null) ...[
+                      const SizedBox(width: 8),
+                      Text('Quote', style: theme.textTheme.labelSmall?.copyWith(color: const Color(0xFFE8B84B))),
+                    ],
+                  ],
+                ),
+              ),
             ),
           ),
         ),

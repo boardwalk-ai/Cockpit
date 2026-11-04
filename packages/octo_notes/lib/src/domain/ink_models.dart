@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 /// Magic Pencil tools (spec §5).
@@ -95,6 +97,9 @@ class Stroke {
   final String? audioTimestamp;
   final int revision;
 
+  /// A text element holding the lecturer's words, set in “curly quotes”.
+  bool get isQuote => tool == InkTool.text && (text?.startsWith('“') ?? false);
+
   Rect get bounds {
     if (points.isEmpty) return Rect.zero;
     var minX = points.first.dx, maxX = points.first.dx;
@@ -136,6 +141,29 @@ class Stroke {
       );
 }
 
+/// How a quote sits on the page: Literata italic beside a gold rule.
+const quoteFont = 'packages/cockpit_ui/Literata';
+const quoteRuleGap = 12.0;
+const _quoteWidth = 440.0;
+
+/// The quote's words laid out, in [color].
+TextPainter quotePainter(Stroke s, {Color color = const Color(0xFF8A8984)}) => TextPainter(
+      text: TextSpan(
+        text: s.text ?? '',
+        style: TextStyle(fontFamily: quoteFont, fontStyle: FontStyle.italic, fontSize: 17, height: 1.45, color: color),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout(maxWidth: _quoteWidth);
+
+/// The area a quote covers, rule included.
+Rect quoteRect(Stroke s) {
+  final at = s.points.isNotEmpty ? s.points.first : Offset.zero;
+  final tp = quotePainter(s);
+  final r = Rect.fromLTWH(at.dx - quoteRuleGap, at.dy, tp.width + quoteRuleGap, tp.height);
+  tp.dispose();
+  return r;
+}
+
 /// A canvas page holding its strokes and background (spec §4, §5).
 class InkPage {
   InkPage({
@@ -143,6 +171,8 @@ class InkPage {
     required this.title,
     this.background = PaperBackground.blank,
     List<Stroke>? strokes,
+    this.imageRef,
+    this.localImage,
   }) : strokes = strokes ?? [];
 
   final String id;
@@ -150,11 +180,23 @@ class InkPage {
   PaperBackground background;
   final List<Stroke> strokes;
 
+  /// A photo or PDF page to write on, as the server keeps it:
+  /// `<material id>:<page number>`. Null for paper.
+  String? imageRef;
+
+  /// The photo's bytes while it is still on its way to the server.
+  Uint8List? localImage;
+
+  /// Written on top of a picture rather than paper.
+  bool get hasImage => imageRef != null || localImage != null;
+
   InkPage clone() => InkPage(
         id: id,
         title: title,
         background: background,
         strokes: List.of(strokes),
+        imageRef: imageRef,
+        localImage: localImage,
       );
 }
 

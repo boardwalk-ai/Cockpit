@@ -89,7 +89,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('greets, rings the latest studio, lists two more', (
+    testWidgets('greets, rings the latest studio, lists five more', (
       tester,
     ) async {
       viewport(tester, phone);
@@ -97,7 +97,7 @@ void main() {
         MaterialApp(
           home: Scaffold(
             body: StudyHomeMobile(
-              studios: studios(5),
+              studios: studios(7),
               name: 'Dev Trhein',
               credits: 56085,
               now: DateTime(2026, 10, 5, 15),
@@ -113,24 +113,34 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('56,085'), findsOneWidget);
-      // GhostWriter's floating header: Home, the wordmark, the credits.
+      // GhostWriter's floating header: Home, the wordmark, one settings
+      // button; the credits are inside it.
       expect(find.byIcon(Icons.home_outlined), findsOneWidget);
       expect(find.byType(SmHeader), findsOneWidget);
-      // The most recent in the ring, the next two listed, not again.
+      expect(find.text('56,085'), findsNothing);
+      // The most recent in the ring, Continue and New at its corners, the
+      // next five listed, not again.
       expect(find.text('Studio 0'), findsOneWidget);
       expect(find.text('mastered'), findsOneWidget);
+      expect(find.text('Continue'), findsOneWidget);
+      expect(find.text('New'), findsOneWidget);
       expect(find.text('Studio 1'), findsOneWidget);
-      expect(find.text('Studio 3'), findsOneWidget);
-      expect(find.text('Studio 4'), findsNothing);
+      expect(find.text('Studio 5'), findsOneWidget);
+      expect(find.text('Studio 6'), findsNothing);
       // No topics anywhere: nothing to suggest.
       expect(find.text('UP NEXT'), findsNothing);
       // Everything fits on the screen, under the header.
-      expect(tester.getCenter(find.text('View all 5')).dy, lessThan(844));
+      expect(tester.getCenter(find.text('View all 7')).dy, lessThan(844));
       expect(
         tester.getTopLeft(find.text('Pick up where you left off')).dy,
         greaterThan(tester.getBottomLeft(find.byType(SmHeader)).dy),
       );
+      // The settings button opens the credits, all studios and the account.
+      await tester.tap(find.bySemanticsLabel('Settings'));
+      await tester.pumpAndSettle();
+      expect(find.text('56,085'), findsOneWidget);
+      expect(find.text('All studios'), findsOneWidget);
+      expect(find.text('Profile and settings'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

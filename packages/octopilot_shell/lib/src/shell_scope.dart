@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'chat/chat_controller.dart';
 import 'chat/main_chat.dart';
+import 'chat/places.dart';
 import 'shell_models.dart';
 import 'voice/greetings.dart';
 import 'voice/voice_engine.dart';
@@ -30,6 +31,7 @@ class ShellServices {
     this.onDeleteAccount,
     void Function(BuildContext context, ShellModuleEntry module)? openModule,
     Greeter? greeter,
+    this.findNote,
   }) : voice = voice ?? DemoVoiceEngine(),
        greeter = greeter ?? Greeter(),
        voiceId =
@@ -108,6 +110,43 @@ class ShellServices {
 
   final void Function(BuildContext context, ShellModuleEntry module) openModule;
 
+  /// Finds the note "open my … notes" asks for: where to open it, or null
+  /// when nothing matches. Null when the host can't search notes.
+  final Future<String?> Function(String query)? findNote;
+
+  /// Opens what [said] asks to open, if it asks that: says what it opens,
+  /// or null when [said] is for the chat. A module or Settings opens at
+  /// once (matched here, no AI); a note is looked for first. [leave] runs
+  /// just before (voice mode closes itself).
+  Future<String?> openPlace(BuildContext context, String said, {VoidCallback? leave}) async {
+    final place = placeFor(said, modules);
+    switch (place) {
+      case null:
+        return null;
+      case OpenModule(:final module):
+        leave?.call();
+        if (context.mounted) openModule(context, module);
+        return 'Opening ${module.title}';
+      case OpenPath(:final path, :final label):
+        leave?.call();
+        if (context.mounted) context.push(path);
+        return 'Opening $label';
+      case FindNote(:final query):
+        final find = findNote;
+        if (find == null) return null;
+        final String? to;
+        try {
+          to = await find(query);
+        } on Object {
+          return null;
+        }
+        if (to == null) return "I couldn't find notes about $query.";
+        leave?.call();
+        if (context.mounted) context.push(to);
+        return 'Opening your notes on $query';
+    }
+  }
+
   /// The conversation on the Home screen, kept while the user visits modules.
   late final ChatController conversation = ChatController(chat);
 
@@ -131,6 +170,9 @@ class ShellScope extends InheritedWidget {
     assert(scope != null, 'No ShellScope above this widget');
     return scope!.services;
   }
+
+  static ShellServices? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ShellScope>()?.services;
 
   @override
   bool updateShouldNotify(ShellScope oldWidget) =>

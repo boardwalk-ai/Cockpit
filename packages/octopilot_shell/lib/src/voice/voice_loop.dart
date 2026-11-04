@@ -17,7 +17,12 @@ class VoiceLoop extends ChangeNotifier {
     required this.conversation,
     required this.voice,
     this.greeting,
+    this.place,
   });
+
+  /// Opens what was said, when it asks to open something ("open OctoNotes"):
+  /// returns what it opens (shown instead of a reply), or null for the chat.
+  final Future<String?> Function(String said)? place;
 
   final VoiceEngine engine;
   final ChatController conversation;
@@ -141,6 +146,18 @@ class VoiceLoop extends ChangeNotifier {
       missed = true;
       _set(VoicePhase.idle);
       return;
+    }
+    final go = place;
+    if (go != null) {
+      _set(VoicePhase.thinking);
+      final opened = await go(text);
+      if (turn != _turn || !_running) return;
+      if (opened != null) {
+        reply = opened;
+        spoken = 1;
+        _set(VoicePhase.idle);
+        return;
+      }
     }
     await _answer(text, turn);
   }

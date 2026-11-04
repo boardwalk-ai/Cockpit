@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import 'ink_models.dart';
@@ -291,15 +293,21 @@ class InkController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void addPage() {
-    _pages.add(InkPage(
+  /// A new page at the end, opened; [imageRef] / [localImage] make it a
+  /// picture to write on.
+  InkPage addPage({String? imageRef, Uint8List? localImage}) {
+    final p = InkPage(
       id: _newId('p'),
       title: 'Page ${_pages.length + 1}',
-    ));
+      imageRef: imageRef,
+      localImage: localImage,
+    );
+    _pages.add(p);
     _current = _pages.length - 1;
     _undo.clear();
     _redo.clear();
     notifyListeners();
+    return p;
   }
 
   void setBackground(PaperBackground bg) {

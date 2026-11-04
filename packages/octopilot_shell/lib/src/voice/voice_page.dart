@@ -33,6 +33,8 @@ class _VoicePageState extends State<VoicePage> {
       conversation: services.conversation,
       voice: () => services.currentVoice?.id ?? '',
       greeting: services.takeGreeting,
+      // "Open OctoNotes": voice mode closes and the module opens.
+      place: (said) => services.openPlace(context, said, leave: () => _close()),
     )..start();
   }
 

@@ -59,7 +59,8 @@ class SmHeaderPage extends StatelessWidget {
 }
 
 /// The floating bar: Home (or back), the Study Studio wordmark (or a
-/// title), the OctoCredits and the profile button — on every page.
+/// title), and one settings button that holds the OctoCredits, the studios
+/// and the account — on every page.
 class SmHeader extends StatelessWidget {
   const SmHeader({
     super.key,
@@ -80,7 +81,7 @@ class SmHeader extends StatelessWidget {
   final String? title;
   final int? credits;
 
-  /// After the credits, before the profile button.
+  /// Before the settings button.
   final Widget? trailing;
 
   /// Room the content leaves at its top for the bar and its fade.
@@ -160,9 +161,8 @@ class SmHeader extends StatelessWidget {
                           )
                         : const _Wordmark(),
                   ),
-                  _Credits(credits: credits),
                   ?trailing,
-                  const _Profile(),
+                  _SettingsButton(credits: credits),
                 ],
               ),
             ),
@@ -221,30 +221,63 @@ bool _hasScope(BuildContext context) {
   }
 }
 
-/// The balance (from `/me` unless the page passes it); tap to buy more.
-class _Credits extends StatelessWidget {
-  const _Credits({this.credits});
+/// The gear at the end of the bar. It turns as a small sheet unfolds from
+/// it: the OctoCredits, all studios, and the account.
+class _SettingsButton extends StatelessWidget {
+  const _SettingsButton({this.credits});
 
   final int? credits;
 
   @override
   Widget build(BuildContext context) {
-    if (!_hasScope(context)) {
-      return credits == null
-          ? const SizedBox.shrink()
-          : SmCreditsPill(credits: credits!);
-    }
-    return Consumer(
-      builder: (context, ref, _) {
-        final n = credits ?? ref.watch(meProvider).valueOrNull?.credits;
-        if (n == null) return const SizedBox.shrink();
-        return Padding(
-          padding: const EdgeInsets.only(left: 8),
-          child: SmPressable(
-            semanticLabel: 'Get OctoCredits',
-            haptic: SmHaptics.tap,
-            onTap: () => showCreditsStore(context, ref),
-            child: SmCreditsPill(credits: n),
+    final c = SmColors.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Padding(
+      padding: const EdgeInsets.only(left: 8),
+      child: SmPressable(
+        semanticLabel: 'Settings',
+        haptic: SmHaptics.tap,
+        scale: 0.9,
+        onTap: () => _open(context),
+        child: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: dark
+                ? const Color(0x14FFFFFF)
+                : c.raised.withValues(alpha: 0.8),
+          ),
+          child: Icon(Icons.settings_outlined, size: 21, color: c.text),
+        ),
+      ),
+    );
+  }
+
+  void _open(BuildContext context) {
+    final box = context.findRenderObject() as RenderBox?;
+    final top = box == null
+        ? 80.0
+        : box.localToGlobal(Offset(0, box.size.height)).dy + 10;
+    showGeneralDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: 'Close settings',
+      barrierColor: Colors.black.withValues(alpha: 0.18),
+      transitionDuration: const Duration(milliseconds: 520),
+      pageBuilder: (_, _, _) => _SettingsSheet(top: top, credits: credits),
+      transitionBuilder: (_, a, _, child) {
+        final t = CurvedAnimation(
+          parent: a,
+          curve: Curves.easeOutCubic,
+          reverseCurve: Curves.easeInCubic,
+        );
+        return FadeTransition(
+          opacity: t,
+          child: ScaleTransition(
+            scale: Tween(begin: 0.82, end: 1.0).animate(t),
+            alignment: Alignment.topRight,
+            child: child,
           ),
         );
       },
@@ -252,9 +285,122 @@ class _Credits extends StatelessWidget {
   }
 }
 
-/// The account: initials in a circle; opens the app's settings.
-class _Profile extends StatelessWidget {
-  const _Profile();
+class _SettingsSheet extends StatelessWidget {
+  const _SettingsSheet({required this.top, this.credits});
+
+  final double top;
+  final int? credits;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = SmColors.of(context);
+    final t = SmText.of(context);
+    final scope = _hasScope(context);
+    var i = 0;
+
+    Widget row({
+      required Widget leading,
+      required String label,
+      Widget? end,
+      required VoidCallback onTap,
+    }) => SmAppear(
+      index: i++,
+      child: SmPressable(
+        semanticLabel: label,
+        haptic: SmHaptics.tap,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          child: Row(
+            children: [
+              SizedBox(width: 32, child: Center(child: leading)),
+              const SizedBox(width: 10),
+              Expanded(child: Text(label, style: t.body)),
+              ?end,
+            ],
+          ),
+        ),
+      ),
+    );
+
+    void close(VoidCallback then) {
+      Navigator.of(context).pop();
+      then();
+    }
+
+    final rows = <Widget>[
+      if (scope)
+        Consumer(
+          builder: (context, ref, _) {
+            final n = credits ?? ref.watch(meProvider).valueOrNull?.credits;
+            return row(
+              leading: const OctoCreditsIcon(size: 28),
+              label: 'OctoCredits',
+              end: n == null ? null : SmCreditsPill(credits: n),
+              onTap: () {
+                Navigator.of(context).pop();
+                showCreditsStore(context, ref);
+              },
+            );
+          },
+        )
+      else if (credits != null)
+        row(
+          leading: const OctoCreditsIcon(size: 28),
+          label: 'OctoCredits',
+          end: SmCreditsPill(credits: credits!),
+          onTap: () {},
+        ),
+      row(
+        leading: Icon(Icons.grid_view_rounded, size: 21, color: c.text),
+        label: 'All studios',
+        onTap: () => close(() => context.go('/study/library')),
+      ),
+      Divider(height: 9, color: c.line, indent: 12, endIndent: 12),
+      row(
+        leading: const _Avatar(),
+        label: 'Profile and settings',
+        end: Icon(Icons.chevron_right_rounded, color: c.hint),
+        onTap: () => close(() => context.push('/settings')),
+      ),
+    ];
+
+    return Stack(
+      children: [
+        Positioned(
+          top: top,
+          right: 14,
+          width: 280,
+          child: Material(
+            color: c.raised,
+            elevation: 0,
+            borderRadius: BorderRadius.circular(24),
+            clipBehavior: Clip.antiAlias,
+            child: Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: c.line),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.28),
+                    blurRadius: 34,
+                    offset: const Offset(0, 14),
+                  ),
+                ],
+              ),
+              child: Column(mainAxisSize: MainAxisSize.min, children: rows),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The account: the Google photo over the initials.
+class _Avatar extends StatelessWidget {
+  const _Avatar();
 
   @override
   Widget build(BuildContext context) {
@@ -295,22 +441,12 @@ class _Profile extends StatelessWidget {
         ],
       ),
     );
-    Widget button(String initials, String? photo) => Padding(
-      padding: const EdgeInsets.only(left: 8),
-      child: SmPressable(
-        semanticLabel: 'Profile and settings',
-        haptic: SmHaptics.tap,
-        scale: 0.9,
-        onTap: () => context.push('/settings'),
-        child: avatar(initials, photo),
-      ),
-    );
-    if (!_hasScope(context)) return button('?', null);
+    if (!_hasScope(context)) return avatar('?', null);
     return Consumer(
       builder: (context, ref, _) {
         final me = ref.watch(meProvider).valueOrNull;
         final profile = ref.watch(authServiceProvider).profile;
-        return button(
+        return avatar(
           me?.initials ?? profile?.initials ?? '?',
           me?.photoUrl ?? profile?.photoUrl,
         );

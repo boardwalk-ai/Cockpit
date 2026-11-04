@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../application/notebook_book.dart';
 import '../../application/session_providers.dart';
+import '../../data/api/notes_api_client.dart';
 import '../../theme/octo_notes_theme.dart';
 import 'notebooks_page.dart' show Notebook, notebookColor;
 
@@ -114,6 +115,10 @@ class _NotebookReaderPageState extends ConsumerState<NotebookReaderPage> with Si
   bool _swung = false;
 
   NotebookBook? _book;
+
+  /// The notebook as the Deck knows it (course id, or `loose`), once loaded.
+  String? _deckRef;
+  bool _onDeck = false;
   String? _error;
   _View _view = _View.mine;
   int _index = 0;
@@ -173,6 +178,30 @@ class _NotebookReaderPageState extends ConsumerState<NotebookReaderPage> with Si
     super.dispose();
   }
 
+  /// Puts this notebook on The Deck: the same pages, a second way in.
+  Future<void> _saveToDeck() async {
+    final api = ref.read(octoNotesApiProvider), r = _deckRef, book = _book;
+    if (api == null || r == null || book == null || _onDeck) return;
+    HapticFeedback.mediumImpact();
+    setState(() => _onDeck = true);
+    try {
+      await api.saveNotebookToDeck(r, book.title);
+      unawaited(HapticFeedback.heavyImpact());
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(const SnackBar(behavior: SnackBarBehavior.floating, content: Text('Saved to The Deck')));
+      }
+    } on Object catch (e) {
+      if (!mounted) return;
+      setState(() => _onDeck = false);
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
+        behavior: SnackBarBehavior.floating,
+        content: Text(e is NotesApiException ? e.message : "Couldn't save it to The Deck."),
+      ));
+    }
+  }
+
   Future<void> _load() async {
     final api = ref.read(octoNotesApiProvider);
     if (api == null) {
@@ -187,6 +216,12 @@ class _NotebookReaderPageState extends ConsumerState<NotebookReaderPage> with Si
         loose = courseId == null;
       }
       final book = await loadNotebook(api, courseId: courseId, looseOnly: loose, colorOf: notebookColor);
+      _deckRef = courseId ?? 'loose';
+      try {
+        _onDeck = (await api.deckItems()).any((it) => it is Map && it['kind'] == 'notebook' && it['ref'] == _deckRef);
+      } on Object {
+        // An older server: no Deck yet.
+      }
       if (_goToSession == null) {
         try {
           final saved = (await SharedPreferences.getInstance()).getString(_bookmarkKey);
@@ -423,6 +458,8 @@ class _NotebookReaderPageState extends ConsumerState<NotebookReaderPage> with Si
                 _TopBar(
                   title: _view == _View.files ? '${book?.title ?? ''} · Files' : title,
                   onContents: book == null || _view == _View.files ? null : () => _turnTo(0),
+                  onDeck: book == null || _deckRef == null ? null : _saveToDeck,
+                  onDeckDone: _onDeck,
                 ),
                 _ViewSwitch(view: _view, onChanged: _setView),
                 const SizedBox(height: 8),
@@ -591,9 +628,13 @@ class _NotebookReaderPageState extends ConsumerState<NotebookReaderPage> with Si
 // ===========================================================================
 
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.title, this.onContents});
+  const _TopBar({required this.title, this.onContents, this.onDeck, this.onDeckDone = false});
   final String title;
   final VoidCallback? onContents;
+
+  /// Saves the notebook on The Deck; [onDeckDone] once it's there.
+  final VoidCallback? onDeck;
+  final bool onDeckDone;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -619,6 +660,20 @@ class _TopBar extends StatelessWidget {
                     style: TextStyle(fontFamily: _display, fontSize: 15, fontWeight: FontWeight.w600, color: _pal.ink)),
               ),
             ),
+            if (onDeck != null)
+              IconButton(
+                tooltip: onDeckDone ? 'On The Deck' : 'Save to The Deck',
+                color: _pal.ink,
+                icon: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 420),
+                  transitionBuilder: (c, a) => ScaleTransition(scale: CurvedAnimation(parent: a, curve: Curves.easeOutBack), child: c),
+                  child: Icon(
+                    onDeckDone ? Icons.library_add_check_rounded : Icons.library_add_outlined,
+                    key: ValueKey(onDeckDone),
+                  ),
+                ),
+                onPressed: onDeckDone ? null : onDeck,
+              ),
             if (onContents != null)
               IconButton(
                 tooltip: 'Contents',
