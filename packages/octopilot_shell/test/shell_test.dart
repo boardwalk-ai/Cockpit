@@ -8,11 +8,14 @@ import 'package:go_router/go_router.dart';
 import 'package:octopilot_shell/octopilot_shell.dart';
 
 class Harness {
-  Harness({ShellAccount? account})
+  Harness({ShellAccount? account, this.extra = const []})
     : account = ValueNotifier(account),
       theme = ValueNotifier(ThemeMode.dark);
 
   final ValueNotifier<ShellAccount?> account;
+
+  /// More modules, after the usual ones.
+  final List<ShellModuleEntry> extra;
   final ValueNotifier<ThemeMode> theme;
   final chat = DemoMainChat(wordDelay: const Duration(milliseconds: 10));
   final voice = DemoVoiceEngine(
@@ -38,8 +41,8 @@ class Harness {
     ],
     onVoiceChanged: (id) => savedVoice = id,
     greeter: lateNightGreeter(),
-    modules: const [
-      ShellModuleEntry(
+    modules: [
+      const ShellModuleEntry(
         id: 'ghostwriter',
         mode: ShellMode.create,
         title: 'GhostWriter',
@@ -47,20 +50,21 @@ class Harness {
         icon: Icons.edit,
         path: '/ghostwriter',
       ),
-      ShellModuleEntry(
+      const ShellModuleEntry(
         id: 'slides',
         mode: ShellMode.create,
         title: 'Slides',
         description: 'Decks',
         icon: Icons.slideshow,
       ),
-      ShellModuleEntry(
+      const ShellModuleEntry(
         id: 'study_studio',
         mode: ShellMode.learn,
         title: 'Study Studio',
         description: 'Flashcards',
         icon: Icons.school,
       ),
+      ...extra,
     ],
     account: account,
     themeMode: theme,
@@ -90,6 +94,10 @@ class Harness {
           GoRoute(
             path: '/ghostwriter',
             builder: (_, _) => const Scaffold(body: Text('GhostWriter here')),
+          ),
+          GoRoute(
+            path: '/backpack',
+            builder: (_, _) => const Scaffold(body: Text('Backpack here')),
           ),
         ],
       ),
@@ -181,6 +189,50 @@ void main() {
     expect(find.bySemanticsLabel('Ask Octo'), findsOneWidget);
     // Voice mode's own timers run out.
     await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('the pill sits above a bar of system buttons, where taps reach it', (
+    tester,
+  ) async {
+    final h = Harness(account: ada);
+    await h.pump(tester);
+    // A phone with ◁ ○ ▢ buttons: 48 px at the foot belong to the system.
+    tester.view.viewPadding = const FakeViewPadding(bottom: 48);
+    tester.view.padding = const FakeViewPadding(bottom: 48);
+    addTearDown(tester.view.resetViewPadding);
+    addTearDown(tester.view.resetPadding);
+    await tester.tap(find.text('Create'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('GhostWriter'));
+    await tester.pumpAndSettle();
+
+    final pill = tester.getRect(find.bySemanticsLabel('Ask Octo'));
+    expect(pill.bottom, lessThanOrEqualTo(844 - 48), reason: 'clear of the system bar');
+    expect(pill.height, greaterThanOrEqualTo(24), reason: 'big enough to tap');
+    await tester.tapAt(pill.center);
+    await tester.pumpAndSettle();
+    expect(find.byType(VoiceOrb), findsWidgets, reason: 'the tap opened voice mode');
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('a mode with one module opens it (Organize → Backpack)', (tester) async {
+    await Harness(
+      extra: const [
+        ShellModuleEntry(
+          id: 'backpack',
+          mode: ShellMode.organize,
+          title: 'Backpack',
+          description: 'Subjects and files',
+          icon: Icons.backpack_outlined,
+          path: '/backpack',
+        ),
+      ],
+    ).pump(tester);
+    await tester.tap(find.text('Organize'));
+    await tester.pumpAndSettle();
+    expect(find.text('Backpack here'), findsOneWidget);
   });
 
   testWidgets('a mode with nothing in it says so', (tester) async {

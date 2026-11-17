@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cockpit_ui/cockpit_ui.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -12,10 +13,9 @@ import '../../theme/octo_notes_theme.dart';
 import 'pair_panel.dart';
 import 'pairing_widgets.dart';
 
-/// New session on a phone: a sheet that rises over Home. What a lecture
-/// needs is up top (title, course, workspace, where to record), the rest
-/// folds under "More options", and Start stays at the bottom. The desktop
-/// keeps its modal (`showNewSessionDialog`).
+/// New session on a phone: a sheet that rises over Home, with what the
+/// computer's dialog has (`pc_new_session.dart`): title, notebook, where to
+/// record, slides and materials; Start stays at the bottom. Only what works.
 /// [courseId] picks the notebook (course) up front, e.g. "New page in Biology 101".
 Future<void> showNewSessionSheet(BuildContext context, {String? courseId}) {
   return showModalBottomSheet<void>(
@@ -39,17 +39,14 @@ Future<void> showNewSessionSheet(BuildContext context, {String? courseId}) {
   );
 }
 
-const _workspaces = [
-  ('typewriter', 'Typewriter', Icons.keyboard_alt_outlined),
-  ('pencil', 'Magic Pencil', Icons.draw_outlined),
-  ('both', 'Lecture capture', Icons.mic_none_rounded),
-];
-
 class _Course {
   const _Course(this.id, this.name);
   final String? id;
   final String name;
 }
+
+/// Lectures without a notebook.
+const _loose = _Course(null, 'Loose pages');
 
 /// Settings kept for "Use last settings".
 const _lastKey = 'octonotes.lastSession';
@@ -66,17 +63,11 @@ class NewSessionSheet extends ConsumerStatefulWidget {
 
 class _NewSessionSheetState extends ConsumerState<NewSessionSheet> {
   final _title = TextEditingController();
-  final _topic = TextEditingController();
   bool _titleEdited = false;
   List<_Course> _courses = const [];
   _Course? _course;
-  int _workspace = 2;
   bool _otherPhone = false;
-  bool _more = false;
-  bool _saveToDeck = true;
-  bool _liveTranscription = true;
-  bool _smartOrganization = true;
-  bool _liveSuggestions = false;
+  final _files = <PlatformFile>[];
   bool _usedLast = false;
   bool _starting = false;
   Pairing? _pairing;
@@ -119,8 +110,8 @@ class _NewSessionSheetState extends ConsumerState<NewSessionSheet> {
     }
     if (!mounted) return;
     setState(() {
-      _courses = list;
-      _course = list.where((c) => c.id != null && c.id == widget.courseId).firstOrNull ?? (list.isEmpty ? null : list.first);
+      _courses = [...list, _loose];
+      _course = list.where((c) => c.id != null && c.id == widget.courseId).firstOrNull ?? (list.isEmpty ? _loose : list.first);
       if (!_titleEdited) _title.text = _autoTitle();
     });
   }
@@ -131,7 +122,7 @@ class _NewSessionSheetState extends ConsumerState<NewSessionSheet> {
     final h = now.hour % 12 == 0 ? 12 : now.hour % 12;
     final when = '${months[now.month - 1]} ${now.day}, $h:${now.minute.toString().padLeft(2, '0')} '
         '${now.hour < 12 ? 'AM' : 'PM'}';
-    return _course == null ? 'Lecture · $when' : '${_course!.name} · $when';
+    return _course == null || identical(_course, _loose) ? 'Lecture · $when' : '${_course!.name} · $when';
   }
 
   void _pickCourse(_Course c) {
@@ -146,7 +137,7 @@ class _NewSessionSheetState extends ConsumerState<NewSessionSheet> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('New course'),
+        title: const Text('New notebook'),
         content: TextField(
           controller: name,
           autofocus: true,
@@ -166,12 +157,12 @@ class _NewSessionSheetState extends ConsumerState<NewSessionSheet> {
       try {
         id = (await api.createCourse(n))['id'] as String?;
       } on Object catch (e) {
-        if (mounted) _say('Could not add the course: $e');
+        if (mounted) _say("Couldn't add the notebook: $e");
         return;
       }
     }
     final c = _Course(id, n);
-    setState(() => _courses = [..._courses, c]);
+    setState(() => _courses = [..._courses.where((x) => !identical(x, _loose)), c, _loose]);
     _pickCourse(c);
   }
 
@@ -185,11 +176,7 @@ class _NewSessionSheetState extends ConsumerState<NewSessionSheet> {
     setState(() {
       final course = _courses.where((c) => c.name == saved[0]).firstOrNull;
       if (course != null && widget.courseId == null) _course = course;
-      _workspace = int.tryParse(saved[1]) ?? _workspace;
       _otherPhone = saved[2] == '1';
-      _liveTranscription = saved[3] == '1';
-      _smartOrganization = saved[4] == '1';
-      _liveSuggestions = saved[5] == '1';
       if (!_titleEdited) _title.text = _autoTitle();
       _usedLast = true;
     });
@@ -199,13 +186,61 @@ class _NewSessionSheetState extends ConsumerState<NewSessionSheet> {
     final p = await SharedPreferences.getInstance();
     await p.setStringList(_lastKey, [
       _course?.name ?? '',
-      '$_workspace',
+      '2', // was the workspace; kept so saved settings still read
       _otherPhone ? '1' : '0',
-      _liveTranscription ? '1' : '0',
-      _smartOrganization ? '1' : '0',
-      _liveSuggestions ? '1' : '0',
+      // Were the AI switches; kept so older saved settings still read.
+      '1',
+      '1',
+      '0',
     ]);
   }
+
+  /// What the server takes as a material (it checks the bytes too).
+  static const _kinds = ['pdf', 'pptx', 'docx', 'txt', 'md', 'png', 'jpg', 'jpeg', 'webp', 'mp3', 'wav'];
+  static const _maxBytes = 50 << 20;
+
+  Future<void> _addFiles() async {
+    final picked = await FilePicker.platform.pickFiles(
+      allowMultiple: true,
+      type: FileType.custom,
+      allowedExtensions: _kinds,
+      withData: true,
+    );
+    if (picked == null || !mounted) return;
+    final big = [for (final f in picked.files) if (f.size > _maxBytes) f.name];
+    setState(() {
+      for (final f in picked.files) {
+        if (f.bytes != null && f.size <= _maxBytes && !_files.any((g) => g.name == f.name && g.size == f.size)) _files.add(f);
+      }
+    });
+    if (big.isNotEmpty) _say('${big.join(', ')}: over 50 MB, too big to upload here.');
+  }
+
+  static String _type(String name) {
+    final n = name.toLowerCase();
+    if (n.endsWith('.pdf')) return 'application/pdf';
+    if (n.endsWith('.pptx')) return 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+    if (n.endsWith('.docx')) return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+    if (n.endsWith('.txt')) return 'text/plain';
+    if (n.endsWith('.md')) return 'text/markdown';
+    if (n.endsWith('.mp3')) return 'audio/mpeg';
+    if (n.endsWith('.wav')) return 'audio/wav';
+    if (n.endsWith('.png')) return 'image/png';
+    if (n.endsWith('.webp')) return 'image/webp';
+    return 'image/jpeg';
+  }
+
+  static IconData _icon(String name) {
+    final n = name.toLowerCase();
+    if (n.endsWith('.pdf')) return Icons.picture_as_pdf_rounded;
+    if (n.endsWith('.pptx')) return Icons.slideshow_rounded;
+    if (n.endsWith('.docx') || n.endsWith('.txt') || n.endsWith('.md')) return Icons.description_outlined;
+    if (n.endsWith('.mp3') || n.endsWith('.wav')) return Icons.audiotrack_rounded;
+    return Icons.image_outlined;
+  }
+
+  static String _size(int bytes) =>
+      bytes >= 1 << 20 ? '${(bytes / (1 << 20)).toStringAsFixed(1)} MB' : '${(bytes / 1024).ceil()} KB';
 
   void _say(String m) => ScaffoldMessenger.maybeOf(context)
     ?..hideCurrentSnackBar()
@@ -230,18 +265,23 @@ class _NewSessionSheetState extends ConsumerState<NewSessionSheet> {
         final session = await api.createSession(
           title: title,
           courseId: _course?.id,
-          workspaceMode: _workspaces[_workspace].$1,
-          config: {
-            'record': true,
-            'liveTranscription': _liveTranscription,
-            'smartOrganization': _smartOrganization,
-            'liveSuggestions': _liveSuggestions,
-          },
+          workspaceMode: 'both',
+          config: const {'record': true},
         );
         if (_otherPhone) {
           await api.startPairing(_pairing!.id, session.id);
           PairHaptics.start();
         }
+        // The slides go up with the session; one that fails doesn't stop it.
+        final failed = <String>[];
+        for (final f in _files) {
+          try {
+            await api.uploadMaterial(session.id, f.bytes!, f.name, _type(f.name));
+          } on Object {
+            failed.add(f.name);
+          }
+        }
+        if (failed.isNotEmpty) _say("Couldn't upload ${failed.join(', ')}. Add it from the session.");
         target = '/notes/session?id=${session.id}&role=$role';
       } on Object catch (e) {
         if (mounted) {
@@ -261,7 +301,6 @@ class _NewSessionSheetState extends ConsumerState<NewSessionSheet> {
   void dispose() {
     _cancelPairing();
     _title.dispose();
-    _topic.dispose();
     super.dispose();
   }
 
@@ -313,7 +352,7 @@ class _NewSessionSheetState extends ConsumerState<NewSessionSheet> {
                 ),
                 heading('Title'),
                 TextField(controller: _title, textInputAction: TextInputAction.done),
-                heading('Course'),
+                heading('Notebook'),
                 Wrap(
                   spacing: CockpitSpacing.sm,
                   runSpacing: CockpitSpacing.sm,
@@ -329,25 +368,9 @@ class _NewSessionSheetState extends ConsumerState<NewSessionSheet> {
                       ),
                     ActionChip(
                       avatar: const Icon(Icons.add_rounded, size: 16),
-                      label: const Text('Course'),
+                      label: const Text('Notebook'),
                       onPressed: _addCourse,
                     ),
-                  ],
-                ),
-                heading('Workspace'),
-                Row(
-                  children: [
-                    for (var i = 0; i < _workspaces.length; i++) ...[
-                      if (i > 0) const SizedBox(width: CockpitSpacing.sm),
-                      Expanded(
-                        child: _WorkspaceTile(
-                          icon: _workspaces[i].$3,
-                          label: _workspaces[i].$2,
-                          selected: i == _workspace,
-                          onTap: () => setState(() => _workspace = i),
-                        ),
-                      ),
-                    ],
                   ],
                 ),
                 heading('Record on'),
@@ -374,54 +397,59 @@ class _NewSessionSheetState extends ConsumerState<NewSessionSheet> {
                 else
                   PairPanel(onChanged: (p) => _pairing = p, onPaired: () => setState(() {})),
                 const SizedBox(height: CockpitSpacing.sm),
-                TextButton.icon(
-                  style: TextButton.styleFrom(
-                    foregroundColor: scheme.onSurface,
-                    padding: EdgeInsets.zero,
-                    alignment: Alignment.centerLeft,
+                heading('Slides and materials'),
+                for (final f in _files)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: CockpitSpacing.sm),
+                    child: _InfoRow(
+                      fill: fill,
+                      icon: _icon(f.name),
+                      text: f.name,
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(_size(f.size), style: theme.textTheme.labelMedium?.copyWith(color: scheme.onSurfaceVariant)),
+                          IconButton(
+                            tooltip: 'Remove ${f.name}',
+                            visualDensity: VisualDensity.compact,
+                            icon: const Icon(Icons.close_rounded, size: 18),
+                            onPressed: () => setState(() => _files.remove(f)),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                  onPressed: () => setState(() => _more = !_more),
-                  icon: Icon(_more ? Icons.expand_less_rounded : Icons.expand_more_rounded),
-                  label: Text(_more ? 'Fewer options' : 'More options · topic, deck, slides, AI'),
+                Material(
+                  color: Colors.transparent,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    side: BorderSide(color: scheme.outlineVariant),
+                  ),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: _addFiles,
+                    child: Padding(
+                      padding: const EdgeInsets.all(CockpitSpacing.md),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.upload_file_rounded, size: 20),
+                          const SizedBox(width: CockpitSpacing.sm),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(_files.isEmpty ? 'Add slides, documents, pictures or audio' : 'Add more',
+                                    style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+                                Text('PDF, PPTX, DOCX, TXT, MD, PNG, JPEG, WEBP, MP3, WAV · up to 50 MB',
+                                    style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
-                if (_more) ...[
-                  heading('Topic'),
-                  TextField(controller: _topic, decoration: const InputDecoration(hintText: 'Cellular Respiration')),
-                  const SizedBox(height: CockpitSpacing.md),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    secondary: Icon(Icons.layers_outlined, color: scheme.primary),
-                    title: const Text('Save in The Deck'),
-                    subtitle: Text(_course == null ? 'The Deck' : 'The Deck / ${_course!.name}'),
-                    value: _saveToDeck,
-                    onChanged: (v) => setState(() => _saveToDeck = v),
-                  ),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.upload_file_rounded, color: scheme.primary),
-                    title: const Text('Add materials and slides'),
-                    subtitle: const Text('After the session starts, from its Materials panel'),
-                  ),
-                  heading('AI assistance'),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Live transcription'),
-                    value: _liveTranscription,
-                    onChanged: (v) => setState(() => _liveTranscription = v),
-                  ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Smart organization'),
-                    value: _smartOrganization,
-                    onChanged: (v) => setState(() => _smartOrganization = v),
-                  ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Live AI suggestions'),
-                    value: _liveSuggestions,
-                    onChanged: (v) => setState(() => _liveSuggestions = v),
-                  ),
-                ],
               ],
             ),
           ),
@@ -448,47 +476,6 @@ class _NewSessionSheetState extends ConsumerState<NewSessionSheet> {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _WorkspaceTile extends StatelessWidget {
-  const _WorkspaceTile({required this.icon, required this.label, required this.selected, required this.onTap});
-
-  final IconData icon;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return Material(
-      color: selected ? scheme.primary.withValues(alpha: .1) : scheme.surfaceContainerHigh,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: selected ? scheme.primary : Colors.transparent, width: 1.5),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: CockpitSpacing.md, horizontal: CockpitSpacing.xs),
-          child: Column(
-            children: [
-              Icon(icon, color: selected ? scheme.primary : scheme.onSurfaceVariant),
-              const SizedBox(height: CockpitSpacing.xs),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelMedium?.copyWith(color: selected ? scheme.primary : null),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

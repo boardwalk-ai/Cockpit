@@ -166,6 +166,10 @@ class _ShellAiDockState extends State<ShellAiDock>
         media.viewInsets.bottom > 0 ||
         media.orientation == Orientation.landscape;
     final width = math.min(media.size.width * 0.62, 280.0);
+    // What the system keeps at the foot of the screen: a thin gesture strip,
+    // or a bar of buttons that takes every tap in it. The pill sits above
+    // either.
+    final inset = media.viewPadding.bottom;
     final scope = ShellScope.maybeOf(context);
     final colors = scope?.currentVoice?.colors ?? VoicePhase.idle.colors;
     return ExcludeSemantics(
@@ -188,7 +192,7 @@ class _ShellAiDockState extends State<ShellAiDock>
                         dock: () => _dock,
                         colors: colors,
                         lineWidth: width,
-                        bottom: media.padding.bottom,
+                        bottom: inset,
                         still: reduceMotion(context),
                       ),
                     ),
@@ -200,8 +204,8 @@ class _ShellAiDockState extends State<ShellAiDock>
                 Positioned(
                   left: (media.size.width - width) / 2 - 16,
                   width: width + 32,
-                  bottom: 0,
-                  height: math.max(media.padding.bottom, 10) + 12,
+                  bottom: inset,
+                  height: _DockPainter.lift * 2 + 6,
                   child: Semantics(
                     container: true,
                     button: true,
@@ -236,8 +240,13 @@ class _DockPainter extends CustomPainter {
   final _Dock Function() dock;
   final List<Color> colors;
   final double lineWidth;
+
+  /// The system's inset at the foot of the screen.
   final double bottom;
   final bool still;
+
+  /// How far the pill sits above the system's inset.
+  static const lift = 10.0;
 
   static const _blues = [
     Color(0xFF1D4ED8),
@@ -262,9 +271,8 @@ class _DockPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final cx = size.width / 2;
-    // In the strip the system keeps for its home gesture, below the page's
-    // own buttons.
-    final lineY = size.height - math.max(7.0, bottom * 0.55);
+    // Just above the system's buttons or gesture strip, where taps are ours.
+    final lineY = size.height - bottom - lift;
     final half = lineWidth / 2;
     // Where Home holds the orb, and where it waits while it works.
     final home = Offset(cx, size.height - bottom - 140);

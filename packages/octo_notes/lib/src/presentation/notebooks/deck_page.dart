@@ -87,6 +87,22 @@ class _DeckPageState extends ConsumerState<DeckPage> {
     super.dispose();
   }
 
+  /// The studios to show: from Study Studio itself when the app wires it
+  /// (so each one opens there), else the notes server's list.
+  Future<List<DeckStudio>> _studios(OctoNotesApi api) async {
+    final fromApp = ref.read(deckStudiosProvider);
+    if (fromApp != null) return fromApp();
+    return [
+      for (final s in (await api.deckDestinations()).cast<Map<String, dynamic>>())
+        if (s['kind'] == 'studyStudio')
+          (
+            id: (s['ref'] as String? ?? '').replaceFirst('studio:', ''),
+            title: s['title'] as String? ?? 'Studio',
+            subtitle: s['subtitle'] as String?,
+          ),
+    ];
+  }
+
   Future<void> _load() async {
     final api = _api;
     if (api == null) {
@@ -96,12 +112,12 @@ class _DeckPageState extends ConsumerState<DeckPage> {
     try {
       final r = await Future.wait<Object>([
         api.deckItems(),
-        api.deckDestinations().catchError((Object _) => <dynamic>[]),
+        _studios(api).catchError((Object _) => <DeckStudio>[]),
         api.courses(),
         api.sessions(limit: 100),
       ]);
       final items = (r[0] as List).cast<Map<String, dynamic>>();
-      final studios = (r[1] as List).cast<Map<String, dynamic>>();
+      final studios = r[1] as List<DeckStudio>;
       final courses = (r[2] as List).cast<Map<String, dynamic>>();
       final sessions = (r[3] as SessionPage).items;
       final out = <_DeckEntry>[];
@@ -163,18 +179,16 @@ class _DeckPageState extends ConsumerState<DeckPage> {
         }
       }
       for (final (i, s) in studios.indexed) {
-        if (s['kind'] != 'studyStudio') continue;
-        final ref = s['ref'] as String? ?? '';
         out.add(
           _DeckEntry(
             kind: _DeckKind.studio,
             book: Notebook(
-              id: ref,
-              name: s['title'] as String? ?? 'Studio',
-              code: s['subtitle'] as String?,
+              id: 'studio:${s.id}',
+              name: s.title,
+              code: s.subtitle,
               color: _studioColors[i % _studioColors.length],
             ),
-            target: ref.startsWith('studio:') ? ref.substring(7) : ref,
+            target: s.id,
             badge: (Icons.style_outlined, 'Study Studio'),
           ),
         );

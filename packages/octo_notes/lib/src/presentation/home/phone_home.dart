@@ -8,7 +8,8 @@ final _homeBooksProvider = FutureProvider<List<Notebook>>((ref) async {
   ref.watch(notesAuthStateProvider);
   final api = ref.watch(octoNotesApiProvider);
   if (api == null) return const [];
-  final c = (await api.courses()).cast<Map<String, dynamic>>();
+  final r = await Future.wait([api.courses(), api.sessions(limit: 100)]);
+  final c = (r[0] as List).cast<Map<String, dynamic>>();
   return [
     for (var i = 0; i < c.length; i++)
       Notebook(
@@ -17,6 +18,9 @@ final _homeBooksProvider = FutureProvider<List<Notebook>>((ref) async {
         code: c[i]['code'] as String?,
         color: notebookColor(c[i]['color'] as String?, i),
       ),
+    // Lectures without a course live in Loose pages, as on the Notebooks page.
+    if ((r[1] as SessionPage).items.any((s) => s.courseId == null))
+      const Notebook(id: null, name: 'Loose pages', color: Color(0xFF8A8F8F)),
   ];
 });
 
@@ -101,7 +105,7 @@ class _PhoneHome extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(vertical: CockpitSpacing.md),
                 itemCount: books.length,
                 separatorBuilder: (_, _) => const SizedBox(width: CockpitSpacing.lg),
-                itemBuilder: (_, i) => _TiltNotebook(book: books[i], onTap: () => context.push('/notes/notebook?course=${books[i].id}', extra: books[i])),
+                itemBuilder: (_, i) => _TiltNotebook(book: books[i], onTap: () => context.push('/notes/notebook?course=${books[i].id ?? 'loose'}', extra: books[i])),
               ),
             ),
           const SizedBox(height: CockpitSpacing.xl),
@@ -212,9 +216,13 @@ class _RingPainter extends CustomPainter {
 /// The lecture recording right now: a light that runs round its edge, the
 /// clock, and a mirrored waveform that flows in from the right.
 class _LiveCard extends ConsumerStatefulWidget {
-  const _LiveCard({required this.session, required this.onTap});
+  const _LiveCard({required this.session, required this.onTap, this.slim = false});
   final NotesSession session;
   final VoidCallback onTap;
+
+  /// The PC's short version, beside the New Session bar: one line of
+  /// LIVE, title and time over the wave.
+  final bool slim;
 
   @override
   ConsumerState<_LiveCard> createState() => _LiveCardState();
@@ -307,6 +315,39 @@ class _LiveCardState extends ConsumerState<_LiveCard> with SingleTickerProviderS
         animation: _c,
         builder: (context, _) {
           final t = _c.value * 60; // seconds
+          final wave = CustomPaint(painter: _WavePainter(t, paused: _paused, real: _bars.isEmpty ? null : _bars));
+          if (widget.slim) {
+            return CustomPaint(
+              painter: _EdgeLight(t, scheme.surface),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 14),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        LiveDot(label: _paused ? 'PAUSED' : 'LIVE'),
+                        const SizedBox(width: CockpitSpacing.md),
+                        Expanded(
+                          child: Text(widget.session.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                        ),
+                        const SizedBox(width: CockpitSpacing.md),
+                        Text(_clock(_elapsed),
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              fontFeatures: const [FontFeature.tabularFigures()],
+                            )),
+                      ],
+                    ),
+                    const SizedBox(height: CockpitSpacing.sm),
+                    Expanded(child: SizedBox(width: double.infinity, child: wave)),
+                  ],
+                ),
+              ),
+            );
+          }
           return CustomPaint(
             painter: _EdgeLight(t, scheme.surface),
             child: Padding(
@@ -332,7 +373,7 @@ class _LiveCardState extends ConsumerState<_LiveCard> with SingleTickerProviderS
                   SizedBox(
                     height: 56,
                     width: double.infinity,
-                    child: CustomPaint(painter: _WavePainter(t, paused: _paused, real: _bars.isEmpty ? null : _bars)),
+                    child: wave,
                   ),
                   const SizedBox(height: CockpitSpacing.md),
                   Row(
@@ -755,7 +796,7 @@ class _PageRow extends StatelessWidget {
                 children: [
                   Text(session.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleSmall),
                   const SizedBox(height: CockpitSpacing.xxs),
-                  Text('${_RecentNotesSection._date(session.updatedAt)}${_minutes(session.durationMs)}',
+                  Text('${_noteDate(session.updatedAt)}${_minutes(session.durationMs)}',
                       style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
                 ],
               ),

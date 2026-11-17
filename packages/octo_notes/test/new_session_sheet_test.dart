@@ -8,6 +8,7 @@ import 'package:octo_notes/src/presentation/home/octo_notes_home_page.dart';
 import 'package:octo_notes/src/presentation/new_session/join_recorder_page.dart';
 import 'package:octo_notes/src/presentation/new_session/new_session_sheet.dart';
 import 'package:octo_notes/src/presentation/new_session/pairing_widgets.dart';
+import 'package:octo_notes/src/presentation/new_session/pc_new_session.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Widget _app() => ProviderScope(
@@ -55,29 +56,38 @@ void main() {
     expect(p.qrText, 'octonotes-pair:$s');
   });
 
-  testWidgets('phone: New session opens the sheet, not the desktop modal', (tester) async {
+  testWidgets('phone: its own sheet, with the same content as the PC dialog', (tester) async {
     await _phone(tester);
     await tester.tap(find.text('New Session'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
 
+    expect(find.byType(NewSessionSheet), findsOneWidget);
+    expect(find.byType(PcNewSession), findsNothing);
     expect(find.text('New session'), findsOneWidget);
     expect(find.text('Use last settings'), findsOneWidget);
-    expect(find.text('Record on'.toUpperCase()), findsOneWidget);
+    expect(find.text('NOTEBOOK'), findsOneWidget);
+    expect(find.text('Loose pages'), findsOneWidget);
+    expect(find.text('Notebook'), findsOneWidget, reason: 'the + Notebook chip');
+    expect(find.text('RECORD ON'), findsOneWidget);
     expect(find.text('This phone'), findsOneWidget);
     expect(find.text('Another phone'), findsOneWidget);
-    // The title is filled in from the course and the time.
+    // The title is filled in from the notebook and the time.
     expect(find.textContaining('Biology 101 ·'), findsOneWidget);
+    // Nothing that does nothing.
+    for (final t in ['WORKSPACE', 'More options', 'Live transcription', 'Smart organization', 'Save in The Deck', 'TOPIC']) {
+      expect(find.textContaining(t), findsNothing, reason: t);
+    }
 
-    // More options fold out.
-    expect(find.text('Live transcription'), findsNothing);
-    await tester.tap(find.textContaining('More options'));
-    await tester.pump();
-    final sheetList = find.descendant(of: find.byType(NewSessionSheet), matching: find.byType(Scrollable)).first;
-    await tester.scrollUntilVisible(find.text('Save in The Deck'), 200, scrollable: sheetList);
-    await tester.scrollUntilVisible(find.text('Live transcription'), 200, scrollable: sheetList);
-    expect(find.text('Live transcription'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Another phone'), -200, scrollable: sheetList);
+    // Loose pages titles it a lecture.
+    await tester.tap(find.text('Loose pages'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.textContaining('Lecture ·'), findsOneWidget);
+
+    final list = find.descendant(of: find.byType(NewSessionSheet), matching: find.byType(Scrollable)).first;
+    await tester.scrollUntilVisible(find.text('Add slides, documents, pictures or audio'), 200, scrollable: list);
+    expect(find.textContaining('PDF, PPTX, DOCX'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Another phone'), -200, scrollable: list);
 
     // Another phone without a server: says so; Start asks to pair first.
     await tester.tap(find.text('Another phone'));
@@ -90,7 +100,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('computer: the modal records here or on my phone (paired first)', (tester) async {
+  testWidgets('computer: the dialog in two columns, records here or on my phone (paired first)', (tester) async {
     tester.view.physicalSize = const Size(1281, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -99,15 +109,26 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.tap(find.text('New Session').first);
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(seconds: 1));
 
+    expect(find.byType(PcNewSession), findsOneWidget);
+    expect(find.byType(NewSessionSheet), findsNothing);
     expect(find.text('This computer'), findsOneWidget);
-    expect(find.text("Records with this computer's microphone."), findsOneWidget);
+    expect(find.text('Its microphone records'), findsOneWidget);
+    expect(find.text('My phone'), findsOneWidget);
+    expect(find.text('Use last settings'), findsOneWidget);
+    expect(find.text('Add slides, documents, pictures or audio'), findsOneWidget);
+    expect(find.byTooltip('Close'), findsOneWidget);
+    expect(find.text('Primary Workspace'), findsNothing);
+    expect(find.textContaining('Live transcription'), findsNothing);
+    // Title and notebook on the left, where it records on the right.
+    expect(tester.getCenter(find.text('NOTEBOOK')).dx, lessThan(tester.getCenter(find.text('RECORD ON')).dx));
+
     await tester.tap(find.text('My phone'));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 700));
     expect(find.textContaining('Pairing needs the OctoNotes server'), findsOneWidget);
-    await tester.tap(find.text('Start Session'));
+    await tester.tap(find.text('Pair your phone first'));
     await tester.pump();
     expect(find.text('Pair your phone first, or record with this computer.'), findsOneWidget);
     expect(tester.takeException(), isNull);

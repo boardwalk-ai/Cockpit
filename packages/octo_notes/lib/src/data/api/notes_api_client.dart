@@ -63,6 +63,9 @@ class NotesApiClient {
 
   Future<void> delete(String path) async => _send('DELETE', path);
 
+  /// A DELETE that answers with JSON.
+  Future<Map<String, dynamic>> deleteJson(String path) async => _asMap(await _send('DELETE', path));
+
   /// Raw upload (audio chunks).
   Future<Map<String, dynamic>> putBytes(String path, List<int> bytes, String contentType,
       {Map<String, String>? headers}) async {

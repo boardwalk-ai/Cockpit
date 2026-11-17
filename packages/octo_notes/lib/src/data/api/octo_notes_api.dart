@@ -82,6 +82,73 @@ class OctoNotesApi {
 
   Future<void> removeFromDeck(String id) => client.delete('/v1/deck/items/$id');
 
+  // ── Backpack (Organize) ───────────────────────────────────────────────────
+
+  /// `{subjects, classes, assignments}` for the Backpack page.
+  Future<Map<String, dynamic>> backpack() => client.getJson('/v1/backpack');
+
+  /// [classTime]: `{days: [1..7], startMin, endMin}`, or null to keep it off the timetable.
+  Future<Map<String, dynamic>> createSubject(String name, {String? instructor, Map<String, dynamic>? classTime}) =>
+      client.postJson('/v1/backpack/subjects', {
+        'name': name,
+        if (instructor != null) 'instructor': instructor,
+        if (classTime != null) 'classTime': classTime,
+      });
+
+  Future<Map<String, dynamic>> updateSubject(String id, {String? name, String? instructor}) =>
+      client.patchJson('/v1/backpack/subjects/$id', {
+        if (name != null) 'name': name,
+        if (instructor != null) 'instructor': instructor,
+      });
+
+  /// `{subject, chapters, files}`.
+  Future<Map<String, dynamic>> subject(String id) => client.getJson('/v1/backpack/subjects/$id');
+
+  Future<Map<String, dynamic>> createChapter(String subjectId, String name, {String? description}) =>
+      client.postJson('/v1/backpack/subjects/$subjectId/chapters', {
+        'name': name,
+        if (description != null) 'description': description,
+      });
+
+  Future<Map<String, dynamic>> updateChapter(String id, {String? name, String? description}) =>
+      client.patchJson('/v1/backpack/chapters/$id', {
+        if (name != null) 'name': name,
+        if (description != null) 'description': description,
+      });
+
+  /// Deletes the chapter and its files: `{files: n}`.
+  Future<Map<String, dynamic>> deleteChapter(String id) => client.deleteJson('/v1/backpack/chapters/$id');
+
+  Future<Map<String, dynamic>> uploadToBackpack(
+          String subjectId, String chapterId, List<int> bytes, String filename, String contentType) =>
+      client.postFile('/v1/backpack/subjects/$subjectId/files', bytes, filename, contentType,
+          fields: {'chapterId': chapterId});
+
+  Future<Map<String, dynamic>> moveBackpackFile(String id, String chapterId) =>
+      client.patchJson('/v1/backpack/files/$id', {'chapterId': chapterId});
+
+  Future<void> deleteBackpackFile(String id) => client.delete('/v1/backpack/files/$id');
+
+  /// A short-lived link to open a Backpack file: `{url, expiresIn}`.
+  Future<Map<String, dynamic>> backpackFileLink(String id) => client.getJson('/v1/backpack/files/$id/link');
+
+  Future<Map<String, dynamic>> createClass(String subjectId, List<int> days, int startMin, int endMin) =>
+      client.postJson('/v1/backpack/classes', {'subjectId': subjectId, 'days': days, 'startMin': startMin, 'endMin': endMin});
+
+  Future<void> deleteClass(String id) => client.delete('/v1/backpack/classes/$id');
+
+  Future<Map<String, dynamic>> createAssignment(String subjectId, String description, DateTime dueAt) =>
+      client.postJson('/v1/backpack/assignments', {
+        'subjectId': subjectId,
+        'description': description,
+        'dueAt': dueAt.toUtc().toIso8601String(),
+      });
+
+  Future<Map<String, dynamic>> setAssignmentDone(String id, bool done) =>
+      client.patchJson('/v1/backpack/assignments/$id', {'done': done});
+
+  Future<void> deleteAssignment(String id) => client.delete('/v1/backpack/assignments/$id');
+
   /// Notes that match [query] across every lecture, best first:
   /// `{items: [{sessionId, sessionTitle, label, excerpt, openPath, score}]}`.
   Future<Map<String, dynamic>> searchNotes(String query, {int limit = 5}) =>

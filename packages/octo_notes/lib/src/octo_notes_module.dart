@@ -2,6 +2,7 @@ import 'package:cockpit_module/cockpit_module.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'presentation/backpack/backpack_page.dart';
 import 'presentation/conversion/conversion_preview_page.dart';
 import 'presentation/home/octo_notes_home_page.dart';
 import 'presentation/live/live_session_hub_page.dart';
@@ -43,6 +44,17 @@ class OctoNotesModule extends CockpitModule {
 
   @override
   List<RouteBase> routes() => [
+    // Organize → Backpack: subjects, chapters and files, timetable, assignments.
+    GoRoute(
+      path: '/backpack',
+      builder: (_, _) => const BackpackPage(),
+      routes: [
+        GoRoute(
+          path: 'subject/:id',
+          builder: (_, s) => BackpackSubjectScreen(subjectId: s.pathParameters['id']!),
+        ),
+      ],
+    ),
     // The Deck (Organize): saved notebooks, studios and the user's files.
     GoRoute(path: '/deck', builder: (_, _) => const DeckPage()),
     GoRoute(

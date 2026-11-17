@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../application/ink_sync.dart';
 import '../../data/api/notes_api_client.dart';
@@ -382,16 +383,18 @@ class _PageRail extends StatelessWidget {
 }
 
 class _ThumbPainter extends CustomPainter {
-  _ThumbPainter(this.page);
+  _ThumbPainter(this.page, {this.pageWidth = 1000, this.dark = false});
   final InkPage page;
+
+  /// The page's width on screen, so the thumbnail shows it whole.
+  final double pageWidth;
+  final bool dark;
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Assume a ~1000px logical page width; scale to the thumbnail.
-    final scale = size.width / 1000;
-    canvas.scale(scale);
+    canvas.scale(size.width / pageWidth);
     for (final s in page.strokes) {
-      _paintStroke(canvas, s, thumbnail: true);
+      _paintStroke(canvas, s, thumbnail: true, dark: dark);
     }
   }
 
@@ -741,6 +744,8 @@ class _InkCanvasState extends State<_InkCanvas> with SingleTickerProviderStateMi
                     grid: scheme.outlineVariant,
                     accent: scheme.primary,
                     paper: picture == null,
+                    // A picture is light whatever the theme; paper follows it.
+                    dark: picture == null && Theme.of(context).brightness == Brightness.dark,
                   ),
                   child: const SizedBox.expand(),
                 ),
@@ -1019,10 +1024,14 @@ class _InkPainter extends CustomPainter {
     required this.grid,
     required this.accent,
     this.paper = true,
+    this.dark = false,
   });
 
   /// Paint the paper; false when a picture lies under the ink.
   final bool paper;
+
+  /// The page is dark: near-black ink shows light.
+  final bool dark;
   final InkPage page;
   final List<Offset> current;
   final InkTool currentTool;
@@ -1043,7 +1052,7 @@ class _InkPainter extends CustomPainter {
     }
 
     for (final s in page.strokes) {
-      _paintStroke(canvas, s);
+      _paintStroke(canvas, s, dark: dark);
       if (selectedIds.contains(s.id)) {
         canvas.drawRect(
           s.bounds,
@@ -1066,6 +1075,7 @@ class _InkPainter extends CustomPainter {
           width: currentWidth,
           pageId: page.id,
         ),
+        dark: dark,
       );
     }
 
@@ -1113,8 +1123,25 @@ class _InkPainter extends CustomPainter {
   bool shouldRepaint(covariant _InkPainter old) => true;
 }
 
-/// Shared stroke rendering (used by canvas + thumbnails).
-void _paintStroke(Canvas canvas, Stroke s, {bool thumbnail = false}) {
+/// Ink as it shows on the page: on a dark page the near-black ink is drawn
+/// light (as its colour dot shows it); the stored colour never changes.
+Color _inkOn(Color c, bool dark) => dark && c.computeLuminance() < 0.05 ? const Color(0xFFECEDED) : c;
+
+/// Shared stroke rendering (used by canvas + thumbnails). [dark]: the page
+/// is dark.
+void _paintStroke(Canvas canvas, Stroke stroke, {bool thumbnail = false, bool dark = false}) {
+  final s = dark && stroke.color.computeLuminance() < 0.05 && !stroke.isQuote
+      ? Stroke(
+          id: stroke.id,
+          tool: stroke.tool,
+          points: stroke.points,
+          pressures: stroke.pressures,
+          color: _inkOn(stroke.color, true),
+          width: stroke.width,
+          pageId: stroke.pageId,
+          text: stroke.text,
+        )
+      : stroke;
   if (s.isQuote) {
     final at = s.points.isNotEmpty ? s.points.first : Offset.zero;
     final tp = quotePainter(s);
@@ -1152,10 +1179,12 @@ void _paintStroke(Canvas canvas, Stroke s, {bool thumbnail = false}) {
 
   switch (s.tool) {
     case InkTool.highlighter:
+      // Multiply darkens; on a dark page that hides the marker, so it lies
+      // over the ink there instead.
       paint
-        ..color = s.color.withValues(alpha: 0.30)
+        ..color = s.color.withValues(alpha: dark ? 0.38 : 0.30)
         ..strokeWidth = s.width * 5
-        ..blendMode = BlendMode.multiply;
+        ..blendMode = dark ? BlendMode.srcOver : BlendMode.multiply;
     case InkTool.pencil:
       paint
         ..color = s.color.withValues(alpha: 0.8)
@@ -1610,9 +1639,32 @@ class _PhoneMagicPencilState extends State<PhoneMagicPencil> {
     }
   }
 
+  /// The page strip on the left is open; remembered on the phone.
+  bool _stripOpen = true;
+  static const _stripKey = 'octonotes.pencil.strip';
+
+  /// The page's width on screen, for the thumbnails.
+  double _pageWidth = 600;
+
+  Future<void> _loadStrip() async {
+    try {
+      final open = (await SharedPreferences.getInstance()).getBool(_stripKey);
+      if (open != null && mounted) setState(() => _stripOpen = open);
+    } on Object {
+      // No preferences: open.
+    }
+  }
+
+  void _toggleStrip() {
+    HapticFeedback.selectionClick();
+    setState(() => _stripOpen = !_stripOpen);
+    unawaited(SharedPreferences.getInstance().then((p) => p.setBool(_stripKey, _stripOpen)).catchError((Object _) => false));
+  }
+
   @override
   void initState() {
     super.initState();
+    unawaited(_loadStrip());
     widget.sync?.addListener(_synced);
     ink.addListener(_synced);
     // Turned sideways: a firm tap says "ready to draw".
@@ -1649,20 +1701,22 @@ class _PhoneMagicPencilState extends State<PhoneMagicPencil> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _Rail(
-                children: [
-                  _RailButton(icon: Icons.arrow_back_rounded, tooltip: 'Back', onTap: () {
-                    HapticFeedback.lightImpact();
-                    widget.onClose();
-                  }),
-                  const SizedBox(height: CockpitSpacing.sm),
-                  for (final t in const [InkTool.pen, InkTool.pencil, InkTool.highlighter, InkTool.eraser, InkTool.lasso])
-                    _RailButton(icon: t.icon, tooltip: t.name, selected: ink.tool == t, onTap: () => _tool(t)),
-                  _ShapeButton(ink: ink, onPick: _tool),
-                ],
+              _PageStrip(
+                ink: ink,
+                sync: sync,
+                open: _stripOpen,
+                pageWidth: _pageWidth,
+                onToggle: _toggleStrip,
+                onAdd: _newPage,
+                onBack: () {
+                  HapticFeedback.lightImpact();
+                  widget.onClose();
+                },
               ),
               Expanded(
-                child: ClipRRect(
+                child: LayoutBuilder(builder: (context, box) {
+                  _pageWidth = box.maxWidth;
+                  return ClipRRect(
                   borderRadius: BorderRadius.circular(CockpitRadii.lg),
                   child: Stack(
                     children: [
@@ -1733,18 +1787,21 @@ class _PhoneMagicPencilState extends State<PhoneMagicPencil> {
                         ),
                     ],
                   ),
-                ),
+                );
+                }),
               ),
               _Rail(
                 children: [
-                  for (final c in InkController.palette)
-                    _ColorDot(color: c, selected: ink.color == c && ink.tool != InkTool.eraser, onTap: () {
-                      HapticFeedback.selectionClick();
-                      ink.setColor(c);
-                      if (!ink.tool.isDrawing) ink.setTool(InkTool.pen);
-                    }),
-                  const SizedBox(height: CockpitSpacing.xs),
-                  _WidthDial(ink: ink),
+                  for (final t in const [InkTool.pen, InkTool.pencil, InkTool.highlighter, InkTool.eraser, InkTool.lasso])
+                    _RailButton(icon: t.icon, tooltip: t.name, selected: ink.tool == t, onTap: () => _tool(t)),
+                  _ShapeButton(ink: ink, onPick: _tool),
+                  Container(
+                    width: 18,
+                    height: 1,
+                    margin: const EdgeInsets.symmetric(vertical: CockpitSpacing.xs),
+                    color: scheme.outlineVariant,
+                  ),
+                  _InkButton(ink: ink),
                   const Spacer(),
                   _RailButton(
                     icon: Icons.undo_rounded,
@@ -1766,34 +1823,499 @@ class _PhoneMagicPencilState extends State<PhoneMagicPencil> {
                           }
                         : null,
                   ),
-                  _RailButton(
-                    icon: Icons.note_add_outlined,
-                    tooltip: 'Add page',
-                    onTap: _newPage,
-                  ),
-                  _RailButton(
-                    icon: Icons.keyboard_arrow_up_rounded,
-                    tooltip: 'Previous page',
-                    onTap: ink.pageIndex > 0
-                        ? () {
-                            HapticFeedback.selectionClick();
-                            ink.setPage(ink.pageIndex - 1);
-                          }
-                        : null,
-                  ),
-                  _PageBadge(ink: ink),
-                  _RailButton(
-                    icon: Icons.keyboard_arrow_down_rounded,
-                    tooltip: 'Next page',
-                    onTap: ink.pageIndex < ink.pageCount - 1
-                        ? () {
-                            HapticFeedback.selectionClick();
-                            ink.setPage(ink.pageIndex + 1);
-                          }
-                        : null,
-                  ),
                 ],
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The left of Magic Pencil: Back, the fold button, then every page as a
+/// small picture (like a PDF's page list), the open one ringed, and + at
+/// the end for a new page. Folded, it keeps Back and the page number.
+class _PageStrip extends StatefulWidget {
+  const _PageStrip({
+    required this.ink,
+    required this.sync,
+    required this.open,
+    required this.pageWidth,
+    required this.onToggle,
+    required this.onAdd,
+    required this.onBack,
+  });
+
+  final InkController ink;
+  final InkSync? sync;
+  final bool open;
+  final double pageWidth;
+  final VoidCallback onToggle;
+  final VoidCallback onAdd;
+  final VoidCallback onBack;
+
+  @override
+  State<_PageStrip> createState() => _PageStripState();
+}
+
+class _PageStripState extends State<_PageStrip> {
+  static const _thumb = 66.0;
+  final _scroll = ScrollController();
+  int _shownPage = -1;
+  int _shownCount = -1;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Keeps the open page in view (a new page is at the end).
+  void _follow(double rowHeight) {
+    final ink = widget.ink;
+    if (ink.pageIndex == _shownPage && ink.pageCount == _shownCount) return;
+    _shownPage = ink.pageIndex;
+    _shownCount = ink.pageCount;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_scroll.hasClients) return;
+      final p = _scroll.position;
+      final at =
+          (ink.pageIndex * rowHeight - p.viewportDimension / 2 + rowHeight / 2)
+              .clamp(0.0, p.maxScrollExtent);
+      _scroll.animateTo(
+        at,
+        duration: const Duration(milliseconds: 420),
+        curve: Curves.easeOutCubic,
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final ink = widget.ink;
+    final dark = theme.brightness == Brightness.dark;
+    final media = MediaQuery.sizeOf(context);
+    // The thumbnails keep the page's own shape.
+    final aspect = (media.height / math.max(widget.pageWidth, 1)).clamp(
+      0.3,
+      1.4,
+    );
+    final thumbH = _thumb * aspect;
+    final rowHeight = thumbH + 26;
+    _follow(rowHeight);
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 520),
+      curve: Curves.easeOutCubic,
+      width: widget.open ? 92 : 56,
+      child: Column(
+        children: [
+          const SizedBox(height: CockpitSpacing.sm),
+          _RailButton(
+            icon: Icons.arrow_back_rounded,
+            tooltip: 'Back',
+            onTap: widget.onBack,
+          ),
+          _RailButton(
+            icon: widget.open
+                ? Icons.menu_open_rounded
+                : Icons.view_sidebar_outlined,
+            tooltip: widget.open ? 'Fold the pages' : 'Show the pages',
+            onTap: widget.onToggle,
+          ),
+          Expanded(
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 380),
+              switchInCurve: Curves.easeOutCubic,
+              transitionBuilder: (c, a) => FadeTransition(
+                opacity: a,
+                child: SlideTransition(
+                  position: Tween(
+                    begin: const Offset(-0.25, 0),
+                    end: Offset.zero,
+                  ).animate(a),
+                  child: c,
+                ),
+              ),
+              child: !widget.open
+                  ? Align(
+                      key: const ValueKey('folded'),
+                      alignment: Alignment.topCenter,
+                      child: Semantics(
+                        button: true,
+                        label:
+                            'Page ${ink.pageIndex + 1} of ${ink.pageCount}. Show the pages',
+                        child: GestureDetector(
+                          onTap: widget.onToggle,
+                          child: Padding(
+                            padding: const EdgeInsets.only(
+                              top: CockpitSpacing.md,
+                            ),
+                            child: Column(
+                              children: [
+                                Text(
+                                  '${ink.pageIndex + 1}',
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    color: scheme.primary,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                Text(
+                                  'of ${ink.pageCount}',
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    )
+                  : ListView(
+                      key: const ValueKey('strip'),
+                      controller: _scroll,
+                      padding: const EdgeInsets.fromLTRB(
+                        0,
+                        CockpitSpacing.sm,
+                        0,
+                        CockpitSpacing.md,
+                      ),
+                      children: [
+                        for (var i = 0; i < ink.pageCount; i++)
+                          _StripThumb(
+                            key: ValueKey(ink.pages[i].id),
+                            page: ink.pages[i],
+                            number: i + 1,
+                            selected: i == ink.pageIndex,
+                            width: _thumb,
+                            height: thumbH,
+                            pageWidth: widget.pageWidth,
+                            dark: dark,
+                            onTap: () {
+                              if (i == ink.pageIndex) return;
+                              HapticFeedback.selectionClick();
+                              ink.setPage(i);
+                            },
+                          ),
+                        Center(
+                          child: Semantics(
+                            container: true,
+                            button: true,
+                            label: 'New page',
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(8),
+                              onTap: widget.onAdd,
+                              child: CustomPaint(
+                                painter: _DashedBox(scheme.outline),
+                                child: SizedBox(
+                                  width: _thumb,
+                                  height: thumbH,
+                                  child: Icon(
+                                    Icons.add_rounded,
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One page in the strip: a small picture of it and its number. A new
+/// page grows in.
+class _StripThumb extends StatelessWidget {
+  const _StripThumb({
+    super.key,
+    required this.page,
+    required this.number,
+    required this.selected,
+    required this.width,
+    required this.height,
+    required this.pageWidth,
+    required this.dark,
+    required this.onTap,
+  });
+
+  final InkPage page;
+  final int number;
+  final bool selected;
+  final double width;
+  final double height;
+  final double pageWidth;
+  final bool dark;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final local = page.localImage;
+    final picture = page.hasImage;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 520),
+      curve: Curves.easeOutBack,
+      builder: (_, t, child) => Transform.scale(
+        scale: 0.6 + 0.4 * t,
+        child: Opacity(opacity: t.clamp(0.0, 1.0), child: child),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Semantics(
+          container: true,
+          button: true,
+          selected: selected,
+          label: 'Page $number',
+          child: GestureDetector(
+            onTap: onTap,
+            child: Column(
+              children: [
+                AnimatedScale(
+                  scale: selected ? 1.05 : 1,
+                  duration: const Duration(milliseconds: 320),
+                  curve: Curves.easeOutBack,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 320),
+                    width: width,
+                    height: height,
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(
+                      color: picture
+                          ? Colors.white
+                          : scheme.surfaceContainerLow,
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(
+                        color: selected
+                            ? scheme.primary
+                            : scheme.outlineVariant,
+                        width: selected ? 2 : 1,
+                      ),
+                    ),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        if (local != null)
+                          Image.memory(
+                            local,
+                            fit: BoxFit.cover,
+                            cacheWidth: 160,
+                          )
+                        else if (picture)
+                          Icon(
+                            Icons.image_outlined,
+                            size: 18,
+                            color: Colors.black.withValues(alpha: 0.35),
+                          ),
+                        CustomPaint(
+                          painter: _ThumbPainter(
+                            page,
+                            pageWidth: pageWidth,
+                            dark: dark && !picture,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '$number',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: selected ? scheme.primary : scheme.onSurfaceVariant,
+                    fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DashedBox extends CustomPainter {
+  _DashedBox(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      const Radius.circular(6),
+    );
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.3;
+    for (final m in (Path()..addRRect(r)).computeMetrics()) {
+      for (double d = 0; d < m.length; d += 7) {
+        canvas.drawPath(m.extractPath(d, math.min(d + 4, m.length)), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashedBox old) => old.color != color;
+}
+
+/// The ink's colour as one button; it opens the colours and widths.
+class _InkButton extends StatelessWidget {
+  const _InkButton({required this.ink});
+  final InkController ink;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final shown = _inkOn(ink.color, dark);
+    return Tooltip(
+      message: 'Colour and width',
+      child: Semantics(
+        button: true,
+        label: 'Colour and width',
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => _open(context),
+          child: SizedBox(
+            width: 42,
+            height: 40,
+            child: Center(
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 260),
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  color: shown,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: scheme.surfaceContainerLowest,
+                    width: 2,
+                  ),
+                  boxShadow: [
+                    BoxShadow(color: scheme.onSurface, spreadRadius: 1.5),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _open(BuildContext context) {
+    HapticFeedback.selectionClick();
+    final box = context.findRenderObject() as RenderBox?;
+    final at = box?.localToGlobal(Offset.zero) ?? Offset.zero;
+    final screen = MediaQuery.sizeOf(context);
+    showGeneralDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: 'Close',
+      barrierColor: Colors.transparent,
+      transitionDuration: const Duration(milliseconds: 380),
+      pageBuilder: (_, _, _) => Stack(
+        children: [
+          Positioned(
+            right: screen.width - at.dx + 8,
+            top: (at.dy - 90).clamp(8.0, screen.height - 290),
+            child: _InkPanel(ink: ink),
+          ),
+        ],
+      ),
+      transitionBuilder: (_, a, _, child) {
+        final t = CurvedAnimation(parent: a, curve: Curves.easeOutCubic);
+        return FadeTransition(
+          opacity: t,
+          child: ScaleTransition(
+            scale: Tween(begin: 0.7, end: 1.0).animate(t),
+            alignment: Alignment.centerRight,
+            child: child,
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// The colours and widths, beside the colour button.
+class _InkPanel extends StatelessWidget {
+  const _InkPanel({required this.ink});
+  final InkController ink;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.surfaceContainerHigh,
+      borderRadius: BorderRadius.circular(22),
+      elevation: 8,
+      child: AnimatedBuilder(
+        animation: ink,
+        builder: (context, _) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final c in InkController.palette)
+                _ColorDot(
+                  color: c,
+                  selected: ink.color == c && ink.tool != InkTool.eraser,
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    ink.setColor(c);
+                    if (!ink.tool.isDrawing) ink.setTool(InkTool.pen);
+                  },
+                ),
+              Container(
+                width: 18,
+                height: 1,
+                margin: const EdgeInsets.symmetric(vertical: 8),
+                color: scheme.outlineVariant,
+              ),
+              for (final w in InkController.widths)
+                Semantics(
+                  container: true,
+                  button: true,
+                  selected: ink.width == w,
+                  label: 'Width $w',
+                  child: GestureDetector(
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      ink.setWidth(w);
+                    },
+                    child: SizedBox(
+                      width: 30,
+                      height: 26,
+                      child: Center(
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 220),
+                          width: 4 + w * 1.6,
+                          height: 4 + w * 1.6,
+                          decoration: BoxDecoration(
+                            color: ink.width == w
+                                ? scheme.primary
+                                : scheme.onSurface,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
@@ -1941,67 +2463,6 @@ class _ColorDot extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Tap to step through the stroke widths; the dot shows the size.
-class _WidthDial extends StatelessWidget {
-  const _WidthDial({required this.ink});
-  final InkController ink;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    const widths = InkController.widths;
-    return Tooltip(
-      message: 'Stroke width',
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: () {
-          HapticFeedback.selectionClick();
-          ink.setWidth(widths[(widths.indexOf(ink.width) + 1) % widths.length]);
-        },
-        child: SizedBox(
-          width: 42,
-          height: 40,
-          child: Center(
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutBack,
-              width: 4 + ink.width * 2,
-              height: 4 + ink.width * 2,
-              decoration: BoxDecoration(color: scheme.onSurface, shape: BoxShape.circle),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PageBadge extends StatelessWidget {
-  const _PageBadge({required this.ink});
-  final InkController ink;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return PopupMenuButton<int>(
-      tooltip: 'Pages',
-      onOpened: HapticFeedback.selectionClick,
-      onSelected: (i) {
-        HapticFeedback.selectionClick();
-        ink.setPage(i);
-      },
-      itemBuilder: (_) => [
-        for (var i = 0; i < ink.pageCount; i++) PopupMenuItem(value: i, height: 38, child: Text('Page ${i + 1}')),
-      ],
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: CockpitSpacing.xs),
-        child: Text('${ink.pageIndex + 1}/${ink.pageCount}',
-            style: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700)),
       ),
     );
   }
@@ -2650,7 +3111,7 @@ class _PencilAiState extends State<_PencilAi> {
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 560),
                 curve: _ease,
-                width: _open ? 440 : 236,
+                width: _open ? 440 : 310,
                 padding: EdgeInsets.fromLTRB(16, _open ? 10 : 11, _open ? 8 : 16, _open ? 12 : 11),
                 decoration: BoxDecoration(
                   color: pillBg,
@@ -2690,7 +3151,9 @@ class _PencilAiState extends State<_PencilAi> {
                             visualDensity: VisualDensity.compact,
                             onPressed: () => _send(_ask.text),
                             icon: Icon(Icons.arrow_upward_rounded, color: pillFg),
-                          ),
+                          )
+                        else
+                          Icon(Icons.north_east_rounded, size: 15, color: pillFg.withValues(alpha: 0.45)),
                       ],
                     ),
                     AnimatedSize(

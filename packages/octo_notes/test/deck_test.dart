@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:octo_notes/src/application/deck_studios.dart';
 import 'package:octo_notes/src/application/note_finder.dart';
 import 'package:octo_notes/src/application/session_providers.dart';
 import 'package:octo_notes/src/data/api/notes_api_client.dart';
@@ -90,6 +91,39 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(find.text('READER course=c1'), findsOneWidget);
+  });
+
+  testWidgets('studios come from Study Studio itself when the app wires them', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final router = GoRouter(initialLocation: '/deck', routes: [
+      GoRoute(path: '/deck', builder: (_, _) => const DeckPage()),
+      GoRoute(path: '/study/:id', builder: (_, s) => Scaffold(body: Text('STUDIO ${s.pathParameters['id']}'))),
+    ]);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        octoNotesApiProvider.overrideWithValue(_api()),
+        deckStudiosProvider.overrideWithValue(() async => const [(id: 'st1', title: 'Cell Biology', subtitle: null)]),
+      ],
+      child: MaterialApp.router(routerConfig: router),
+    ));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.ensureVisible(find.text('Study Studio'));
+    await tester.tap(find.text('Study Studio'));
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    // Only the app's studio, not the notes server's list.
+    expect(find.text('Cell Biology'), findsWidgets);
+    expect(find.text('Organic Chemistry'), findsNothing);
+    await tester.tap(find.text('STUDY STUDIO'));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('STUDIO st1'), findsOneWidget);
   });
 
   test('"open my … notes": a notebook by its name, else the notes search', () async {

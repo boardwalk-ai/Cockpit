@@ -40,6 +40,13 @@ Future<void> main() async {
         studyPushProvider.overrideWith(
           (ref) => ref.watch(studyPushImplProvider),
         ),
+        // The Deck lists studios from Study Studio's own API, so each opens.
+        deckStudiosProvider.overrideWith(
+          (ref) => () async => [
+            for (final s in await ref.read(studioSummariesProvider.future))
+              (id: s.id, title: s.title, subtitle: s.subject.isEmpty ? null : s.subject),
+          ],
+        ),
       ],
       child: const OctopilotApp(),
     ),
@@ -117,36 +124,17 @@ class _OctopilotAppState extends ConsumerState<OctopilotApp> {
       ),
       null,
     ),
-    // Saved files: The Deck.
+    // Organize is the Backpack: subjects, chapters and files, the
+    // timetable and assignments. It's Organize's only module, so the mode
+    // opens it directly.
     (
       const ShellModuleEntry(
-        id: 'the_deck',
+        id: 'backpack',
         mode: ShellMode.organize,
-        title: 'The Deck',
-        description: 'Saved notebooks, studios and your files.',
-        icon: Icons.folder_copy_outlined,
-        path: '/deck',
-      ),
-      null,
-    ),
-    // Organize, coming next: no path yet, so they show as "Soon".
-    (
-      const ShellModuleEntry(
-        id: 'calendar',
-        mode: ShellMode.organize,
-        title: 'Calendar',
-        description: 'Classes, deadlines and exams.',
-        icon: Icons.calendar_month_outlined,
-      ),
-      null,
-    ),
-    (
-      const ShellModuleEntry(
-        id: 'study_planner',
-        mode: ShellMode.organize,
-        title: 'Study Planner',
-        description: 'A plan for when to study what.',
-        icon: Icons.event_note_outlined,
+        title: 'Backpack',
+        description: 'Subjects, chapters and files, your timetable and assignments.',
+        icon: Icons.backpack_outlined,
+        path: '/backpack',
       ),
       null,
     ),

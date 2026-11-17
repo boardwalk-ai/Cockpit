@@ -98,10 +98,21 @@ void main() {
       ],
       child: const MaterialApp(home: OctoNotesHomePage()),
     ));
-    await tester.pumpAndSettle();
+    // The record button breathes forever: pump past the arrival instead.
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
 
     expect(find.text('5,000'), findsOneWidget);
     expect(find.text('D'), findsOneWidget);
+    // The PC home: Home on the left, the greeting, New Session with Pair a
+    // phone, no drawer.
+    expect(find.byTooltip('Home'), findsOneWidget);
+    expect(find.textContaining('Good '), findsOneWidget);
+    expect(find.text('New Session'), findsOneWidget);
+    expect(find.text('Pair a phone'), findsOneWidget);
+    expect(find.text('Start'), findsOneWidget);
+    expect(find.byTooltip('Menu'), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('Phone home: OctoCredits pill and the header glow, desktop without', (tester) async {
@@ -142,6 +153,7 @@ void main() {
 
     await show(const Size(1440, 900));
     expect(find.byType(HeaderGlow), findsNothing);
-    expect(find.byType(OctoCreditsPill), findsNothing);
+    // The PC home shows the balance too, beside the account.
+    expect(find.byType(OctoCreditsPill), findsOneWidget);
   });
 }

@@ -110,7 +110,43 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byType(PhoneMagicPencil), findsOneWidget);
     expect(find.byTooltip('Undo'), findsOneWidget);
-    expect(find.byTooltip('Add page'), findsOneWidget);
+    // Pages down the left, + at the end; the tools and one colour button
+    // on the right; no page arrows any more.
+    expect(find.bySemanticsLabel(RegExp(r'^Page 1(?!\d)')), findsOneWidget);
+    expect(find.bySemanticsLabel('New page'), findsOneWidget);
+    expect(find.byTooltip('Colour and width'), findsOneWidget);
+    expect(find.byTooltip('Next page'), findsNothing);
+
+    // + makes the sheet; a blank page joins the strip and opens.
+    await tester.tap(find.bySemanticsLabel('New page'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 700));
+    await tester.tap(find.text('Blank'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(find.bySemanticsLabel(RegExp(r'^Page 2(?!\d)')), findsOneWidget);
+
+    // The strip folds to the page number and opens again.
+    await tester.tap(find.byTooltip('Fold the pages'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(find.bySemanticsLabel(RegExp(r'^Page 1(?!\d)')), findsNothing);
+    expect(find.text('2'), findsOneWidget);
+    expect(find.text('of 2'), findsOneWidget);
+    await tester.tap(find.byTooltip('Show the pages'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(find.bySemanticsLabel(RegExp(r'^Page 2(?!\d)')), findsOneWidget);
+
+    // The colours open beside their button.
+    await tester.tap(find.byTooltip('Colour and width'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.bySemanticsLabel('Width 8.0'), findsOneWidget);
+    Navigator.of(tester.element(find.bySemanticsLabel('Width 8.0'))).pop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
     await tester.tap(find.byTooltip('Back').first);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));

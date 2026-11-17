@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../application/deck_studios.dart';
 import '../../application/open_session.dart';
 import '../../application/session_providers.dart';
 import '../../data/api/notes_api_client.dart';
@@ -230,7 +231,7 @@ class _NotebooksPageState extends ConsumerState<NotebooksPage> {
 
   void _newSession([Notebook? b]) {
     HapticFeedback.mediumImpact();
-    MediaQuery.sizeOf(context).shortestSide < 600 ? showNewSessionSheet(context, courseId: b?.id) : showNewSessionDialog(context);
+    MediaQuery.sizeOf(context).shortestSide < 600 ? showNewSessionSheet(context, courseId: b?.id) : showNewSessionDialog(context, courseId: b?.id);
   }
 
   Future<void> _actions(NotesSession s) async {

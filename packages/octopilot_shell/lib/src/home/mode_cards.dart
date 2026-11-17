@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../motion.dart';
 import '../shell_models.dart';
+import '../shell_scope.dart';
 import '../shell_theme.dart';
 
 /// Create, Learn and Organize, coming in one after another. Stacked on
@@ -103,7 +104,9 @@ class _ModeCardState extends State<ModeCard> {
         child: Pressable(
           onTap: () {
             Haptics.select();
-            context.push(mode.path);
+            // A mode with one module opens it; otherwise its Library.
+            final only = ShellScope.maybeOf(context)?.modulesIn(mode) ?? const <ShellModuleEntry>[];
+            context.push(only.length == 1 && only.first.path != null ? only.first.path! : mode.path);
           },
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 300),
