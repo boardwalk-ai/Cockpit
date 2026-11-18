@@ -12,6 +12,13 @@ import 'package:permission_handler/permission_handler.dart';
 
 import '../access/app_access.dart' show controlApiUrl;
 
+/// Without the admin API (production), the phone's push token goes to the
+/// OctoNotes API (`/v1/push/device`), into the shared device list the
+/// Octopilot admin (brokeoctopus) sends from.
+const _notesApiUrl = String.fromEnvironment('OCTONOTES_API_BASE_URL');
+
+bool get _viaNotes => controlApiUrl.isEmpty && _notesApiUrl.isNotEmpty;
+
 /// Where this phone stands with notifications.
 enum PushState {
   /// Not checked yet, or signed out.
@@ -62,8 +69,11 @@ class DeviceRegistrar with WidgetsBindingObserver {
   int _failures = 0;
   Map<String, String?>? _device;
 
+  /// The token the server last took (the OctoNotes route removes it on sign-out).
+  String? _registered;
+
   static bool get supported =>
-      controlApiUrl.isNotEmpty &&
+      (controlApiUrl.isNotEmpty || _notesApiUrl.isNotEmpty) &&
       !kIsWeb &&
       Firebase.apps.isNotEmpty &&
       (defaultTargetPlatform == TargetPlatform.android ||
@@ -93,6 +103,19 @@ class DeviceRegistrar with WidgetsBindingObserver {
     try {
       final token = await idToken();
       if (token == null) return;
+      if (_viaNotes) {
+        final push = _registered ?? await FirebaseMessaging.instance.getToken();
+        _registered = null;
+        if (push == null) return;
+        await _client
+            .post(
+              Uri.parse('$_notesApiUrl/v1/push/device/remove'),
+              headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
+              body: jsonEncode({'token': push}),
+            )
+            .timeout(const Duration(seconds: 8));
+        return;
+      }
       await _client
           .delete(
             Uri.parse('$controlApiUrl/v1/app/devices/${await deviceId()}'),
@@ -196,6 +219,27 @@ class DeviceRegistrar with WidgetsBindingObserver {
     try {
       final auth = await idToken();
       if (auth == null) return false;
+      if (_viaNotes) {
+        // Only a working token is kept there; nothing else to tell.
+        if (token == null) return true;
+        final res = await _client
+            .put(
+              Uri.parse('$_notesApiUrl/v1/push/device'),
+              headers: {'Authorization': 'Bearer $auth', 'Content-Type': 'application/json'},
+              body: jsonEncode({
+                'token': token,
+                'platform': defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
+              }),
+            )
+            .timeout(const Duration(seconds: 15));
+        if (res.statusCode == 204 || res.statusCode == 200) {
+          _registered = token;
+          return true;
+        }
+        lastError = 'server ${res.statusCode}: ${res.body}';
+        debugPrint('push: report failed: $lastError');
+        return false;
+      }
       final res = await _client
           .put(
             Uri.parse('$controlApiUrl/v1/app/devices'),
