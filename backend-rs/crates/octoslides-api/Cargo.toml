@@ -1,0 +1,34 @@
+[package]
+name = "octoslides-api"
+version = "0.1.0"
+edition = "2021"
+description = "OctoSlides backend (axum): the slide-deck designer for the Octopilot app. Shares decks, memory and documents with octopilotai.app through the octopilot database."
+
+[dependencies]
+octo-common.workspace = true
+axum = { workspace = true, features = ["multipart"] }
+tokio.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tower-http.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+sqlx.workspace = true
+uuid.workspace = true
+chrono.workspace = true
+futures.workspace = true
+async-stream.workspace = true
+base64.workspace = true
+sha2.workspace = true
+hex.workspace = true
+zip.workspace = true
+regex = "1"
+urlencoding.workspace = true
+pdf-extract.workspace = true
+# decoding uploads and search previews, re-encoding for the model (already in the lock file)
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "gif"] }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"

@@ -1,0 +1,37 @@
+name: octo_slides
+description: "OctoSlides — the AI slide-deck designer for the Octopilot app (Create)."
+version: 0.0.1
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.12.2
+  flutter: ">=1.17.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  go_router: ^14.6.2
+  http: ^1.5.0
+  cockpit_module:
+    path: ../cockpit_module
+  # Building from a file or a photo (same versions as GhostWriter).
+  file_picker: ^8.1.6
+  image_picker: ^1.1.2
+  # Sharing the finished deck (same version as Study Studio).
+  share_plus: ^12.0.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  # Google Sans Flex (OFL, see assets/fonts/OFL.txt): one variable file;
+  # weights and optical sizes are set through fontVariations (os_theme.dart).
+  fonts:
+    - family: GoogleSansFlex
+      fonts:
+        - asset: assets/fonts/GoogleSansFlex.ttf

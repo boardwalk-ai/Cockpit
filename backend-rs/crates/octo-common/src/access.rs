@@ -56,6 +56,7 @@ INSERT INTO feature_flags (key, enabled, description) VALUES
     ('study_studio', true,  'Study Studio'),
     ('study_share',  true,  'Study Studio share links'),
     ('ghostwriter',  true,  'GhostWriter'),
+    ('octoslides',   false, 'OctoSlides (in development)'),
     ('main_chat',    true,  'The main chat on Home'),
     ('voice',        true,  'Voice in the main chat')
 ON CONFLICT (key) DO NOTHING;

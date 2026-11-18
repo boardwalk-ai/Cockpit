@@ -48,6 +48,8 @@ dependencies:
     path: ../../packages/ghostwriter
   octopilot_shell:
     path: ../../packages/octopilot_shell
+  octo_slides:
+    path: ../../packages/octo_slides
   audioplayers: ^6.8.1
   http: ^1.6.0
   path_provider: ^2.1.6

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ghostwriter/ghostwriter.dart';
 import 'package:octo_notes/octo_notes.dart';
+import 'package:octo_slides/octo_slides.dart';
 import 'package:octopilot_shell/octopilot_shell.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:study_studio/study_studio.dart';
@@ -70,6 +71,7 @@ class _OctopilotAppState extends ConsumerState<OctopilotApp> {
     push: ref.read(ghostWriterPushProvider),
   );
   final _studyStudio = const StudyStudioModule();
+  late final _octoSlides = OctoSlidesModule(idToken: _auth.idToken);
   final _account = ValueNotifier<ShellAccount?>(null);
   final _theme = ValueNotifier<ThemeMode>(ThemeMode.system);
   final _voice = ValueNotifier<String>(octopilotVoices.first.id);
@@ -123,6 +125,18 @@ class _OctopilotAppState extends ConsumerState<OctopilotApp> {
         path: '/notes',
       ),
       null,
+    ),
+    (
+      ShellModuleEntry(
+        id: _octoSlides.id,
+        mode: ShellMode.create,
+        title: _octoSlides.title,
+        description: 'Slide decks designed with AI, ready to present.',
+        icon: _octoSlides.icon,
+        path: _octoSlides.rootPath,
+      ),
+      // Off in production until the admin app switches it on.
+      'octoslides',
     ),
     // Organize is the Backpack: subjects, chapters and files, the
     // timetable and assignments. It's Organize's only module, so the mode
@@ -367,7 +381,7 @@ class _OctopilotAppState extends ConsumerState<OctopilotApp> {
     overrides: [studyVoiceProvider.overrideWithValue(_studyVoice)],
     child: OctopilotShellApp(
       services: _services,
-      moduleRoutes: [..._ghostWriter.routes(), ..._studyStudio.routes(), ...const OctoNotesModule().routes()],
+      moduleRoutes: [..._ghostWriter.routes(), ..._studyStudio.routes(), ...const OctoNotesModule().routes(), ..._octoSlides.routes()],
       links: _links.stream,
       overlay: (context, child) => NotificationPrompt(
         registrar: _registrar,

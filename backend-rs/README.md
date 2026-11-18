@@ -8,6 +8,7 @@ helpers are written once in `octo-common`.
 | `crates/octo-common` | library | Firebase auth (`AuthedUser` extractor), `ApiError`, identity + OctoCredits from the shared `users` table, Postgres helpers | — |
 | `crates/octopilot-rs` | binary | Doc Oct (octopilotai.app): tools, sources, OctoBot, outline, essays | 8787 |
 | `crates/octonotes-api` | binary | OctoNotes: owns `notes_db`, reads the octopilot + Study Studio DBs | 8790 |
+| `crates/octoslides-api` | binary | OctoSlides: the slide-deck designer (Create). Setup stage: auth, identity, health | 8797 |
 
 ```bash
 cargo build --workspace

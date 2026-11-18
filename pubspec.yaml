@@ -17,3 +17,4 @@ workspace:
   - packages/ghostwriter
   - packages/octopilot_shell
   - packages/doc_oct
+  - packages/octo_slides
