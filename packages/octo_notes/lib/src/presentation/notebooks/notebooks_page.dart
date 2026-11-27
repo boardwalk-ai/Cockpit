@@ -97,7 +97,8 @@ class _NotebooksPageState extends ConsumerState<NotebooksPage> {
   Future<void> _load() async {
     final api = _api;
     if (api == null) {
-      _demo();
+      _books = [];
+      _sessions = [];
     } else {
       try {
         final r = await Future.wait([api.courses(), api.sessions(limit: 100)]);
@@ -125,35 +126,6 @@ class _NotebooksPageState extends ConsumerState<NotebooksPage> {
       final b = _books.where((b) => b.id == m).firstOrNull;
       if (b != null) WidgetsBinding.instance.addPostFrameCallback((_) => _manage(b));
     }
-  }
-
-  void _demo() {
-    _books = const [
-      Notebook(id: 'bio', name: 'Biology 101', code: 'BIO 101', color: Color(0xFFE11D2E)),
-      Notebook(id: 'chem', name: 'Organic Chemistry', code: 'CHEM 210', color: Color(0xFFE8B84B)),
-      Notebook(id: 'hist', name: 'World History', code: 'HIST 120', color: Color(0xFF5B8DEF)),
-      Notebook(id: 'calc', name: 'Calculus II', code: 'MATH 152', color: Color(0xFF3FB27F)),
-    ];
-    final now = DateTime.now();
-    NotesSession s(String id, String c, String t, int daysAgo, int min, String status) => NotesSession(
-          id: id,
-          title: t,
-          status: status,
-          workspaceMode: 'both',
-          updatedAt: now.subtract(Duration(days: daysAgo)),
-          courseId: c,
-          durationMs: min * 60000,
-        );
-    _sessions = [
-      s('1', 'bio', 'Cellular respiration', 0, 48, 'live'),
-      s('2', 'calc', 'Integration by parts', 1, 52, 'ended'),
-      s('3', 'chem', 'Alkenes and addition', 2, 61, 'finalized'),
-      s('4', 'bio', 'Photosynthesis, part 2', 3, 45, 'finalized'),
-      s('5', 'hist', 'The Silk Road', 7, 50, 'finalized'),
-      s('6', 'bio', 'Photosynthesis, part 1', 9, 47, 'ended'),
-      s('7', 'calc', 'Substitution', 10, 55, 'finalized'),
-      s('8', 'bio', 'Enzymes', 16, 44, 'finalized'),
-    ];
   }
 
   Notebook _bookOf(NotesSession s) =>
@@ -222,6 +194,7 @@ class _NotebooksPageState extends ConsumerState<NotebooksPage> {
           pages: () => _pagesOf(b),
           onOpen: _open,
           onActions: _actions,
+          onDelete: _delete,
           onNew: () => _newSession(b),
         ),
       ),
@@ -437,7 +410,7 @@ class _NotebooksPageState extends ConsumerState<NotebooksPage> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  _Cap('OctoNotes'),
+                                  _Cap('Notes'),
                                   const SizedBox(height: 4),
                                   Text('Notebooks',
                                       style: theme.textTheme.displaySmall?.copyWith(fontWeight: FontWeight.w600, letterSpacing: -1, height: 1)),
@@ -957,11 +930,12 @@ class _DashedPainter extends CustomPainter {
 // An open notebook: the cover swings back on ruled pages
 // ===========================================================================
 class _NotebookPage extends StatefulWidget {
-  const _NotebookPage({required this.book, required this.pages, required this.onOpen, required this.onActions, required this.onNew});
+  const _NotebookPage({required this.book, required this.pages, required this.onOpen, required this.onActions, required this.onDelete, required this.onNew});
   final Notebook book;
   final List<NotesSession> Function() pages;
   final Future<void> Function(NotesSession) onOpen;
   final Future<void> Function(NotesSession) onActions;
+  final void Function(NotesSession) onDelete;
   final VoidCallback onNew;
 
   @override
@@ -1078,6 +1052,7 @@ class _NotebookPageState extends State<_NotebookPage> with SingleTickerProviderS
                       child: _Entry(
                         session: w.value[i],
                         onTap: () => widget.onOpen(w.value[i]),
+                        onDelete: const ['finalized', 'archived'].contains(w.value[i].status) ? null : () => widget.onDelete(w.value[i]),
                         onLongPress: () async {
                           await widget.onActions(w.value[i]);
                           if (mounted) setState(() {});
@@ -1153,10 +1128,11 @@ class _RuledPainter extends CustomPainter {
 }
 
 class _Entry extends StatelessWidget {
-  const _Entry({required this.session, required this.onTap, required this.onLongPress});
+  const _Entry({required this.session, required this.onTap, required this.onLongPress, this.onDelete});
   final NotesSession session;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -1196,6 +1172,16 @@ class _Entry extends StatelessWidget {
                     children: [
                       Text('${s.durationMs ~/ 60000} min · ', style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
                       _Status(status: s.status),
+                      const Spacer(),
+                      if (onDelete != null)
+                        IconButton(
+                          tooltip: 'Delete',
+                          visualDensity: VisualDensity.compact,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                          onPressed: onDelete,
+                          icon: Icon(Icons.delete_outline_rounded, size: 18, color: scheme.error),
+                        ),
                     ],
                   ),
                   if (_passes(_Filter.finalNotes, s)) ...[

@@ -164,7 +164,7 @@ void main() {
       },
     );
 
-    await tester.tap(find.text('GhostWriter only'));
+    await tester.tap(find.text('Essays only'));
     await settle(tester);
     expect(find.text('Same as all apps'), findsNWidgets(2));
 

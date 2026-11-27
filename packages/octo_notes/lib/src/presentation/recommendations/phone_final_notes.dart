@@ -82,7 +82,6 @@ class _PhoneFinalNotesState extends ConsumerState<PhoneFinalNotes> {
   final _subs = <StreamSubscription<Object?>>[];
 
   OctoNotesApi? get _api => ref.read(octoNotesApiProvider);
-  bool get _demo => _api == null || widget.finalNotesId == null;
 
   @override
   void initState() {
@@ -103,10 +102,12 @@ class _PhoneFinalNotesState extends ConsumerState<PhoneFinalNotes> {
 
   Future<void> _load() async {
     try {
-      if (_demo) {
-        _demoNotes();
+      final id = widget.finalNotesId;
+      final api = _api;
+      if (id == null || api == null) {
+        _error = 'Open a finalized lecture to read it.';
       } else {
-        final f = await _api!.finalNotes(widget.finalNotesId!);
+        final f = await api.finalNotes(id);
         final content = (f['content'] as Map?) ?? const {};
         _title = f['title'] as String? ?? 'Final notes';
         _version = (f['version'] as num?)?.toInt() ?? 1;
@@ -121,7 +122,7 @@ class _PhoneFinalNotesState extends ConsumerState<PhoneFinalNotes> {
           if (f['deckRef'] != null) 'in The Deck',
         ].join(' · ');
         if (_sessionId != null) {
-          final mats = await _api!.materials(_sessionId!).catchError((_) => <dynamic>[]);
+          final mats = await api.materials(_sessionId!).catchError((_) => <dynamic>[]);
           _photos = mats.where((m) => (m as Map)['kind'] == 'whiteboardPhoto').length;
         }
       }
@@ -146,35 +147,6 @@ class _PhoneFinalNotesState extends ConsumerState<PhoneFinalNotes> {
   }
 
   static String _month(int m) => const ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1];
-
-  void _demoNotes() {
-    _title = 'Cellular respiration';
-    _meta = 'Oct 17 · 48 min lecture · 4 topics · in The Deck';
-    _durationMs = 48 * 60000;
-    _photos = 2;
-    Map<String, dynamic> b(String type, String text, [int? at]) => {'type': type, 'text': text, 'audioTsMs': ?at};
-    _split([
-      b('h2', 'Glycolysis'),
-      b('paragraph', 'Glycolysis is the first stage of respiration and happens in the cytoplasm.'),
-      b('bulleted', 'Glucose (6C) splits into two pyruvate (3C)'),
-      b('bulleted', 'Net gain: 2 ATP and 2 NADH'),
-      b('quote', 'It doesn’t need oxygen, which is why it still runs in muscle during a sprint.', 125000),
-      b('definition', 'Anaerobic: a process that runs without oxygen.'),
-      b('examHint', 'Expect a question on the net ATP yield, not the gross.'),
-      b('h2', 'Link reaction'),
-      b('paragraph', 'Pyruvate moves into the mitochondrial matrix and becomes acetyl CoA.'),
-      b('bulleted', 'One CO₂ released per pyruvate'),
-      b('quote', 'Think of it as the bridge between glycolysis and the Krebs cycle.', 722000),
-      b('h2', 'Krebs cycle'),
-      b('paragraph', 'The cycle turns twice for every glucose, loading the carriers.'),
-      b('formula', 'Per glucose: 2 ATP + 6 NADH + 2 FADH₂ + 4 CO₂'),
-      {'type': 'paragraph', 'text': 'Each turn starts when acetyl CoA joins oxaloacetate to make citrate.', 'origin': 'aiInsertedByStudent'},
-      b('h2', 'Electron transport'),
-      b('paragraph', 'Electrons from NADH and FADH₂ pass along proteins in the inner membrane.'),
-      b('bulleted', 'ATP synthase uses the gradient to make about 26–28 ATP'),
-      b('definition', 'Final electron acceptor: oxygen, which forms water.'),
-    ]);
-  }
 
   // ── Scroll: which topic, how far ─────────────────────────────────────────
 
@@ -215,8 +187,8 @@ class _PhoneFinalNotesState extends ConsumerState<PhoneFinalNotes> {
       _playing = block;
       _startMs = at;
     });
-    if (_demo) {
-      setState(() => _isPlaying = true);
+    if (_api == null || _sessionId == null) {
+      _say("This lecture isn't here to play.");
       return;
     }
     try {
@@ -271,7 +243,7 @@ class _PhoneFinalNotesState extends ConsumerState<PhoneFinalNotes> {
   // ── Actions ──────────────────────────────────────────────────────────────
 
   Future<void> _pdf() async {
-    if (_demo) return;
+    if (_api == null || widget.finalNotesId == null) return;
     HapticFeedback.lightImpact();
     _say('Making the PDF…');
     try {
@@ -293,9 +265,9 @@ class _PhoneFinalNotesState extends ConsumerState<PhoneFinalNotes> {
   }
 
   Future<void> _study() async {
-    if (_demo) return Future<void>.delayed(const Duration(milliseconds: 1500));
-    final id = await sendToStudyStudio(_api!, widget.finalNotesId!);
-    if (mounted) context.go('/notes/convert?id=$id');
+    if (_api == null || widget.finalNotesId == null) return;
+    await sendToStudyStudio(_api!, widget.finalNotesId!);
+    if (mounted) context.go('/study');
   }
 
   void _say(String m) => ScaffoldMessenger.maybeOf(context)
@@ -347,6 +319,15 @@ class _PhoneFinalNotesState extends ConsumerState<PhoneFinalNotes> {
                               onPressed: () {
                                 HapticFeedback.selectionClick();
                                 context.push('/notes/notebook?session=$_sessionId');
+                              },
+                            ),
+                          if (widget.finalNotesId != null)
+                            IconButton(
+                              tooltip: 'Edit',
+                              icon: const Icon(Icons.edit_outlined),
+                              onPressed: () {
+                                HapticFeedback.selectionClick();
+                                context.push('/notes/doc?final=${widget.finalNotesId}');
                               },
                             ),
                           IconButton(tooltip: 'Download PDF', icon: const Icon(Icons.file_download_outlined), onPressed: _pdf),

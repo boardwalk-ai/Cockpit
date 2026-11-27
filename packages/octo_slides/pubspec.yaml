@@ -20,6 +20,8 @@ dependencies:
   image_picker: ^1.1.2
   # Sharing the finished deck (same version as Study Studio).
   share_plus: ^12.0.2
+  # The guided deck in progress (same version as Guided Generation).
+  shared_preferences: ^2.5.3
 
 dev_dependencies:
   flutter_test:

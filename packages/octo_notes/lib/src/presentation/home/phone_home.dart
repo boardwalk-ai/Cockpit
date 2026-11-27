@@ -62,7 +62,12 @@ class _PhoneHome extends ConsumerWidget {
           const _PhoneTop(),
           const SizedBox(height: CockpitSpacing.xl),
           if (live != null) ...[
-            _LiveCard(session: live, onTap: () => open(live)),
+            _LiveCard(
+              session: live,
+              onTap: () => open(live),
+              onStop: () => _lectureAction(context, ref, live, stop: true),
+              onDelete: () => _lectureAction(context, ref, live, stop: false),
+            ),
             const SizedBox(height: CockpitSpacing.xl),
           ],
           _RecordHero(onTap: () {
@@ -78,7 +83,8 @@ class _PhoneHome extends ConsumerWidget {
             const SizedBox(height: CockpitSpacing.xxl),
             const Eyebrow('Ready to finalize'),
             const SizedBox(height: CockpitSpacing.sm),
-            for (final s in ready) _ReadyRow(session: s, onTap: () => open(s)),
+            for (final s in ready)
+              _ReadyRow(session: s, onTap: () => open(s), onDelete: () => _lectureAction(context, ref, s, stop: false)),
           ],
           const SizedBox(height: CockpitSpacing.xxl),
           Row(
@@ -122,6 +128,10 @@ class _PhoneHome extends ConsumerWidget {
                   context.push('/notes/notebook?course=${s.courseId ?? 'loose'}&session=${s.id}');
                 },
               ),
+          const SizedBox(height: CockpitSpacing.xxl),
+          const Eyebrow('Your notes'),
+          const SizedBox(height: CockpitSpacing.sm),
+          const _YourNotesLink(),
         ],
       ),
     );
@@ -148,7 +158,7 @@ class _PhoneTop extends StatelessWidget {
   Widget build(BuildContext context) => Row(
         children: [
           Expanded(
-            child: Text('OctoNotes',
+            child: Text('Notes',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.5)),
@@ -216,9 +226,11 @@ class _RingPainter extends CustomPainter {
 /// The lecture recording right now: a light that runs round its edge, the
 /// clock, and a mirrored waveform that flows in from the right.
 class _LiveCard extends ConsumerStatefulWidget {
-  const _LiveCard({required this.session, required this.onTap, this.slim = false});
+  const _LiveCard({required this.session, required this.onTap, this.onStop, this.onDelete, this.slim = false});
   final NotesSession session;
   final VoidCallback onTap;
+  final VoidCallback? onStop;
+  final VoidCallback? onDelete;
 
   /// The PC's short version, beside the New Session bar: one line of
   /// LIVE, title and time over the wave.
@@ -339,6 +351,7 @@ class _LiveCardState extends ConsumerState<_LiveCard> with SingleTickerProviderS
                               fontWeight: FontWeight.w800,
                               fontFeatures: const [FontFeature.tabularFigures()],
                             )),
+                        _LectureActions(onStop: widget.onStop, onDelete: widget.onDelete),
                       ],
                     ),
                     const SizedBox(height: CockpitSpacing.sm),
@@ -359,6 +372,7 @@ class _LiveCardState extends ConsumerState<_LiveCard> with SingleTickerProviderS
                     children: [
                       LiveDot(label: _paused ? 'PAUSED' : 'LIVE'),
                       const Spacer(),
+                      _LectureActions(onStop: widget.onStop, onDelete: widget.onDelete),
                       Text(_clock(_elapsed),
                           style: theme.textTheme.headlineSmall?.copyWith(
                             fontWeight: FontWeight.w800,
@@ -740,9 +754,10 @@ class _JoinRowState extends State<_JoinRow> with SingleTickerProviderStateMixin 
 String _minutes(int ms) => ms <= 0 ? '' : ' · ${(ms / 60000).round()} min';
 
 class _ReadyRow extends StatelessWidget {
-  const _ReadyRow({required this.session, required this.onTap});
+  const _ReadyRow({required this.session, required this.onTap, this.onDelete});
   final NotesSession session;
   final VoidCallback onTap;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -766,11 +781,74 @@ class _ReadyRow extends StatelessWidget {
                 ],
               ),
             ),
+            _LectureActions(onDelete: onDelete),
             Icon(Icons.chevron_right_rounded, color: theme.colorScheme.onSurfaceVariant),
           ],
         ),
       ),
     );
+  }
+}
+
+/// Stop a lecture that is still marked live, or delete one that has nothing to keep.
+class _LectureActions extends StatelessWidget {
+  const _LectureActions({this.onStop, this.onDelete});
+  final VoidCallback? onStop;
+  final VoidCallback? onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final error = Theme.of(context).colorScheme.error;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (onStop != null)
+          IconButton(
+            tooltip: 'Stop',
+            visualDensity: VisualDensity.compact,
+            onPressed: onStop,
+            icon: const Icon(Icons.stop_rounded, size: 20),
+          ),
+        if (onDelete != null)
+          IconButton(
+            tooltip: 'Delete',
+            visualDensity: VisualDensity.compact,
+            onPressed: onDelete,
+            icon: Icon(Icons.delete_outline_rounded, size: 20, color: error),
+          ),
+      ],
+    );
+  }
+}
+
+Future<void> _lectureAction(BuildContext context, WidgetRef ref, NotesSession s, {required bool stop}) async {
+  final api = ref.read(octoNotesApiProvider);
+  if (api == null) return;
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(stop ? 'Stop this lecture?' : 'Delete this lecture?'),
+      content: Text(stop
+          ? 'Recording stops and the lecture leaves the live list.'
+          : '“${s.title}” is removed. This can’t be undone.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+        FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(stop ? 'Stop' : 'Delete')),
+      ],
+    ),
+  );
+  if (ok != true || !context.mounted) return;
+  try {
+    if (stop) {
+      await api.finish(s.id, mode: 'finishAndStop');
+    } else {
+      await api.deleteSession(s.id);
+    }
+    ref.invalidate(homeDataProvider);
+  } on NotesApiException catch (e) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+    }
   }
 }
 

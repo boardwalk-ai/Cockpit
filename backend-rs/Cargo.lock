@@ -2007,9 +2007,13 @@ dependencies = [
 name = "octopilot-rs"
 version = "0.1.0"
 dependencies = [
+ "async-stream",
  "axum",
+ "base64 0.22.1",
  "chrono",
+ "futures",
  "octo-common",
+ "pdf-extract",
  "reqwest",
  "serde",
  "serde_json",
@@ -2020,6 +2024,7 @@ dependencies = [
  "tracing-subscriber",
  "urlencoding",
  "uuid",
+ "zip 2.4.2",
 ]
 
 [[package]]

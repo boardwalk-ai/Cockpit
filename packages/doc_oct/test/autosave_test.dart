@@ -137,4 +137,34 @@ void main() {
     await tick(t);
     expect(posts, isEmpty);
   });
+
+  testWidgets("another tool's keys survive a Doc Oct save (Guided Generation)", (t) async {
+    final guided = {
+      'v': 1,
+      'kind': 'guided',
+      'draft': {'instructions': 'Bagan', 'step': 'preview'},
+      'progress': {'tool': 'guided', 'done': ['Instructions']},
+      'style': 'mla',
+      'title': 'Kings and Temples',
+      'fields': {'studentName': 'Kaung Myat San'},
+      'body': 'Temples rose.',
+      'outlines': [
+        {'type': 'Introduction', 'title': 'Four thousand temples', 'description': '', 'bullets': <String>[]},
+      ],
+      'sources': [
+        {'url': 'https://u', 'title': 'Bagan', 'author': 'UNESCO'},
+      ],
+    };
+    await pumpEditor(t, id: 'doc-g', json: jsonEncode(guided));
+    expect(WizardSession.outlines.single.title, 'Four thousand temples', reason: "Guided's outline shows in Doc Oct");
+    await t.enterText(studentName, 'Kaung Myat San, edited');
+    await tick(t);
+    final saved = jsonDecode(posts.last['content'] as String) as Map<String, dynamic>;
+    expect(saved['kind'], 'guided');
+    expect(saved['draft'], {'instructions': 'Bagan', 'step': 'preview'});
+    expect(saved['progress'], {'tool': 'guided', 'done': ['Instructions']});
+    expect(saved['v'], 2, reason: 'Doc Oct saved it last');
+    expect((saved['fields'] as Map)['studentName'], 'Kaung Myat San, edited');
+    expect((saved['sources'] as List).single['title'], 'Bagan');
+  });
 }

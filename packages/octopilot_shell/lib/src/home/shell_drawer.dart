@@ -7,7 +7,8 @@ import '../shell_scope.dart';
 import '../shell_theme.dart';
 import '../widgets.dart';
 
-/// The main chat's history. Module chats are not here.
+/// The menu: every module, one item each, then the main chat's history
+/// (module chats are not here).
 class ShellDrawer extends StatefulWidget {
   const ShellDrawer({super.key});
 
@@ -34,6 +35,14 @@ class _ShellDrawerState extends State<ShellDrawer> {
 
     void close() => Navigator.of(context).pop();
 
+    // Opened over a module (Guided Generation has this menu too): a chat
+    // shows on Home, so go there.
+    void toChat() {
+      close();
+      final router = GoRouter.maybeOf(context);
+      if (router != null && router.routerDelegate.currentConfiguration.uri.path != '/') router.go('/');
+    }
+
     return Drawer(
       backgroundColor: c.surface,
       width: 300,
@@ -50,7 +59,7 @@ class _ShellDrawerState extends State<ShellDrawer> {
                 children: [
                   Expanded(
                     child: Text(
-                      'Chats',
+                      'Octopilot',
                       style: TextStyle(
                         color: c.text,
                         fontSize: 18,
@@ -64,30 +73,10 @@ class _ShellDrawerState extends State<ShellDrawer> {
                     icon: const Icon(Icons.edit_square),
                     onPressed: () {
                       conversation.newChat();
-                      close();
+                      toChat();
                     },
                   ),
                 ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              child: TextField(
-                onChanged: (q) => setState(() => _query = q.trim()),
-                style: TextStyle(color: c.text, fontSize: 12),
-                cursorColor: c.accent,
-                decoration: InputDecoration(
-                  isDense: true,
-                  hintText: 'Search chats',
-                  hintStyle: TextStyle(color: c.hint),
-                  prefixIcon: Icon(Icons.search_rounded, color: c.hint),
-                  filled: true,
-                  fillColor: c.raised.withValues(alpha: 0.6),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
               ),
             ),
             Expanded(
@@ -99,18 +88,10 @@ class _ShellDrawerState extends State<ShellDrawer> {
                     for (final t in threads)
                       if (q.isEmpty || t.title.toLowerCase().contains(q)) t,
                   ];
-                  if (shown.isEmpty) {
-                    return Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Text(
-                        threads.isEmpty
-                            ? 'Your chats show up here.'
-                            : 'No chats match "$_query".',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: c.hint, fontSize: 12),
-                      ),
-                    );
-                  }
+                  final modules = [
+                    for (final m in services.modules)
+                      if (m.path != null) m,
+                  ];
                   return ListenableBuilder(
                     listenable: conversation,
                     builder: (context, _) => ListView(
@@ -119,6 +100,64 @@ class _ShellDrawerState extends State<ShellDrawer> {
                         vertical: 4,
                       ),
                       children: [
+                        for (final (i, m) in modules.indexed)
+                          Reveal(
+                            key: ValueKey('module-${m.id}'),
+                            delay: Duration(milliseconds: 35 * i),
+                            offset: const Offset(-0.12, 0),
+                            scale: 1,
+                            child: ListTile(
+                              dense: true,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                              leading: Icon(m.icon, color: c.text, size: 22),
+                              title: Text(
+                                m.title,
+                                style: TextStyle(color: c.text, fontSize: 14, fontWeight: FontWeight.w500),
+                              ),
+                              onTap: () {
+                                close();
+                                services.openModule(context, m);
+                              },
+                            ),
+                          ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 14, 12, 4),
+                          child: Text(
+                            'HISTORY',
+                            style: TextStyle(color: c.muted, fontSize: 11, letterSpacing: 1),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                          child: TextField(
+                            onChanged: (q) => setState(() => _query = q.trim()),
+                            style: TextStyle(color: c.text, fontSize: 12),
+                            cursorColor: c.accent,
+                            decoration: InputDecoration(
+                              isDense: true,
+                              hintText: 'Search chats',
+                              hintStyle: TextStyle(color: c.hint),
+                              prefixIcon: Icon(Icons.search_rounded, color: c.hint),
+                              filled: true,
+                              fillColor: c.raised.withValues(alpha: 0.6),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(14),
+                                borderSide: BorderSide.none,
+                              ),
+                            ),
+                          ),
+                        ),
+                        if (shown.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.all(20),
+                            child: Text(
+                              threads.isEmpty
+                                  ? 'Your chats show up here.'
+                                  : 'No chats match "$_query".',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: c.hint, fontSize: 12),
+                            ),
+                          ),
                         for (final (i, thread) in shown.indexed)
                           Reveal(
                             key: ValueKey(thread.id),
@@ -130,7 +169,7 @@ class _ShellDrawerState extends State<ShellDrawer> {
                               selected: thread.id == conversation.threadId,
                               onOpen: () {
                                 conversation.open(thread.id);
-                                close();
+                                toChat();
                               },
                             ),
                           ),

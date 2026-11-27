@@ -21,7 +21,7 @@ import '../recommendations/phone_final_notes.dart' show sendToStudyStudio;
 class PhoneFinalize extends ConsumerStatefulWidget {
   const PhoneFinalize({super.key, this.sessionId});
 
-  /// The backend session; null plays the offline demo.
+  /// The backend session to finalize.
   final String? sessionId;
 
   @override
@@ -53,7 +53,7 @@ class _PhoneFinalizeState extends ConsumerState<PhoneFinalize> with TickerProvid
   late final _ring = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
 
   String _title = 'Live session';
-  String _course = '';
+  final String _course = '';
   String? _recorder;
   int _durationMs = 0;
   int _lines = 0;
@@ -72,7 +72,7 @@ class _PhoneFinalizeState extends ConsumerState<PhoneFinalize> with TickerProvid
 
   OctoNotesApi? get _api => ref.read(octoNotesApiProvider);
   String? get _id => widget.sessionId;
-  bool get _demo => _api == null || _id == null;
+  String? _blocked;
 
   @override
   void initState() {
@@ -98,14 +98,12 @@ class _PhoneFinalizeState extends ConsumerState<PhoneFinalize> with TickerProvid
 
   Future<void> _wrapUp() async {
     _ring.animateTo(0.1, duration: const Duration(seconds: 2));
-    if (_demo) {
-      for (var i = 1; i <= 4; i++) {
-        await Future<void>.delayed(const Duration(milliseconds: 900));
-        _done(i);
-      }
-      _seedDemo();
+    final api = _api;
+    final id = _id;
+    if (api == null || id == null) {
+      if (mounted) setState(() => _blocked = 'Open a lecture to finalize it.');
+      return;
     } else {
-      final api = _api!, id = _id!;
       await _stopRecording(api, id);
       _done(1);
       await _waitForTranscript(api, id);
@@ -223,33 +221,6 @@ class _PhoneFinalizeState extends ConsumerState<PhoneFinalize> with TickerProvid
         _ => key,
       };
 
-  void _seedDemo() {
-    _title = 'Cellular respiration';
-    _course = 'Biology 101 · Week 4';
-    _recorder = 'Pixel 8';
-    _durationMs = 48 * 60000 + 12000;
-    _lines = 312;
-    _notes = 14;
-    _marks = [230000, 490000, 1300000, 1590000, 1900000, 2430000];
-    const data = [
-      ('Glycolysis', 'Glucose splits into two pyruvate in the cytoplasm. No oxygen needed.', ['Net 2 ATP, 2 NADH', 'Cytoplasm, anaerobic'], 0),
-      ('Link reaction', 'Pyruvate enters the mitochondria and becomes acetyl CoA.', ['Releases CO₂', 'Makes NADH'], 636000),
-      ('Krebs cycle', 'Turns twice per glucose, loading NADH and FADH₂ in the matrix.', ['2 ATP, 6 NADH, 2 FADH₂', 'Mitochondrial matrix'], 1100000),
-      ('Electron transport chain', 'Electrons build a proton gradient; oxygen takes them at the end.', ['ATP synthase makes ~26–28 ATP', 'O₂ is the final acceptor'], 2025000),
-    ];
-    _topics = [
-      for (var i = 0; i < data.length; i++)
-        _Topic(data[i].$1, data[i].$2, data[i].$3, _topicColors[i], heading: data[i].$1)..fromMs = data[i].$4,
-    ];
-    for (var i = 0; i < _topics.length; i++) {
-      _topics[i].toMs = i + 1 < _topics.length ? _topics[i + 1].fromMs : _durationMs;
-    }
-    _stale = true;
-    _organized = '4 definitions  ·  3 exam hints  ·  3 questions  ·  2 formulas';
-    _titleCtrl.text = _title;
-    _keys.addAll([for (final _ in _topics) GlobalKey()]);
-  }
-
   // ── 2. Review ─────────────────────────────────────────────────────────────
 
   void _toggle(int i) {
@@ -272,7 +243,7 @@ class _PhoneFinalizeState extends ConsumerState<PhoneFinalize> with TickerProvid
   Future<void> _refresh() async {
     HapticFeedback.lightImpact();
     setState(() => _refreshing = true);
-    if (!_demo) {
+    if (_api != null && _id != null) {
       try {
         await _api!.summarize(_id!).firstWhere((e) => e.event == 'done' || e.event == 'error');
         final r = await Future.wait([_api!.finalizeSummary(_id!), _api!.blocks(_id!)]);
@@ -293,7 +264,7 @@ class _PhoneFinalizeState extends ConsumerState<PhoneFinalize> with TickerProvid
 
   Future<void> _finalize() async {
     final title = _titleCtrl.text.trim().isEmpty ? _title : _titleCtrl.text.trim();
-    if (!_demo) {
+    if (_api != null && _id != null) {
       try {
         final all = _topics.every((t) => t.on);
         final res = await _api!.finalize(
@@ -303,6 +274,9 @@ class _PhoneFinalizeState extends ConsumerState<PhoneFinalize> with TickerProvid
           idempotencyKey: 'finalize-$_id-${_topics.map((t) => t.on ? 1 : 0).join()}-${title.hashCode}',
         );
         _finalId = res['id'] as String?;
+      } on NotesApiException catch (e) {
+        if (mounted) _say(e.message);
+        rethrow;
       } on Object catch (e) {
         if (mounted) _say("Couldn't finalize: $e");
         rethrow;
@@ -312,6 +286,21 @@ class _PhoneFinalizeState extends ConsumerState<PhoneFinalize> with TickerProvid
     if (mounted) setState(() => _stage = _Stage.done);
   }
 
+  bool get _nothingWritten => _notes == 0 && _topics.isEmpty;
+
+  Future<void> _discard() async {
+    final api = _api, id = _id;
+    if (api == null || id == null) return;
+    try {
+      await api.deleteSession(id);
+      if (mounted) context.go('/notes');
+    } on NotesApiException catch (e) {
+      _say(e.message);
+    } on Object catch (e) {
+      _say("Couldn't delete it: $e");
+    }
+  }
+
   void _say(String m) => ScaffoldMessenger.maybeOf(context)
     ?..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(m), behavior: SnackBarBehavior.floating));
@@ -319,13 +308,13 @@ class _PhoneFinalizeState extends ConsumerState<PhoneFinalize> with TickerProvid
   // ── 3. Done ───────────────────────────────────────────────────────────────
 
   Future<void> _studySet() async {
-    if (_demo || _finalId == null) return Future<void>.delayed(const Duration(milliseconds: 900));
-    final id = await sendToStudyStudio(_api!, _finalId!);
-    if (mounted) context.go('/notes/convert?id=$id');
+    if (_api == null || _finalId == null) return;
+    await sendToStudyStudio(_api!, _finalId!);
+    if (mounted) context.go('/study');
   }
 
   Future<void> _pdf() async {
-    if (_demo || _finalId == null) return Future<void>.delayed(const Duration(milliseconds: 1100));
+    if (_api == null || _finalId == null) return;
     final api = _api!;
     final e = await api.export(_finalId!, 'pdf');
     final exportId = e['exportId'] as String;
@@ -349,6 +338,19 @@ class _PhoneFinalizeState extends ConsumerState<PhoneFinalize> with TickerProvid
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    if (_blocked != null) {
+      return Scaffold(
+        backgroundColor: scheme.surface,
+        body: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(CockpitSpacing.xl),
+              child: Text(_blocked!, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
+            ),
+          ),
+        ),
+      );
+    }
     return Scaffold(
       backgroundColor: scheme.surface,
       body: Stack(
@@ -395,10 +397,10 @@ class _PhoneFinalizeState extends ConsumerState<PhoneFinalize> with TickerProvid
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _Count(value: _step >= 4 || _demo ? (_durationMs / 60000).round() : null, label: 'min'),
-              _Count(value: _step >= 4 || _demo ? _lines : null, label: 'lines'),
-              _Count(value: _step >= 4 || _demo ? _notes : null, label: 'notes'),
-              _Count(value: _step >= 4 || _demo ? _marks.length : null, label: 'marks'),
+              _Count(value: _step >= 4 ? (_durationMs / 60000).round() : null, label: 'min'),
+              _Count(value: _step >= 4 ? _lines : null, label: 'lines'),
+              _Count(value: _step >= 4 ? _notes : null, label: 'notes'),
+              _Count(value: _step >= 4 ? _marks.length : null, label: 'marks'),
             ],
           ),
           const Spacer(),
@@ -516,7 +518,12 @@ class _PhoneFinalizeState extends ConsumerState<PhoneFinalize> with TickerProvid
                   if (_topics.isEmpty)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 16),
-                      child: Text('No topics yet. Refresh to summarize, or finalize your notes as they are.', style: muted),
+                      child: Text(
+                        _nothingWritten
+                            ? 'Nothing was written in this lecture, so it can’t be finalized.'
+                            : 'No topics yet. Refresh to summarize, or finalize your notes as they are.',
+                        style: muted,
+                      ),
                     ),
                   for (var i = 0; i < _topics.length; i++)
                     _TopicRow(
@@ -572,11 +579,16 @@ class _PhoneFinalizeState extends ConsumerState<PhoneFinalize> with TickerProvid
             ),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(18, 34, 18, 16),
-              child: _HoldButton(
-                label: included == 0 && _topics.isNotEmpty ? 'Pick at least one topic' : 'Hold to finalize · $included topics',
-                enabled: included > 0 || _topics.isEmpty,
-                onConfirmed: _finalize,
-              ),
+              child: _nothingWritten
+                  ? FilledButton(
+                      onPressed: _discard,
+                      child: const Text('Delete this lecture'),
+                    )
+                  : _HoldButton(
+                      label: included == 0 && _topics.isNotEmpty ? 'Pick at least one topic' : 'Hold to finalize · $included topics',
+                      enabled: included > 0,
+                      onConfirmed: _finalize,
+                    ),
             ),
           ),
         ),

@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import 'chat_models.dart';
+
 /// One conversation in the main chat's history.
 @immutable
 class ChatThread {
@@ -26,10 +28,13 @@ enum ChatRole { user, assistant }
 
 @immutable
 class ChatMessage {
-  const ChatMessage(this.role, this.text);
+  const ChatMessage(this.role, this.text, {this.image});
 
   final ChatRole role;
   final String text;
+
+  /// A photo the user sent with it.
+  final ChatImage? image;
 }
 
 /// What a reply streams.
@@ -69,17 +74,19 @@ abstract class MainChat {
   Future<List<ChatMessage>> messages(String threadId);
 
   /// Sends [text] in [threadId] (null starts a new conversation) and streams
-  /// the reply. Cancelling the subscription stops the reply.
-  Stream<ChatEvent> send({String? threadId, required String text});
+  /// the reply. Cancelling the subscription stops the reply. [ask] picks the
+  /// model, thinking, web search and a photo.
+  Stream<ChatEvent> send({String? threadId, required String text, ChatAsk ask = const ChatAsk()});
 
   Future<void> rename(String threadId, String title);
 
   Future<void> delete(String threadId);
 }
 
-/// Answers [text], given the conversation before it (oldest first).
+/// Answers [text], given the conversation before it (oldest first) and how
+/// to answer it.
 typedef ChatAnswerer =
-    Future<String> Function(String text, List<ChatMessage> history);
+    Future<String> Function(String text, List<ChatMessage> history, ChatAsk ask);
 
 /// A main chat whose history lives on the device. Each answer comes whole
 /// from [answer] and is shown word by word.
@@ -109,7 +116,7 @@ class LocalMainChat implements MainChat {
       List.of(_messages[threadId] ?? const []);
 
   @override
-  Stream<ChatEvent> send({String? threadId, required String text}) async* {
+  Stream<ChatEvent> send({String? threadId, required String text, ChatAsk ask = const ChatAsk()}) async* {
     var id = threadId;
     if (id == null) {
       id = 'chat-${_next++}';
@@ -124,12 +131,12 @@ class LocalMainChat implements MainChat {
     }
     final log = _messages[id]!;
     final history = List.of(log);
-    log.add(ChatMessage(ChatRole.user, text));
+    log.add(ChatMessage(ChatRole.user, text, image: ask.image));
     _touch(id);
 
     final String answer;
     try {
-      answer = await this.answer(text, history);
+      answer = await this.answer(text, history, ask);
     } on Object catch (error) {
       yield ChatFailed(_failure(error));
       return;
@@ -199,7 +206,7 @@ class ChatAnswerError implements Exception {
 /// A main chat with canned answers, for tests and offline demos.
 class DemoMainChat extends LocalMainChat {
   DemoMainChat({super.wordDelay})
-    : super(answer: (text, _) async => _canned(text));
+    : super(answer: (text, _, _) async => _canned(text));
 
   static String _canned(String text) {
     final q = text.toLowerCase();
@@ -213,7 +220,7 @@ class DemoMainChat extends LocalMainChat {
           'into flashcards and practice questions.';
     }
     if (q.contains('note')) {
-      return 'OctoNotes is coming to Organize soon, for your notes and plans.';
+      return 'Notes is coming to Organize soon, for your notes and plans.';
     }
     if (q.contains('credit')) {
       return 'OctoCredits pay for the work modules do, like writing an essay. '

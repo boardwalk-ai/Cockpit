@@ -241,7 +241,7 @@ class SessionRecorder extends ChangeNotifier {
     );
     await FlutterForegroundTask.startService(
       serviceTypes: [ForegroundServiceTypes.microphone],
-      notificationTitle: 'OctoNotes is recording',
+      notificationTitle: 'Notes is recording',
       notificationText: 'Recording on $deviceName. Tap to open.',
     );
   }

@@ -8,6 +8,30 @@ import 'package:pdf/widgets.dart' as pw;
 /// a plain VM/test context for headless PDF generation and verification.
 enum PdfStyle { apa, mla, chicago, ieee, harvard }
 
+/// A run of body text and how it's set.
+class PdfRun {
+  const PdfRun(
+    this.text, {
+    this.bold = false,
+    this.italic = false,
+    this.underline = false,
+    this.strike = false,
+  });
+  final String text;
+  final bool bold, italic, underline, strike;
+}
+
+/// A body paragraph with inline formatting: its runs, whether it's a list
+/// item (`bullet` or `ordered`), and how many levels it's indented.
+class PdfParagraph {
+  const PdfParagraph(this.runs, {this.list, this.indent = 0});
+  final List<PdfRun> runs;
+  final String? list;
+  final int indent;
+
+  String get text => runs.map((r) => r.text).join();
+}
+
 /// The document, as plain data. `body` is the prose split into paragraphs;
 /// `references` are the already-formatted citation entries (per style, in
 /// citation order — the exporter sorts them when the style calls for it).
@@ -24,6 +48,7 @@ class EssayInput {
     required this.keywords,
     required this.body,
     required this.references,
+    this.richBody,
   });
 
   final String title;
@@ -37,6 +62,10 @@ class EssayInput {
   final String keywords;
   final List<String> body;
   final List<String> references;
+
+  /// The body with its formatting (bold, italics, lists); when set, it's
+  /// laid out instead of [body].
+  final List<PdfParagraph>? richBody;
 
   String get authorLastName {
     final t = studentName.trim();
@@ -101,6 +130,10 @@ Future<Uint8List> buildEssayPdf({
   final mReg = fonts.regular.buildFont(measureDoc);
   // ignore: invalid_use_of_protected_member
   final mBold = fonts.bold.buildFont(measureDoc);
+  // ignore: invalid_use_of_protected_member
+  final mItalic = fonts.italic.buildFont(measureDoc);
+  // ignore: invalid_use_of_protected_member
+  final mBoldItalic = fonts.boldItalic.buildFont(measureDoc);
 
   final size = style == PdfStyle.ieee ? 10.0 : 12.0;
   final bodyMult = switch (style) {
@@ -116,7 +149,14 @@ Future<Uint8List> buildEssayPdf({
   final bodyLine = size * bodyMult;
   final refLine = size * refMult;
 
-  final layout = _Layout(size: size, mReg: mReg, mBold: mBold, fonts: fonts);
+  final layout = _Layout(
+    size: size,
+    mReg: mReg,
+    mBold: mBold,
+    mItalic: mItalic,
+    mBoldItalic: mBoldItalic,
+    fonts: fonts,
+  );
 
   final flow = <pw.Widget>[];
   switch (style) {
@@ -222,7 +262,7 @@ void _buildApa(
   }
   // Body (repeats the title, bold + centered).
   l.para(out, i.title, line: bodyLine, center: true, bold: true);
-  l.paras(out, i.body, line: bodyLine, firstIndent: _indent);
+  l.body(out, i, line: bodyLine, firstIndent: _indent);
   out.add(pw.NewPage());
   // References — bold heading, hanging indent, alphabetized.
   l.references(
@@ -246,7 +286,7 @@ void _buildMla(
     l.para(out, s, line: bodyLine);
   }
   l.para(out, i.title, line: bodyLine, center: true);
-  l.paras(out, i.body, line: bodyLine, firstIndent: _indent);
+  l.body(out, i, line: bodyLine, firstIndent: _indent);
   out.add(pw.NewPage());
   l.references(
     out,
@@ -273,7 +313,7 @@ void _buildChicago(
     l.para(out, s, line: bodyLine, center: true);
   }
   out.add(pw.NewPage());
-  l.paras(out, i.body, line: bodyLine, firstIndent: _indent);
+  l.body(out, i, line: bodyLine, firstIndent: _indent);
   out.add(pw.NewPage());
   // Bibliography — single-spaced entries, blank line between, hanging, A→Z.
   l.references(
@@ -299,7 +339,7 @@ void _buildIeee(
   l.para(out, i.studentName, line: bodyLine, center: true, gapAfter: 5);
   l.para(out, i.institution, line: bodyLine, center: true, gapAfter: 5);
   l.para(out, i.date, line: bodyLine, center: true, gapAfter: 12);
-  l.paras(out, i.body, line: bodyLine, firstIndent: 0, gapAfter: 9);
+  l.body(out, i, line: bodyLine, firstIndent: 0, gapAfter: 9);
   out.add(pw.NewPage());
   // References numbered in citation order — never alphabetized, no hanging.
   final numbered = [
@@ -339,7 +379,7 @@ void _buildHarvard(
   }
   out.add(pw.NewPage());
   l.para(out, i.title, line: bodyLine, center: true, bold: true, gapAfter: 19);
-  l.paras(out, i.body, line: bodyLine, firstIndent: _indent);
+  l.body(out, i, line: bodyLine, firstIndent: _indent);
   out.add(pw.NewPage());
   l.references(
     out,
@@ -374,12 +414,16 @@ class _Layout {
     required this.size,
     required this.mReg,
     required this.mBold,
+    required this.mItalic,
+    required this.mBoldItalic,
     required this.fonts,
   });
 
   final double size;
   final PdfFont mReg;
   final PdfFont mBold;
+  final PdfFont mItalic;
+  final PdfFont mBoldItalic;
   final DocFonts fonts;
 
   double _width(String s, PdfFont f) => f.stringMetrics(s).width * size;
@@ -484,6 +528,177 @@ class _Layout {
     for (final p in paragraphs) {
       para(out, p, line: line, firstIndent: firstIndent, gapAfter: gapAfter);
     }
+  }
+
+  /// The essay body: the formatted paragraphs when there are some, the plain
+  /// ones otherwise.
+  void body(
+    List<pw.Widget> out,
+    EssayInput i, {
+    required double line,
+    double firstIndent = 0,
+    double gapAfter = 0,
+  }) {
+    final rich = i.richBody;
+    if (rich == null) {
+      paras(
+        out,
+        i.body,
+        line: line,
+        firstIndent: firstIndent,
+        gapAfter: gapAfter,
+      );
+      return;
+    }
+    var number = 0;
+    for (final p in rich) {
+      if (p.text.trim().isEmpty) continue;
+      number = p.list == 'ordered' ? number + 1 : 0;
+      final level = _indent * p.indent;
+      if (p.list == null) {
+        richPara(
+          out,
+          p.runs,
+          line: line,
+          firstIndent: firstIndent + level,
+          restIndent: level,
+          gapAfter: gapAfter,
+        );
+      } else {
+        // A list item: its marker hangs in the first indent.
+        final at = level + _indent;
+        richPara(
+          out,
+          p.runs,
+          line: line,
+          firstIndent: at,
+          restIndent: at,
+          gapAfter: gapAfter,
+          marker: p.list == 'ordered' ? '$number.' : '•',
+          markerAt: level + _indent * .4,
+        );
+      }
+    }
+  }
+
+  PdfFont _measureFor(PdfRun r) => r.bold && r.italic
+      ? mBoldItalic
+      : r.bold
+      ? mBold
+      : r.italic
+      ? mItalic
+      : mReg;
+
+  pw.Font _fontFor(PdfRun r) => r.bold && r.italic
+      ? fonts.boldItalic
+      : r.bold
+      ? fonts.bold
+      : r.italic
+      ? fonts.italic
+      : fonts.regular;
+
+  /// One formatted paragraph, wrapped by real metrics with each run in its
+  /// own face. A word that runs straight into another run stays joined.
+  void richPara(
+    List<pw.Widget> out,
+    List<PdfRun> runs, {
+    required double line,
+    double firstIndent = 0,
+    double restIndent = 0,
+    double gapAfter = 0,
+    String? marker,
+    double markerAt = 0,
+  }) {
+    // Pieces: a word in one style, and whether a space comes before it.
+    final pieces = <({String text, PdfRun style, bool space})>[];
+    var pendingSpace = false;
+    for (final run in runs) {
+      for (final m in RegExp(r'\s+|\S+').allMatches(run.text)) {
+        final part = m[0]!;
+        if (part.trim().isEmpty) {
+          pendingSpace = true;
+          continue;
+        }
+        pieces.add((text: part, style: run, space: pendingSpace));
+        pendingSpace = false;
+      }
+    }
+    final lines = <List<({String text, PdfRun style, bool space})>>[[]];
+    var width = 0.0;
+    double avail() =>
+        _contentW - (lines.length == 1 ? firstIndent : restIndent);
+    for (final piece in pieces) {
+      final f = _measureFor(piece.style);
+      final space = piece.space && lines.last.isNotEmpty ? _width(' ', f) : 0.0;
+      final w = _width(piece.text, f);
+      if (lines.last.isNotEmpty && width + space + w > avail()) {
+        lines.add([(text: piece.text, style: piece.style, space: false)]);
+        width = w;
+        continue;
+      }
+      lines.last.add(piece);
+      width += space + w;
+    }
+    for (var idx = 0; idx < lines.length; idx++) {
+      final ind = idx == 0 ? firstIndent : restIndent;
+      final spans = <pw.InlineSpan>[
+        for (final (k, p) in lines[idx].indexed)
+          pw.TextSpan(
+            text: '${p.space && k > 0 ? ' ' : ''}${p.text}',
+            style: pw.TextStyle(
+              font: _fontFor(p.style),
+              fontSize: size,
+              color: _ink,
+              decoration: p.style.underline && p.style.strike
+                  ? pw.TextDecoration.combine([
+                      pw.TextDecoration.underline,
+                      pw.TextDecoration.lineThrough,
+                    ])
+                  : p.style.underline
+                  ? pw.TextDecoration.underline
+                  : p.style.strike
+                  ? pw.TextDecoration.lineThrough
+                  : pw.TextDecoration.none,
+            ),
+          ),
+      ];
+      final text = pw.Container(
+        height: line,
+        alignment: pw.Alignment.centerLeft,
+        padding: pw.EdgeInsets.only(left: ind),
+        child: pw.RichText(
+          maxLines: 1,
+          softWrap: false,
+          text: pw.TextSpan(children: spans),
+        ),
+      );
+      out.add(
+        idx == 0 && marker != null
+            ? pw.Stack(
+                children: [
+                  text,
+                  pw.Positioned(
+                    left: markerAt,
+                    top: 0,
+                    child: pw.Container(
+                      height: line,
+                      alignment: pw.Alignment.centerLeft,
+                      child: pw.Text(
+                        marker,
+                        style: pw.TextStyle(
+                          font: fonts.regular,
+                          fontSize: size,
+                          color: _ink,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              )
+            : text,
+      );
+    }
+    if (gapAfter > 0) out.add(pw.SizedBox(height: gapAfter));
   }
 
   /// APA keywords line: italic "Keywords:" label, indented like a paragraph.

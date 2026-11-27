@@ -17,7 +17,13 @@ import 'session/gw_session.dart';
 /// phone UI on Android and iOS, the desktop UI elsewhere. With a real
 /// [auth] the phone UI asks the user to sign in first.
 class GhostWriterRoot extends StatefulWidget {
-  const GhostWriterRoot({super.key, this.auth, this.push, this.session});
+  const GhostWriterRoot({super.key, this.auth, this.push, this.session, this.initialProject, this.onProject});
+
+  /// A project to open straight away.
+  final String? initialProject;
+
+  /// Told which project is open; null when none (and on leaving).
+  final void Function(String? projectId)? onProject;
 
   /// The host app's sign-in. Null (or not [GwAuth.enabled]) means local dev:
   /// no sign-in screen, and the API is called as the dev user.
@@ -59,6 +65,14 @@ class _GhostWriterRootState extends State<GhostWriterRoot>
       if (signedIn) _pushLink?.start();
     });
 
+    _session.addListener(_watchProject);
+    final first = widget.initialProject;
+    if (first != null && first.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _session.openProject(first);
+      });
+    }
+
     final push = widget.push;
     if (push != null && isMobilePlatform) {
       final link = _pushLink = GwPushLink(push, _session);
@@ -82,8 +96,19 @@ class _GhostWriterRootState extends State<GhostWriterRoot>
     await _auth?.signOut();
   }
 
+  String? _shownProject;
+
+  void _watchProject() {
+    final id = _session.projectId;
+    if (id == _shownProject) return;
+    _shownProject = id;
+    widget.onProject?.call(id);
+  }
+
   @override
   void dispose() {
+    _session.removeListener(_watchProject);
+    if (_shownProject != null) widget.onProject?.call(null);
     _authChanges?.cancel();
     if (_pushLink != null) {
       WidgetsBinding.instance.removeObserver(this);

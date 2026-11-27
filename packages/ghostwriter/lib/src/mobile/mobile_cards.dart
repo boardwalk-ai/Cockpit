@@ -510,7 +510,7 @@ class _GwQuestionCardState extends State<GwQuestionCard> {
                     SizedBox(width: 6),
                     Flexible(
                       child: Text(
-                        'GhostWriter needs your input',
+                        'The AI writer needs your input',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -1169,7 +1169,7 @@ class GwEndCard extends StatelessWidget {
       _ => (
         Icons.error_outline_rounded,
         const Color(0xFFFF777D),
-        end.error ?? 'GhostWriter stopped.',
+        end.error ?? 'The AI writer stopped.',
       ),
     };
 

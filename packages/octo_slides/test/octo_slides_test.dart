@@ -21,7 +21,7 @@ void main() {
     final module = OctoSlidesModule(repository: fastDemo());
     expect(module.id, 'octoslides');
     expect(module.rootPath, '/slides');
-    expect(module.routes().map((r) => (r as dynamic).path), ['/slides', '/slides/decks', '/slides/d/:id']);
+    expect(module.routes().map((r) => (r as dynamic).path), ['/slides', '/slides/decks', '/slides/d/:id', '/slides/guided']);
   });
 
   test('the API sends the sign-in token', () async {

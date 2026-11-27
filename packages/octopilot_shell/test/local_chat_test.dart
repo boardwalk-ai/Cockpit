@@ -6,7 +6,7 @@ void main() {
     final seen = <List<String>>[];
     final chat = LocalMainChat(
       wordDelay: Duration.zero,
-      answer: (text, history) async {
+      answer: (text, history, _) async {
         seen.add([for (final m in history) '${m.role.name}: ${m.text}']);
         return 'reply to $text';
       },
@@ -24,7 +24,7 @@ void main() {
 
   test('a failed answer says why, in words for the user', () async {
     final chat = LocalMainChat(
-      answer: (_, _) async =>
+      answer: (_, _, _) async =>
           throw const ChatAnswerError("You've reached today's free chats."),
     );
     final events = await chat.send(text: 'hi').toList();
@@ -35,7 +35,7 @@ void main() {
     );
 
     final offline = LocalMainChat(
-      answer: (_, _) async => throw StateError('x'),
+      answer: (_, _, _) async => throw StateError('x'),
     );
     final failed = (await offline.send(text: 'hi').toList()).last as ChatFailed;
     expect(failed.message, "Couldn't reach Octopilot. Try again.");

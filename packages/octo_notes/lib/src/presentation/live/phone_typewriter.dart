@@ -105,7 +105,7 @@ class _PhoneTypewriterState extends State<_PhoneTypewriter> {
     final api = hub.ref.read(octoNotesApiProvider);
     final id = hub.widget.sessionId;
     if (api == null || id == null) {
-      _seedDemo();
+      if (_blocks.isEmpty) _add(_TwBlock(id: OctoNotesApi.newId(), type: 'paragraph', text: '', position: positionAfter(null)));
     } else {
       final sync = BlockSyncEngine(api: api, sessionId: id, deviceId: hub._device?.id, store: PrefsOpStore())
         ..addListener(_changed);
@@ -128,24 +128,6 @@ class _PhoneTypewriterState extends State<_PhoneTypewriter> {
     }
     if (_blocks.isEmpty) _add(_TwBlock(id: OctoNotesApi.newId(), type: 'paragraph', text: '', position: positionAfter(null)), save: true);
     if (mounted) setState(() => _loading = false);
-  }
-
-  void _seedDemo() {
-    var p = positionAfter(null);
-    _TwBlock b(String type, String text, {int? at}) {
-      final x = _TwBlock(id: OctoNotesApi.newId(), type: type, text: text, position: p, atMs: at);
-      p = positionAfter(p);
-      return x;
-    }
-
-    for (final x in [
-      b('h2', 'Cellular respiration'),
-      b('bulleted', 'Glycolysis: cytoplasm, no oxygen'),
-      b('quote', 'Pyruvate then enters the mitochondria.', at: 722000),
-      b('paragraph', ''),
-    ]) {
-      _add(x);
-    }
   }
 
   void _changed() {

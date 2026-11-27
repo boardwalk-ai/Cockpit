@@ -74,6 +74,14 @@ class NotesApiClient {
     return _asMap(_decode(res));
   }
 
+  /// A file's bytes (a picture, a clip, a `.notes` file). Errors throw as JSON ones do.
+  Future<List<int>> getBytes(String path) async {
+    final res = await _http.get(_uri(path), headers: await _headers());
+    if (res.statusCode >= 200 && res.statusCode < 300) return res.bodyBytes;
+    _decode(res);
+    return const [];
+  }
+
   /// Multipart upload (`file` plus text [fields]), e.g. a whiteboard photo.
   Future<Map<String, dynamic>> postFile(String path, List<int> bytes, String filename, String contentType,
       {Map<String, String> fields = const {}}) async {

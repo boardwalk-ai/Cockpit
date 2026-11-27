@@ -53,26 +53,28 @@ class EditorFields {
     TextAlign align = TextAlign.center,
     TextStyle? style,
     int? maxLines = 1,
-  }) =>
-      _EditableLine(
-        controller: controller,
-        hint: hint,
-        align: align,
-        style: style ?? baseStyle,
-        hintColor: hintColor,
-        cursorColor: cursorColor,
-        maxLines: maxLines,
-      );
+  }) => _EditableLine(
+    controller: controller,
+    hint: hint,
+    align: align,
+    style: style ?? baseStyle,
+    hintColor: hintColor,
+    cursorColor: cursorColor,
+    maxLines: maxLines,
+  );
 
-  Widget field(DocFieldKind kind,
-          {TextAlign align = TextAlign.center, bool bold = false}) =>
-      editable(
-        fields[kind]!,
-        hint: kind.placeholder,
-        align: align,
-        style: baseStyle.copyWith(
-            fontWeight: bold ? FontWeight.bold : FontWeight.normal),
-      );
+  Widget field(
+    DocFieldKind kind, {
+    TextAlign align = TextAlign.center,
+    bool bold = false,
+  }) => editable(
+    fields[kind]!,
+    hint: kind.placeholder,
+    align: align,
+    style: baseStyle.copyWith(
+      fontWeight: bold ? FontWeight.bold : FontWeight.normal,
+    ),
+  );
 
   String get authorLastName {
     final t = fields[DocFieldKind.studentName]!.text.trim();
@@ -137,57 +139,93 @@ class DocPage {
   final bool showPageNumber;
 }
 
+/// Layout choices for hosts other than the Doc Oct editor. The defaults are
+/// Doc Oct's own layout.
+class FormatOptions {
+  const FormatOptions({
+    this.referenceEntries,
+    this.includeAbstract = true,
+    this.runningHeadHint = true,
+  });
+
+  /// Reference entries already written (one string each, in order); when set,
+  /// the references page shows these instead of formatting `sources`.
+  final List<String>? referenceEntries;
+
+  /// APA's Abstract page; off for a paper that has no abstract.
+  final bool includeAbstract;
+
+  /// APA's "Double-click to add a running head" placeholder on the title page.
+  final bool runningHeadHint;
+}
+
 /// Projects the semantic fields into paginated pages for one citation style.
 /// Presentation-level for now; the print/PDF spec shares the same idea.
 abstract class FormatSpec {
   const FormatSpec();
 
   factory FormatSpec.of(FormatStyle style) => switch (style) {
-        FormatStyle.apa => const ApaSpec(),
-        FormatStyle.mla => const MlaSpec(),
-        FormatStyle.chicago => const ChicagoSpec(),
-        FormatStyle.ieee => const IeeeSpec(),
-        FormatStyle.harvard => const HarvardSpec(),
-      };
+    FormatStyle.apa => const ApaSpec(),
+    FormatStyle.mla => const MlaSpec(),
+    FormatStyle.chicago => const ChicagoSpec(),
+    FormatStyle.ieee => const IeeeSpec(),
+    FormatStyle.harvard => const HarvardSpec(),
+  };
 
   /// Paper metrics (font size, line height, first-line indent) for this style.
   FormatProfile get profile => const FormatProfile();
 
   /// [body] is the shared prose editor; each style places it where its body
   /// begins (MLA: after the title on page 1; APA: on its own page after the
-  /// abstract). [sources] feed the references page, formatted per [style].
+  /// abstract). [sources] feed the references page, formatted per [style];
+  /// [options] lets another host (Guided Generation) adjust the layout.
   List<DocPage> buildPages(
     BuildContext context,
     EditorFields f, {
     required Widget body,
     required List<Source> sources,
     required FormatStyle style,
+    FormatOptions options = const FormatOptions(),
   });
 }
 
 /// Shared paper metrics + a couple of helpers.
 extension _Paper on FormatSpec {
   Widget runningHeadPlaceholder(BuildContext context, String text) => Text(
-        text,
-        style: TextStyle(
-          fontFamily: 'packages/doc_oct/Tinos',
-          fontFamilyFallback: const ['Georgia', 'serif'],
-          fontSize: 13,
-          color: const Color(0xFF9AA0AA),
-        ),
-      );
+    text,
+    style: TextStyle(
+      fontFamily: 'packages/doc_oct/Tinos',
+      fontFamilyFallback: const ['Georgia', 'serif'],
+      fontSize: 13,
+      color: const Color(0xFF9AA0AA),
+    ),
+  );
 
   /// The references/works-cited/bibliography page, formatted per [style]:
   /// heading (bold for APA, plain for MLA), entries via [CitationTemplates],
   /// alphabetized (or numbered for IEEE), double-spaced.
-  Widget bibliographyPage(EditorFields f, List<Source> sources, FormatStyle style) {
+  Widget bibliographyPage(
+    EditorFields f,
+    List<Source> sources,
+    FormatStyle style, [
+    FormatOptions options = const FormatOptions(),
+  ]) {
     final meta = _bibMeta(style);
     final entries = [...sources];
     if (!meta.numbered) {
-      entries.sort((a, b) => (a.author ?? a.title)
-          .toLowerCase()
-          .compareTo((b.author ?? b.title).toLowerCase()));
+      entries.sort(
+        (a, b) => (a.author ?? a.title).toLowerCase().compareTo(
+          (b.author ?? b.title).toLowerCase(),
+        ),
+      );
     }
+    final written = options.referenceEntries;
+    final lines =
+        written ??
+        [
+          for (var i = 0; i < entries.length; i++)
+            CitationTemplates.reference(style, entries[i], i + 1),
+        ];
     // Hanging indent (0.5") for author-date styles; none when numbered (IEEE).
     final hang = meta.numbered ? 0.0 : 48.0;
     return Column(
@@ -196,10 +234,11 @@ extension _Paper on FormatSpec {
         Text(
           meta.heading,
           textAlign: TextAlign.center,
-          style: f.baseStyle
-              .copyWith(fontWeight: meta.bold ? FontWeight.bold : FontWeight.normal),
+          style: f.baseStyle.copyWith(
+            fontWeight: meta.bold ? FontWeight.bold : FontWeight.normal,
+          ),
         ),
-        if (entries.isEmpty)
+        if (lines.isEmpty)
           // No fake/placeholder citations — a new document has none until the
           // user adds a real source.
           Padding(
@@ -215,37 +254,49 @@ extension _Paper on FormatSpec {
             ),
           )
         else
-          for (var i = 0; i < entries.length; i++)
+          for (final line in lines)
             Padding(
               padding: EdgeInsets.only(bottom: meta.entryGap),
-              child: IndentedText(
-                CitationTemplates.reference(style, entries[i], i + 1),
-                style: f.baseStyle,
-                restIndent: hang,
-              ),
+              child: IndentedText(line, style: f.baseStyle, restIndent: hang),
             ),
       ],
     );
   }
 
   ({String heading, bool bold, bool numbered, double entryGap}) _bibMeta(
-          FormatStyle s) =>
-      switch (s) {
-        FormatStyle.mla =>
-          (heading: 'Works Cited', bold: false, numbered: false, entryGap: 0),
-        FormatStyle.apa =>
-          (heading: 'References', bold: true, numbered: false, entryGap: 0),
-        FormatStyle.chicago =>
-          (heading: 'Bibliography', bold: true, numbered: false, entryGap: 16),
-        FormatStyle.ieee =>
-          (heading: 'References', bold: true, numbered: true, entryGap: 12),
-        FormatStyle.harvard => (
-            heading: 'Reference List',
-            bold: true,
-            numbered: false,
-            entryGap: 16
-          ),
-      };
+    FormatStyle s,
+  ) => switch (s) {
+    FormatStyle.mla => (
+      heading: 'Works Cited',
+      bold: false,
+      numbered: false,
+      entryGap: 0,
+    ),
+    FormatStyle.apa => (
+      heading: 'References',
+      bold: true,
+      numbered: false,
+      entryGap: 0,
+    ),
+    FormatStyle.chicago => (
+      heading: 'Bibliography',
+      bold: true,
+      numbered: false,
+      entryGap: 16,
+    ),
+    FormatStyle.ieee => (
+      heading: 'References',
+      bold: true,
+      numbered: true,
+      entryGap: 12,
+    ),
+    FormatStyle.harvard => (
+      heading: 'Reference List',
+      bold: true,
+      numbered: false,
+      entryGap: 16,
+    ),
+  };
 
   /// A vertical spacer of [lines] blank lines at the profile's line height.
   Widget spacer(int lines) => SizedBox(height: lines * profile.linePx);
@@ -262,22 +313,30 @@ class ApaSpec extends FormatSpec {
     required Widget body,
     required List<Source> sources,
     required FormatStyle style,
+    FormatOptions options = const FormatOptions(),
   }) {
-    final titleText =
-        f.title.text.trim().isEmpty ? 'Untitled Paper' : f.title.text.trim();
+    final titleText = f.title.text.trim().isEmpty
+        ? 'Untitled Paper'
+        : f.title.text.trim();
     return [
       // ── Title page ──
       DocPage(
-        runningHead:
-            runningHeadPlaceholder(context, 'Double-click to add a running head'),
+        runningHead: options.runningHeadHint
+            ? runningHeadPlaceholder(
+                context,
+                'Double-click to add a running head',
+              )
+            : const SizedBox.shrink(),
         content: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SizedBox(height: 120),
-            f.editable(f.title,
-                hint: 'Untitled Paper',
-                align: TextAlign.center,
-                style: f.baseStyle.copyWith(fontWeight: FontWeight.bold)),
+            f.editable(
+              f.title,
+              hint: 'Untitled Paper',
+              align: TextAlign.center,
+              style: f.baseStyle.copyWith(fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 32),
             f.field(DocFieldKind.studentName),
             f.field(DocFieldKind.institutionName),
@@ -288,41 +347,47 @@ class ApaSpec extends FormatSpec {
         ),
       ),
       // ── Abstract page ──
-      DocPage(
-        runningHead: const SizedBox.shrink(),
-        content: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('Abstract',
+      if (options.includeAbstract)
+        DocPage(
+          runningHead: const SizedBox.shrink(),
+          content: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Abstract',
                 textAlign: TextAlign.center,
-                style: f.baseStyle.copyWith(fontWeight: FontWeight.bold)),
-            f.editable(
-              f.abstractText,
-              hint: 'Write your abstract here (150–250 words). Summarise the '
-                  'research question, method, findings, and conclusion.',
-              align: TextAlign.left,
-              maxLines: null,
-            ),
-            const SizedBox(height: 8),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                Text('Keywords: ',
-                    style: f.baseStyle.copyWith(fontStyle: FontStyle.italic)),
-                Expanded(
-                  child: f.editable(
-                    f.keywords,
-                    hint: 'keyword1, keyword2, keyword3',
-                    align: TextAlign.left,
+                style: f.baseStyle.copyWith(fontWeight: FontWeight.bold),
+              ),
+              f.editable(
+                f.abstractText,
+                hint:
+                    'Write your abstract here (150–250 words). Summarise the '
+                    'research question, method, findings, and conclusion.',
+                align: TextAlign.left,
+                maxLines: null,
+              ),
+              const SizedBox(height: 8),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Text(
+                    'Keywords: ',
                     style: f.baseStyle.copyWith(fontStyle: FontStyle.italic),
                   ),
-                ),
-              ],
-            ),
-          ],
+                  Expanded(
+                    child: f.editable(
+                      f.keywords,
+                      hint: 'keyword1, keyword2, keyword3',
+                      align: TextAlign.left,
+                      style: f.baseStyle.copyWith(fontStyle: FontStyle.italic),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
-      ),
       // ── Body page (APA repeats the title, bold + centered) ──
       DocPage(
         runningHead: const SizedBox.shrink(),
@@ -341,7 +406,7 @@ class ApaSpec extends FormatSpec {
       // ── References ──
       DocPage(
         runningHead: const SizedBox.shrink(),
-        content: bibliographyPage(f, sources, style),
+        content: bibliographyPage(f, sources, style, options),
       ),
     ];
   }
@@ -359,6 +424,7 @@ class MlaSpec extends FormatSpec {
     required Widget body,
     required List<Source> sources,
     required FormatStyle style,
+    FormatOptions options = const FormatOptions(),
   }) {
     return [
       DocPage(
@@ -371,7 +437,11 @@ class MlaSpec extends FormatSpec {
             f.field(DocFieldKind.courseName, align: TextAlign.left),
             f.field(DocFieldKind.date, align: TextAlign.left),
             const SizedBox(height: 4),
-            f.editable(f.title, hint: 'Untitled Paper', align: TextAlign.center),
+            f.editable(
+              f.title,
+              hint: 'Untitled Paper',
+              align: TextAlign.center,
+            ),
             const SizedBox(height: 8),
             body,
           ],
@@ -380,7 +450,7 @@ class MlaSpec extends FormatSpec {
       // ── Works Cited ──
       DocPage(
         runningHead: null,
-        content: bibliographyPage(f, sources, style),
+        content: bibliographyPage(f, sources, style, options),
       ),
     ];
   }
@@ -398,6 +468,7 @@ class ChicagoSpec extends FormatSpec {
     required Widget body,
     required List<Source> sources,
     required FormatStyle style,
+    FormatOptions options = const FormatOptions(),
   }) {
     return [
       DocPage(
@@ -406,7 +477,11 @@ class ChicagoSpec extends FormatSpec {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             spacer(6),
-            f.editable(f.title, hint: 'Untitled Paper', align: TextAlign.center),
+            f.editable(
+              f.title,
+              hint: 'Untitled Paper',
+              align: TextAlign.center,
+            ),
             spacer(5),
             f.field(DocFieldKind.studentName),
             f.field(DocFieldKind.courseName),
@@ -418,7 +493,7 @@ class ChicagoSpec extends FormatSpec {
       DocPage(runningHead: const SizedBox.shrink(), content: body),
       DocPage(
         runningHead: const SizedBox.shrink(),
-        content: bibliographyPage(f, sources, style),
+        content: bibliographyPage(f, sources, style, options),
       ),
     ];
   }
@@ -440,6 +515,7 @@ class IeeeSpec extends FormatSpec {
     required Widget body,
     required List<Source> sources,
     required FormatStyle style,
+    FormatOptions options = const FormatOptions(),
   }) {
     return [
       DocPage(
@@ -447,10 +523,12 @@ class IeeeSpec extends FormatSpec {
         content: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            f.editable(f.title,
-                hint: 'Untitled Paper',
-                align: TextAlign.center,
-                style: f.baseStyle.copyWith(fontWeight: FontWeight.bold)),
+            f.editable(
+              f.title,
+              hint: 'Untitled Paper',
+              align: TextAlign.center,
+              style: f.baseStyle.copyWith(fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 8),
             f.field(DocFieldKind.studentName),
             f.field(DocFieldKind.institutionName),
@@ -462,7 +540,7 @@ class IeeeSpec extends FormatSpec {
       ),
       DocPage(
         showPageNumber: false,
-        content: bibliographyPage(f, sources, style),
+        content: bibliographyPage(f, sources, style, options),
       ),
     ];
   }
@@ -484,19 +562,23 @@ class HarvardSpec extends FormatSpec {
     required Widget body,
     required List<Source> sources,
     required FormatStyle style,
+    FormatOptions options = const FormatOptions(),
   }) {
-    final titleText =
-        f.title.text.trim().isEmpty ? 'Untitled Paper' : f.title.text.trim();
+    final titleText = f.title.text.trim().isEmpty
+        ? 'Untitled Paper'
+        : f.title.text.trim();
     return [
       DocPage(
         content: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             spacer(5),
-            f.editable(f.title,
-                hint: 'Untitled Paper',
-                align: TextAlign.center,
-                style: f.baseStyle.copyWith(fontWeight: FontWeight.bold)),
+            f.editable(
+              f.title,
+              hint: 'Untitled Paper',
+              align: TextAlign.center,
+              style: f.baseStyle.copyWith(fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             f.field(DocFieldKind.studentName),
             f.field(DocFieldKind.institutionName),
@@ -522,7 +604,7 @@ class HarvardSpec extends FormatSpec {
       ),
       DocPage(
         runningHead: const SizedBox.shrink(),
-        content: bibliographyPage(f, sources, style),
+        content: bibliographyPage(f, sources, style, options),
       ),
     ];
   }

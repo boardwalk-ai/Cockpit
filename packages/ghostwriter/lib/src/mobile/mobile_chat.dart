@@ -173,7 +173,7 @@ class _GhostWriterMobileChatState extends State<GhostWriterMobileChat> {
       return 'Type your answer';
     }
     if (pending?.field == 'essayFocus') return 'Or describe the angle you want';
-    if (timeline.awaitingReply) return 'Reply to GhostWriter';
+    if (timeline.awaitingReply) return 'Reply to the AI writer';
     return 'Steer the draft';
   }
 
@@ -823,7 +823,7 @@ class _TypingBubbleState extends State<_TypingBubble>
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'GhostWriter is writing',
+      label: 'The AI writer is writing',
       child: GwAssistantRow(
         child: Align(
           alignment: Alignment.centerLeft,

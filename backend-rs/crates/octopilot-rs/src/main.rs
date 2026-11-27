@@ -11,6 +11,12 @@ mod config;
 mod db;
 mod error;
 mod essays;
+mod library;
+mod guided;
+mod guided_sources;
+mod guided_generate;
+mod guided_jobs;
+mod guided_slides;
 mod octobot;
 mod openrouter;
 mod outline;
@@ -19,6 +25,7 @@ mod tools;
 
 use std::sync::Arc;
 
+use axum::extract::DefaultBodyLimit;
 use axum::routing::{delete, get, post};
 use axum::{Json, Router};
 use serde_json::json;
@@ -79,6 +86,38 @@ async fn main() {
             get(essays::get_one).delete(essays::remove),
         )
         .route("/v1/essays/:id/", delete(essays::remove))
+        // The Essay Library and its edit lock.
+        .route("/v1/library", get(library::list))
+        .route("/v1/essays/:id/lock", post(library::lock).delete(library::unlock))
+        // Guided Generation (phone): attachments come as base64.
+        .route(
+            "/v1/guided/analyze",
+            post(guided::analyze).layer(DefaultBodyLimit::max(guided::BODY_LIMIT)),
+        )
+        .route("/v1/guided/outlines", post(guided::outlines))
+        .route("/v1/guided/slides/plan", post(guided_slides::plan))
+        .route("/v1/guided/slides/scripts", post(guided_slides::scripts))
+        .route("/v1/guided/sources", post(guided_sources::sources))
+        .route("/v1/guided/scrape", post(guided_sources::scrape))
+        .route(
+            "/v1/guided/pdf",
+            post(guided_sources::pdf).layer(DefaultBodyLimit::max(guided_sources::PDF_BODY_LIMIT)),
+        )
+        .route(
+            "/v1/guided/spoonie",
+            post(guided_sources::spoonie).layer(DefaultBodyLimit::max(guided::BODY_LIMIT)),
+        )
+        .route("/v1/guided/charge", post(guided_sources::charge))
+        .route("/v1/guided/generate", post(guided_generate::generate).layer(DefaultBodyLimit::max(guided::BODY_LIMIT)))
+        .route("/v1/guided/grade", post(guided_generate::grade))
+        .route("/v1/guided/humanize", post(guided_generate::humanize))
+        .route("/v1/guided/recite", post(guided_generate::recite))
+        .route("/v1/guided/jobs", post(guided_jobs::start).get(guided_jobs::latest).layer(DefaultBodyLimit::max(guided::BODY_LIMIT)))
+        .route("/v1/guided/jobs/:id/events", get(guided_jobs::events))
+        .route(
+            "/v1/guided/rubric",
+            post(guided::rubric).layer(DefaultBodyLimit::max(guided::BODY_LIMIT)),
+        )
         .layer(CorsLayer::permissive())
         .with_state(state);
 

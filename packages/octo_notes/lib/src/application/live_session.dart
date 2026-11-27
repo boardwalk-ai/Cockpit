@@ -101,7 +101,6 @@ class LiveSession extends ChangeNotifier {
   }
 
   StreamSubscription<Map<String, dynamic>>? _events;
-  Timer? _demo;
   Timer? _tick;
   bool _disposed = false;
 
@@ -109,10 +108,7 @@ class LiveSession extends ChangeNotifier {
     _tick = Timer.periodic(const Duration(seconds: 1), (_) {
       if (isRecording) _notify();
     });
-    if (isDemo) {
-      _startDemo();
-      return;
-    }
+    if (isDemo) return;
     _events = socket?.events.listen(_onEvent);
     unawaited(socket?.connect());
     await Future.wait([_snapshot(), _transcript(), _devices(), _recording()]);
@@ -228,30 +224,6 @@ class LiveSession extends ChangeNotifier {
     await api!.addMarker(sessionId!, 'important', elapsedMs);
   }
 
-  void _startDemo() {
-    var i = 0;
-    var t = 0;
-    void add() {
-      _server.add(TranscriptLine(id: 'demo-$t', startMs: t, text: _sample[i % _sample.length]));
-      i++;
-      t += 7000;
-      _notify();
-    }
-
-    recordingState = 'recording';
-    _recordingStartedAt = DateTime.now();
-    add();
-    _demo = Timer.periodic(const Duration(milliseconds: 2600), (_) => add());
-  }
-
-  static const _sample = [
-    'Glycolysis occurs in the cytoplasm and does not require oxygen.',
-    'The net result is two ATP and two NADH.',
-    'Pyruvate then enters the mitochondria for the next stage.',
-    'The electron transport chain builds a proton gradient.',
-    'Oxygen accepts electrons at the end of the transport chain.',
-  ];
-
   void _notify() {
     if (!_disposed) notifyListeners();
   }
@@ -259,7 +231,6 @@ class LiveSession extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    _demo?.cancel();
     _tick?.cancel();
     _events?.cancel();
     unawaited(socket?.close());

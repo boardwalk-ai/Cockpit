@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'models.dart';
 
 /// Everything the screens need from the designer. The API implementation
@@ -29,4 +31,7 @@ abstract interface class OctoSlidesRepository {
 
   /// The palette the deck was built in, for its previews; null = unknown.
   Future<String?> themeName(String deckId);
+
+  /// Slide [n] (1-based) as last rendered, as PNG; null when there is none.
+  Future<Uint8List?> slideImage(String deckId, int n);
 }

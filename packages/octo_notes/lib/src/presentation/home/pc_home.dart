@@ -90,6 +90,8 @@ class _PcHomeState extends ConsumerState<_PcHome> {
                       onNew: () => _newSession(),
                       onPair: () => _newSession(phone: true),
                       onLive: live == null ? null : () => _open(live),
+                      onStop: live == null ? null : () => _lectureAction(context, ref, live, stop: true),
+                      onDelete: live == null ? null : () => _lectureAction(context, ref, live, stop: false),
                     ),
                   ),
                   const SizedBox(height: CockpitSpacing.xxl),
@@ -148,7 +150,14 @@ class _PcHomeState extends ConsumerState<_PcHome> {
                               if (ready.isEmpty)
                                 const _Quiet('Lectures you finish wait here to be finalized.')
                               else
-                                for (final s in ready.take(4)) _PcHover(child: _ReadyRow(session: s, onTap: () => _open(s))),
+                                for (final s in ready.take(4))
+                                  _PcHover(
+                                    child: _ReadyRow(
+                                      session: s,
+                                      onTap: () => _open(s),
+                                      onDelete: () => _lectureAction(context, ref, s, stop: false),
+                                    ),
+                                  ),
                             ],
                           ),
                         ),
@@ -188,6 +197,10 @@ class _PcHomeState extends ConsumerState<_PcHome> {
                         );
                       },
                     ),
+                  const SizedBox(height: CockpitSpacing.xxl),
+                  const _Rise(index: 8, child: Eyebrow('Your notes')),
+                  const SizedBox(height: CockpitSpacing.sm),
+                  const _Rise(index: 9, child: _YourNotesLink()),
                 ],
                   );
                 },
@@ -361,11 +374,13 @@ class _PcTop extends ConsumerWidget {
 /// red Start on the right. With a lecture live, a slim live card of the same
 /// height sits beside it.
 class _PcHeroRow extends StatelessWidget {
-  const _PcHeroRow({required this.live, required this.onNew, required this.onPair, this.onLive});
+  const _PcHeroRow({required this.live, required this.onNew, required this.onPair, this.onLive, this.onStop, this.onDelete});
   final NotesSession? live;
   final VoidCallback onNew;
   final VoidCallback onPair;
   final VoidCallback? onLive;
+  final VoidCallback? onStop;
+  final VoidCallback? onDelete;
 
   static const double height = 112;
 
@@ -388,7 +403,7 @@ class _PcHeroRow extends StatelessWidget {
                   borderRadius: BorderRadius.circular(24),
                   child: Material(
                     color: Theme.of(context).colorScheme.surfaceContainerLow,
-                    child: _LiveCard(session: live!, onTap: onLive!, slim: true),
+                    child: _LiveCard(session: live!, onTap: onLive!, onStop: onStop, onDelete: onDelete, slim: true),
                   ),
                 ),
               ),

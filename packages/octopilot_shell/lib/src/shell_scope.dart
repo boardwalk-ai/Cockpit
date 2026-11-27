@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'chat/chat_controller.dart';
+import 'chat/chat_models.dart';
 import 'chat/main_chat.dart';
 import 'chat/places.dart';
 import 'shell_models.dart';
@@ -32,7 +33,16 @@ class ShellServices {
     void Function(BuildContext context, ShellModuleEntry module)? openModule,
     Greeter? greeter,
     this.findNote,
-  }) : voice = voice ?? DemoVoiceEngine(),
+    ValueNotifier<String>? chatModel,
+    ValueNotifier<String>? chatEffort,
+    ValueNotifier<String>? chatBackground,
+    this.onChatPrefChanged,
+    this.pickImage,
+    this.homeCard,
+  }) : chatModel = chatModel ?? ValueNotifier(defaultChatModel),
+       chatEffort = chatEffort ?? ValueNotifier('medium'),
+       chatBackground = chatBackground ?? ValueNotifier('aurora'),
+       voice = voice ?? DemoVoiceEngine(),
        greeter = greeter ?? Greeter(),
        voiceId =
            voiceId ?? ValueNotifier(voices.isEmpty ? '' : voices.first.id),
@@ -113,6 +123,39 @@ class ShellServices {
   /// Finds the note "open my … notes" asks for: where to open it, or null
   /// when nothing matches. Null when the host can't search notes.
   final Future<String?> Function(String query)? findNote;
+
+  /// The main chat's model (an id from [chatModels]) and thinking level.
+  final ValueNotifier<String> chatModel;
+  final ValueNotifier<String> chatEffort;
+
+  /// Search the web for the next message only (off again after sending).
+  final ValueNotifier<bool> chatWeb = ValueNotifier(false);
+
+  /// The chat's background: an id from `chatBackgrounds`.
+  final ValueNotifier<String> chatBackground;
+
+  /// Told when the model, thinking level or background changes (`model`,
+  /// `effort`, `background`), to remember it.
+  final void Function(String key, String value)? onChatPrefChanged;
+
+  void setChatPref(String key, String value) {
+    switch (key) {
+      case 'model':
+        chatModel.value = value;
+      case 'effort':
+        chatEffort.value = value;
+      case 'background':
+        chatBackground.value = value;
+    }
+    onChatPrefChanged?.call(key, value);
+  }
+
+  /// A photo for the next message (the gallery or the camera); null hides
+  /// the + button.
+  final Future<ChatImage?> Function(BuildContext context)? pickImage;
+
+  /// Over the new chat: today's plan, from Organize. Null: none.
+  final WidgetBuilder? homeCard;
 
   /// Opens what [said] asks to open, if it asks that: says what it opens,
   /// or null when [said] is for the chat. A module or Settings opens at

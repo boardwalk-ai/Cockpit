@@ -118,7 +118,7 @@ class _LiveRoom extends StatelessWidget {
                         ),
                         Expanded(
                           child: Text(
-                            live.title ?? (live.isDemo ? 'Biology 101 · Cellular respiration' : 'Live session'),
+                            live.title ?? 'Live session',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(fontFamily: _display, fontSize: 13.5, fontWeight: FontWeight.w500, color: _room.ink),

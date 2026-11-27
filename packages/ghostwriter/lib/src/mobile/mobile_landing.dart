@@ -261,7 +261,7 @@ class GwFloatingGhost extends StatelessWidget {
         width: 148,
         height: 148,
         filterQuality: FilterQuality.medium,
-        semanticLabel: 'GhostWriter',
+        semanticLabel: 'Essays',
       ),
       builder: (context, child) {
         // Three bobs per ambient loop.

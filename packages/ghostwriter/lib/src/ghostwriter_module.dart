@@ -10,9 +10,14 @@ import 'mobile/mobile_theme.dart';
 /// GhostWriter as a pluggable Cockpit module. [auth] is the host app's
 /// sign-in; without it GhostWriter runs as the dev user.
 class GhostWriterModule extends CockpitModule {
-  const GhostWriterModule({this.auth, this.push});
+  const GhostWriterModule({this.auth, this.push, this.wrap});
 
   final GwAuth? auth;
+
+  /// The host's hold on the open project (its Essay Library): it builds the
+  /// screen with [GhostWriterRoot]'s `onProject`, told which project is open
+  /// (null when none, or on leaving).
+  final Widget Function(BuildContext context, Widget Function(void Function(String? projectId)? onProject) build)? wrap;
 
   /// The host app's push notifications, if it has them.
   final GwPush? push;
@@ -21,7 +26,7 @@ class GhostWriterModule extends CockpitModule {
   String get id => 'ghostwriter';
 
   @override
-  String get title => 'GhostWriter';
+  String get title => 'Essays';
 
   @override
   String get description => 'Draft fast. Revise cleanly.';
@@ -42,7 +47,16 @@ class GhostWriterModule extends CockpitModule {
   List<RouteBase> routes() => [
     GoRoute(
       path: '/ghostwriter',
-      builder: (_, _) => GhostWriterRoot(auth: auth, push: push),
+      builder: (context, state) {
+        // `?project=<id>`: open that project (from the Library).
+        Widget root(void Function(String?)? onProject) => GhostWriterRoot(
+          auth: auth,
+          push: push,
+          initialProject: state.uri.queryParameters['project'],
+          onProject: onProject,
+        );
+        return wrap == null ? root(null) : wrap!(context, root);
+      },
     ),
   ];
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import 'chat_models.dart';
 import 'main_chat.dart';
 
 /// The conversation open on the Home screen.
@@ -49,15 +50,15 @@ class ChatController extends ChangeNotifier {
     _notify();
   }
 
-  void send(String text) {
+  void send(String text, {ChatAsk ask = const ChatAsk()}) {
     final trimmed = text.trim();
     if (trimmed.isEmpty || replying) return;
     failure = null;
-    messages = [...messages, ChatMessage(ChatRole.user, trimmed)];
+    messages = [...messages, ChatMessage(ChatRole.user, trimmed, image: ask.image)];
     streaming = '';
     final sentFrom = threadId;
     _reply = chat
-        .send(threadId: sentFrom, text: trimmed)
+        .send(threadId: sentFrom, text: trimmed, ask: ask)
         .listen(
           (event) {
             switch (event) {

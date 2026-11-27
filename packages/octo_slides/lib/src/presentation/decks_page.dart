@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/models.dart';
 import '../data/octo_slides_repository.dart';
 import '../data/slide_themes.dart';
+import '../guided/slides_chrome.dart';
 import '../theme/os_theme.dart';
 import 'motion.dart';
 import 'slide_preview.dart';
@@ -37,7 +38,7 @@ class _DecksPageState extends State<DecksPage> {
       body: RefreshIndicator(
         onRefresh: _reload,
         child: CustomScrollView(slivers: [
-          const SliverAppBar.large(title: Text('Your decks')),
+          SliverAppBar.large(title: const Text('Your decks'), actions: [...chromeActions(context), const SizedBox(width: 8)]),
           FutureBuilder<List<DeckSummary>>(
             future: _decks,
             builder: (context, snap) {

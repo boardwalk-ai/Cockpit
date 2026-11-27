@@ -102,23 +102,43 @@ class _Bubble extends StatelessWidget {
     final c = ShellColors.of(context);
     final text = TextStyle(color: c.text, fontSize: 13, height: 1.55);
     if (message.role == ChatRole.assistant) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
+      // A soft panel keeps the answer readable over a doodle background.
+      return Container(
+        margin: const EdgeInsets.symmetric(vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: c.background.withValues(alpha: 0.72),
+          borderRadius: BorderRadius.circular(18),
+        ),
         child: SelectableText(message.text, style: text),
       );
     }
+    final image = message.image;
     return Align(
       alignment: Alignment.centerRight,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 520),
-        child: Container(
-          margin: const EdgeInsets.symmetric(vertical: 8),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            color: c.raised,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: SelectableText(message.text, style: text),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            if (image != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: Image.memory(image.bytes, width: 180, height: 180, fit: BoxFit.cover, semanticLabel: 'Your photo'),
+                ),
+              ),
+            Container(
+              margin: const EdgeInsets.symmetric(vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: c.raised,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: SelectableText(message.text, style: text),
+            ),
+          ],
         ),
       ),
     );

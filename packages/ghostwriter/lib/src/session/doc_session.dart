@@ -155,7 +155,7 @@ class GwDocumentSession extends ChangeNotifier {
     }
     if (snapshotLocked && dirty) {
       notice =
-          'GhostWriter started writing, so your last few unsaved edits '
+          'The AI writer started, so your last few unsaved edits '
           'were not kept.';
     }
     _apply(doc);

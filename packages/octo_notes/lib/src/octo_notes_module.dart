@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'presentation/backpack/backpack_page.dart';
-import 'presentation/conversion/conversion_preview_page.dart';
+import 'presentation/editor/notes_docs_page.dart';
+import 'presentation/editor/notes_editor_page.dart';
 import 'presentation/home/octo_notes_home_page.dart';
 import 'presentation/live/live_session_hub_page.dart';
 import 'presentation/live/session_finalize_page.dart';
@@ -11,9 +12,6 @@ import 'presentation/new_session/join_recorder_page.dart';
 import 'presentation/notebooks/notebook_reader_page.dart';
 import 'presentation/notebooks/notebooks_page.dart';
 import 'presentation/recommendations/final_notes_page.dart';
-import 'presentation/record/octo_notes_record_page.dart';
-import 'presentation/review/session_review_page.dart';
-import 'presentation/session/octo_notes_session_page.dart';
 
 /// OctoNotes as a pluggable Cockpit module. The shell mounts this only when
 /// `octo_notes_enabled` is on.
@@ -24,7 +22,7 @@ class OctoNotesModule extends CockpitModule {
   String get id => 'octo_notes';
 
   @override
-  String get title => 'OctoNotes';
+  String get title => 'Notes';
 
   @override
   String get description =>
@@ -76,7 +74,7 @@ class OctoNotesModule extends CockpitModule {
           routes: [
             GoRoute(
               path: 'full',
-              builder: (_, _) => const OctoNotesSessionPage(),
+              builder: (_, state) => LiveSessionHubPage(sessionId: state.uri.queryParameters['id']),
             ),
           ],
         ),
@@ -106,7 +104,7 @@ class OctoNotesModule extends CockpitModule {
         ),
         GoRoute(
           path: 'record',
-          builder: (_, _) => const OctoNotesRecordPage(),
+          builder: (_, _) => const LiveSessionHubPage(role: SessionRole.recorder),
         ),
         // Panel 3 redesign — the simplified Finalize / export screen the hub's
         // Finalize button opens (replaces Panel 13 in the redesign flow).
@@ -116,15 +114,31 @@ class OctoNotesModule extends CockpitModule {
         ),
         GoRoute(
           path: 'review',
-          builder: (_, _) => const SessionReviewPage(),
+          redirect: (_, state) {
+            final id = state.uri.queryParameters['id'];
+            return id == null ? '/notes' : '/notes/finalize?id=$id';
+          },
         ),
         GoRoute(
           path: 'final',
           builder: (_, state) => FinalNotesPage(finalNotesId: state.uri.queryParameters['id']),
         ),
+        // Notes the student edits. `/notes/doc?final=` opens (or makes) the
+        // note for those final notes; `?id=` opens one already saved.
+        GoRoute(
+          path: 'docs',
+          builder: (_, _) => const NotesDocsPage(),
+        ),
+        GoRoute(
+          path: 'doc',
+          builder: (_, s) => NotesEditorPage(
+            docId: s.uri.queryParameters['id'],
+            finalNotesId: s.uri.queryParameters['final'],
+          ),
+        ),
         GoRoute(
           path: 'convert',
-          builder: (_, _) => const ConversionPreviewPage(),
+          redirect: (_, _) => '/study',
         ),
       ],
     ),

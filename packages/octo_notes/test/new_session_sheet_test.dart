@@ -73,7 +73,8 @@ void main() {
     expect(find.text('This phone'), findsOneWidget);
     expect(find.text('Another phone'), findsOneWidget);
     // The title is filled in from the notebook and the time.
-    expect(find.textContaining('Biology 101 ·'), findsOneWidget);
+    expect(find.textContaining('Lecture ·'), findsOneWidget);
+    expect(find.textContaining('Biology 101'), findsNothing);
     // Nothing that does nothing.
     for (final t in ['WORKSPACE', 'More options', 'Live transcription', 'Smart organization', 'Save in The Deck', 'TOPIC']) {
       expect(find.textContaining(t), findsNothing, reason: t);

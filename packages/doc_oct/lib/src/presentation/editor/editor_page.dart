@@ -125,6 +125,11 @@ class _EditorPageState extends State<EditorPage> {
   /// Guards the essay-title ⇄ doc-bar mirror against feedback loops.
   bool _syncingTitle = false;
 
+  /// Keys another tool saved in this document (Guided Generation's draft and
+  /// progress) that Doc Oct doesn't use: kept and written back on save, so
+  /// the essay still opens there as it was.
+  Map<String, dynamic> _carried = const {};
+
   @override
   void initState() {
     super.initState();
@@ -414,6 +419,7 @@ class _EditorPageState extends State<EditorPage> {
   /// the document's session — topic, Hein analysis, Lily outlines, sources —
   /// under the same keys the web app uses, so reopening restores all of it.
   String _docStateJson() => jsonEncode({
+    ..._carried,
     'v': 2,
     'style': _style.name,
     'docTitle': _docTitle.text,
@@ -441,9 +447,19 @@ class _EditorPageState extends State<EditorPage> {
         .toList(),
   });
 
+  /// What [_docStateJson] writes itself.
+  static const _ownKeys = {
+    'v', 'style', 'docTitle', 'title', 'abstract', 'keywords', 'fields', 'body', 'delta',
+    'onboardingTopic', 'analyzedTopic', 'assignmentAnalysis', 'outlines', 'sources', 'sourceResults',
+  };
+
   void _restore(String json) {
     try {
       final m = jsonDecode(json) as Map<String, dynamic>;
+      _carried = {
+        for (final e in m.entries)
+          if (!_ownKeys.contains(e.key)) e.key: e.value,
+      };
       _style = FormatStyle.values.firstWhere(
         (s) => s.name == m['style'],
         orElse: () => _style,

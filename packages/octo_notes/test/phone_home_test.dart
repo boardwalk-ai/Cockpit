@@ -34,6 +34,7 @@ Widget _app(HomeData? home) => ProviderScope(
           GoRoute(path: '/notes', builder: (_, _) => const OctoNotesHomePage(), routes: [
             GoRoute(path: 'session', builder: (_, s) => Scaffold(body: Text('SESSION ${s.uri.query}'))),
             GoRoute(path: 'finalize', builder: (_, s) => Scaffold(body: Text('FINALIZE ${s.uri.query}'))),
+            GoRoute(path: 'docs', builder: (_, _) => const Scaffold(body: Text('DOCS'))),
           ]),
         ]),
       ),
@@ -101,5 +102,15 @@ void main() {
     }
     expect(find.text('FINALIZE id=2'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('your notes opens the notes you edit', (tester) async {
+    await _pump(tester, null);
+    await tester.scrollUntilVisible(find.text('Notes you write and edit'), 200);
+    await tester.tap(find.text('Notes you write and edit'));
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('DOCS'), findsOneWidget);
   });
 }

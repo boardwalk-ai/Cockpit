@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../aurora.dart';
+import '../home/chat_background.dart';
 import '../motion.dart';
 import '../shell_scope.dart';
 import '../shell_theme.dart';
@@ -129,6 +130,15 @@ class ShellSettingsPage extends StatelessWidget {
                                   services.onNotifications,
                                 ),
                                 const _Appearance(),
+                                ValueListenableBuilder(
+                                  valueListenable: services.chatBackground,
+                                  builder: (context, id, _) => _Row(
+                                    icon: Icons.wallpaper_rounded,
+                                    title: 'Chat background',
+                                    value: chatBackgroundById(id).name,
+                                    onTap: () => showChatBackgroundPicker(context),
+                                  ),
+                                ),
                               ],
                             ),
                             const _Label('Account'),

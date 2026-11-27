@@ -282,7 +282,7 @@ class _GwEditorPageState extends State<GwEditorPage>
                   showCursor: editable,
                   padding: EdgeInsets.zero,
                   placeholder: _doc.locked
-                      ? 'GhostWriter is about to start writing…'
+                      ? 'The AI writer is about to start writing…'
                       : 'Start writing…',
                   customStyles: DefaultStyles(
                     paragraph: _block(paper, after: 14),

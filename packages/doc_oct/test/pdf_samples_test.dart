@@ -162,6 +162,7 @@ EssayInput _inputFor(PdfStyle style) {
 }
 
 void main() {
+  richMain();
   test('generates sample PDFs for all five styles', () async {
     final fonts = DocFonts.fromBytes(
       regular: _load('Tinos-Regular.ttf'),
@@ -181,5 +182,59 @@ void main() {
       // ignore: avoid_print
       print('wrote ${file.path} (${bytes.length} bytes)');
     }
+  });
+}
+
+/// The body with formatting (Guided Generation's editor sends this).
+final _richBody = [
+  const PdfParagraph([
+    PdfRun('Adaptive platforms change '),
+    PdfRun('what', bold: true),
+    PdfRun(' students practise and '),
+    PdfRun('when', italic: true),
+    PdfRun(', and teachers see '),
+    PdfRun('every', bold: true, italic: true),
+    PdfRun(' step (Zhang & Nguyen, 2019). Some claims were '),
+    PdfRun('overstated', strike: true),
+    PdfRun(' and need '),
+    PdfRun('care', underline: true),
+    PdfRun('. A run ends mid-'),
+    PdfRun('word', bold: true),
+    PdfRun(' cleanly.'),
+  ]),
+  const PdfParagraph([PdfRun('Personalised pacing')], list: 'bullet'),
+  const PdfParagraph([PdfRun('Instant feedback on drafts')], list: 'bullet'),
+  const PdfParagraph([PdfRun('Collect the evidence')], list: 'ordered'),
+  const PdfParagraph([PdfRun('Weigh it against equity concerns')], list: 'ordered'),
+  const PdfParagraph([PdfRun('An indented closing thought that wraps onto a second line to show the hanging left edge holds.')], indent: 1),
+];
+
+void richMain() {
+  test('a formatted body: bold, italics, lists and indents', () async {
+    final fonts = DocFonts.fromBytes(
+      regular: _load('Tinos-Regular.ttf'),
+      bold: _load('Tinos-Bold.ttf'),
+      italic: _load('Tinos-Italic.ttf'),
+      boldItalic: _load('Tinos-BoldItalic.ttf'),
+    );
+    final plain = _inputFor(PdfStyle.apa);
+    final input = EssayInput(
+      title: plain.title,
+      studentName: plain.studentName,
+      institution: plain.institution,
+      course: plain.course,
+      instructor: plain.instructor,
+      date: plain.date,
+      dateDayMonthYear: plain.dateDayMonthYear,
+      abstractText: '',
+      keywords: '',
+      body: plain.body,
+      references: plain.references,
+      richBody: _richBody,
+    );
+    final bytes = await buildEssayPdf(input: input, style: PdfStyle.apa, fonts: fonts);
+    final outDir = Directory('build/pdf_samples')..createSync(recursive: true);
+    File('${outDir.path}/apa_rich.pdf').writeAsBytesSync(bytes);
+    expect(bytes.length, greaterThan(1000));
   });
 }

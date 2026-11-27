@@ -59,6 +59,7 @@ class DocPdf {
     required String bodyText,
     required List<Source> sources,
     List<String>? references,
+    List<PdfParagraph>? richBody,
   }) {
     final paragraphs = bodyText
         .replaceAll('\r\n', '\n')
@@ -85,6 +86,7 @@ class DocPdf {
       keywords: keywords.trim(),
       body: paragraphs,
       references: refs,
+      richBody: richBody,
     );
   }
 

@@ -242,7 +242,7 @@ class _GhostWriterPageState extends State<GhostWriterPage> {
 
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('GhostWriter thread saved')));
+      ).showSnackBar(const SnackBar(content: Text('Essay thread saved')));
     } catch (error) {
       if (!mounted) return;
 
@@ -401,7 +401,7 @@ class _GhostWriterPageState extends State<GhostWriterPage> {
 
         case 'step_error':
         case 'fatal':
-          _errorMessage = event['error']?.toString() ?? 'GhostWriter failed.';
+          _errorMessage = event['error']?.toString() ?? 'The AI writer failed.';
           break;
 
         case 'done':
@@ -1333,7 +1333,7 @@ class _GhostWriterPageState extends State<GhostWriterPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            'GhostWriter needs your input',
+                            'The AI writer needs your input',
                             style: TextStyle(
                               color: Color(0xFFFF777D),
                               fontSize: 11,

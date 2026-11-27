@@ -6,6 +6,7 @@
 library;
 
 export 'src/application/account_providers.dart' show notesAuthProvider, notesMeProvider;
+export 'src/application/backpack.dart' show BackpackHome, BackpackClass, BackpackAssignment, BackpackSubject, backpackProvider, clockOf;
 export 'src/application/deck_studios.dart';
 export 'src/application/note_finder.dart' show octoNoteFinderProvider;
 export 'src/data/auth/notes_auth.dart';

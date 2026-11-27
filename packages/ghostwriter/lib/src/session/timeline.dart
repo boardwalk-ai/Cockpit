@@ -321,7 +321,7 @@ class RunTimeline {
         items.add(
           EndItem(
             RunPhase.failed,
-            error: event['error']?.toString() ?? 'GhostWriter stopped.',
+            error: event['error']?.toString() ?? 'The AI writer stopped.',
             wroteEssay: writing != null,
           ),
         );

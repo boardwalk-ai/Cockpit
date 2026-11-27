@@ -63,7 +63,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
 
     expect(find.text('An essay on tides'), findsWidgets);
-    expect(find.bySemanticsLabel('GhostWriter is writing'), findsOneWidget);
+    expect(find.bySemanticsLabel('The AI writer is writing'), findsOneWidget);
     expect(find.text('Starting').evaluate().isEmpty, isTrue);
   });
 
@@ -118,7 +118,7 @@ void main() {
       }),
     ]);
     expect(find.text('Pick at least one'), findsNothing);
-    expect(find.text('GhostWriter needs your input'), findsNothing);
+    expect(find.text('The AI writer needs your input'), findsNothing);
   });
 
   testWidgets('a number question answers from its chips', (tester) async {

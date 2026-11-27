@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'models.dart';
 import 'octo_slides_repository.dart';
@@ -130,6 +131,10 @@ class DemoOctoSlidesRepository implements OctoSlidesRepository {
 
   @override
   Future<String?> themeName(String deckId) async => _decks[deckId]?.theme;
+
+  /// The demo has no renderer: the screens draw their sketches.
+  @override
+  Future<Uint8List?> slideImage(String deckId, int n) async => null;
 
   // ── the play ──
 

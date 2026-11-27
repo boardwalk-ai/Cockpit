@@ -434,7 +434,7 @@ class _DeckPageState extends ConsumerState<DeckPage> {
                   children: [
                     for (final (f, label) in const [
                       (_DeckFilter.all, 'All'),
-                      (_DeckFilter.notes, 'OctoNotes'),
+                      (_DeckFilter.notes, 'Notes'),
                       (_DeckFilter.studios, 'Study Studio'),
                       (_DeckFilter.files, 'Your files'),
                     ])
@@ -486,7 +486,7 @@ class _DeckPageState extends ConsumerState<DeckPage> {
                                     ? 'PDF, slides or photos'
                                     : switch (current.kind) {
                                         _DeckKind.notebook =>
-                                          '${current.pages.length} lectures · OctoNotes',
+                                          '${current.pages.length} lectures · Notes',
                                         _DeckKind.studio =>
                                           current.book.code ?? 'Study Studio',
                                         _DeckKind.file =>

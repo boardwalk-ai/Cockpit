@@ -1,9 +1,14 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ghostwriter/ghostwriter.dart';
+import 'package:go_router/go_router.dart';
+import 'package:guided_generation/guided_generation.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:octo_notes/octo_notes.dart';
 import 'package:octo_slides/octo_slides.dart';
 import 'package:octopilot_shell/octopilot_shell.dart';
@@ -12,6 +17,8 @@ import 'package:study_studio/study_studio.dart';
 
 import 'access/app_access.dart';
 import 'access/not_invited_page.dart';
+import 'home/today_card.dart';
+import 'modules/essays_library_bridge.dart';
 import 'modules/module_auth.dart';
 import 'modules/module_push.dart';
 import 'modules/study_voice_adapter.dart';
@@ -29,6 +36,10 @@ import 'voice/pocket_voice_engine.dart';
 /// `--dart-define=OCTOPILOT_DEV_AUTH=true` skips Firebase and runs as the
 /// dev user, for a phone against a dev API with auth off.
 const _devAuth = bool.fromEnvironment('OCTOPILOT_DEV_AUTH');
+
+/// octopilot-rs (shared with OctopilotWeb), for Guided Generation:
+/// `--dart-define=GUIDED_API_URL=https://…/api`.
+const _guidedApi = String.fromEnvironment('GUIDED_API_URL');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -56,6 +67,7 @@ Future<void> main() async {
 
 const _themeKey = 'octopilot.theme';
 const _voiceKey = 'octopilot.voice';
+const _chatKey = 'octopilot.chat';
 
 class OctopilotApp extends ConsumerStatefulWidget {
   const OctopilotApp({super.key});
@@ -69,9 +81,35 @@ class _OctopilotAppState extends ConsumerState<OctopilotApp> {
   late final GhostWriterModule _ghostWriter = GhostWriterModule(
     auth: _auth,
     push: ref.read(ghostWriterPushProvider),
+    // The open essay is held in the Library while Essays has it.
+    wrap: (context, build) => EssaysLibraryLink(build: build),
   );
+
+  /// Essays' projects on the Library shelf.
+  late final _essaysBridge = GhostWriterEssaysBridge(_auth);
   final _studyStudio = const StudyStudioModule();
-  late final _octoSlides = OctoSlidesModule(idToken: _auth.idToken);
+  late final _octoSlides = OctoSlidesModule(
+    idToken: _auth.idToken,
+    guidedApiBase: _guidedApi,
+    chrome: SlidesChrome(
+      menu: (_) => const ShellDrawer(),
+      credits: _slidesCredits,
+      account: (context) => ValueListenableBuilder(
+        valueListenable: _account,
+        builder: (context, account, _) => IconButton(
+          tooltip: 'Settings',
+          onPressed: () {
+            HapticFeedback.selectionClick();
+            context.push('/settings');
+          },
+          icon: ShellAvatar(account: account),
+        ),
+      ),
+    ),
+  );
+
+  /// OctoCredits as Slides' header shows them.
+  late final _slidesCredits = ValueNotifier<int?>(null);
   final _account = ValueNotifier<ShellAccount?>(null);
   final _theme = ValueNotifier<ThemeMode>(ThemeMode.system);
   final _voice = ValueNotifier<String>(octopilotVoices.first.id);
@@ -117,9 +155,31 @@ class _OctopilotAppState extends ConsumerState<OctopilotApp> {
     ),
     (
       const ShellModuleEntry(
+        id: LibraryModule.id,
+        mode: ShellMode.create,
+        title: LibraryModule.title,
+        description: 'Every essay you write, finished or not.',
+        icon: Icons.auto_stories_outlined,
+        path: LibraryModule.rootPath,
+      ),
+      null,
+    ),
+    (
+      const ShellModuleEntry(
+        id: GuidedGenerationModule.id,
+        mode: ShellMode.create,
+        title: GuidedGenerationModule.title,
+        description: 'An essay with AI, one step at a time.',
+        icon: Icons.edit_note_rounded,
+        path: GuidedGenerationModule.rootPath,
+      ),
+      null,
+    ),
+    (
+      const ShellModuleEntry(
         id: 'octo_notes',
         mode: ShellMode.create,
-        title: 'OctoNotes',
+        title: 'Notes',
         description: 'Notes that organise themselves.',
         icon: Icons.sticky_note_2_outlined,
         path: '/notes',
@@ -182,12 +242,22 @@ class _OctopilotAppState extends ConsumerState<OctopilotApp> {
     onDeleteAccount: (context) async => _soon(context),
     // "Open my Krebs cycle notes": a notebook by name, else the notes search.
     findNote: (query) => ref.read(octoNoteFinderProvider)(query),
+    onChatPrefChanged: _saveChatPref,
+    pickImage: _pickImage,
+    homeCard: (context) => TodayCard(
+      onOpen: () {
+        final backpack = _modules.where((m) => m.id == 'backpack').firstOrNull;
+        if (backpack != null) _services.openModule(context, backpack);
+      },
+    ),
   );
 
   @override
   void initState() {
     super.initState();
     _loadTheme();
+    _loadChatPrefs();
+    _account.addListener(_syncGuidedAccount);
     // The first greeting, made now: it also loads the on-device model.
     _loadVoice().then((_) => _services.prepareGreeting());
     _signIns = _auth.authStateChanges().listen((_) => _loadAccount());
@@ -214,6 +284,8 @@ class _OctopilotAppState extends ConsumerState<OctopilotApp> {
     _pushLinks?.cancel();
     _links.close();
     _services.conversation.dispose();
+    _account.removeListener(_syncGuidedAccount);
+    _guidedAccount.dispose();
     super.dispose();
   }
 
@@ -346,18 +418,108 @@ class _OctopilotAppState extends ConsumerState<OctopilotApp> {
     if (mounted) setState(() {});
   }
 
-  Future<String> _answer(String text, List<ChatMessage> history) =>
-      GhostWriterHost.askApp(
-        text,
-        history: [
-          for (final m in history)
-            {
-              'role': m.role == ChatRole.user ? 'user' : 'assistant',
-              'text': m.text,
-            },
-        ],
-        auth: _auth,
+  Future<String> _answer(String text, List<ChatMessage> history, ChatAsk ask) {
+    final image = ask.image;
+    return GhostWriterHost.askApp(
+      text,
+      history: [
+        for (final m in history)
+          {
+            'role': m.role == ChatRole.user ? 'user' : 'assistant',
+            'text': m.text,
+          },
+      ],
+      auth: _auth,
+      model: ask.model,
+      effort: ask.effort,
+      web: ask.web,
+      image: image == null
+          ? null
+          : {'mime': image.mime, 'data': base64Encode(image.bytes)},
+    );
+  }
+
+  /// A photo for the chat, from the gallery or the camera; shrunk so it
+  /// stays under the server's 1.5 MB.
+  Future<ChatImage?> _pickImage(BuildContext context) async {
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: const Text('Take a photo'),
+              onTap: () => Navigator.pop(context, ImageSource.camera),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Choose from gallery'),
+              onTap: () => Navigator.pop(context, ImageSource.gallery),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (source == null) return null;
+    for (final (side, quality) in const [(1600.0, 80), (1100.0, 65), (800.0, 55)]) {
+      final file = await ImagePicker().pickImage(
+        source: source,
+        maxWidth: side,
+        maxHeight: side,
+        imageQuality: quality,
       );
+      if (file == null) return null;
+      final bytes = await file.readAsBytes();
+      // base64 grows by a third; the server takes 1.5 MB of it.
+      if (bytes.length * 4 / 3 <= 1450000) {
+        return ChatImage(bytes: bytes, mime: _mimeOf(file));
+      }
+      // Too big: picking again from the camera would ask for a new shot.
+      if (source == ImageSource.camera) break;
+    }
+    if (context.mounted) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        const SnackBar(content: Text('That photo is too large. Try another.')),
+      );
+    }
+    return null;
+  }
+
+  static String _mimeOf(XFile file) {
+    final type = file.mimeType;
+    if (type != null && type.startsWith('image/')) return type;
+    final name = file.name.toLowerCase();
+    if (name.endsWith('.png')) return 'image/png';
+    if (name.endsWith('.webp')) return 'image/webp';
+    return 'image/jpeg';
+  }
+
+  Future<void> _loadChatPrefs() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final model = prefs.getString('$_chatKey.model');
+      if (chatModels.any((m) => m.id == model)) {
+        _services.chatModel.value = model!;
+      }
+      final effort = prefs.getString('$_chatKey.effort');
+      if (chatEfforts.contains(effort)) _services.chatEffort.value = effort!;
+      final background = prefs.getString('$_chatKey.background');
+      if (background != null) _services.chatBackground.value = background;
+    } on Object {
+      // No saved choices: the defaults.
+    }
+  }
+
+  Future<void> _saveChatPref(String key, String value) async {
+    try {
+      await (await SharedPreferences.getInstance()).setString('$_chatKey.$key', value);
+    } on Object {
+      // Kept for this session only.
+    }
+  }
 
   void _soon(BuildContext context) => ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
@@ -376,12 +538,38 @@ class _OctopilotAppState extends ConsumerState<OctopilotApp> {
     return _shell();
   }
 
+  /// The account as Guided Generation shows it.
+  late final _guidedAccount = ValueNotifier<GuidedAccount?>(null);
+  late final _guidedHost = GuidedHost(
+    apiBase: _guidedApi,
+    idToken: _auth.idToken,
+    account: _guidedAccount,
+    menu: (_) => const ShellDrawer(),
+  );
+
+  void _syncGuidedAccount() {
+    final a = _account.value;
+    _guidedAccount.value = a == null ? null : GuidedAccount(name: a.name, credits: a.credits, plan: a.plan);
+    _slidesCredits.value = a?.credits;
+  }
+
   Widget _shell() => ProviderScope(
-    // Study Studio answers out loud and reads questions with the same voice.
-    overrides: [studyVoiceProvider.overrideWithValue(_studyVoice)],
+    overrides: [
+      // Study Studio answers out loud and reads questions with the same voice.
+      studyVoiceProvider.overrideWithValue(_studyVoice),
+      guidedHostProvider.overrideWithValue(_guidedHost),
+      essaysBridgeProvider.overrideWithValue(_essaysBridge),
+    ],
     child: OctopilotShellApp(
       services: _services,
-      moduleRoutes: [..._ghostWriter.routes(), ..._studyStudio.routes(), ...const OctoNotesModule().routes(), ..._octoSlides.routes()],
+      moduleRoutes: [
+        ..._ghostWriter.routes(),
+        ..._studyStudio.routes(),
+        ...const OctoNotesModule().routes(),
+        ..._octoSlides.routes(),
+        ...const GuidedGenerationModule().routes(),
+        ...const LibraryModule().routes(),
+      ],
       links: _links.stream,
       overlay: (context, child) => NotificationPrompt(
         registrar: _registrar,

@@ -114,53 +114,57 @@ const ada = ShellAccount(
 );
 
 void main() {
-  testWidgets('home greets with the three modes', (tester) async {
+  testWidgets('home is the chat: greeting, input, Live, model', (tester) async {
     await Harness(account: ada).pump(tester);
 
     expect(find.text('What will you do today?'), findsOneWidget);
-    for (final mode in ['Create', 'Learn', 'Organize']) {
-      expect(find.text(mode), findsOneWidget);
-    }
     expect(find.text('AL'), findsOneWidget, reason: 'the account initials');
     expect(find.textContaining(', Ada'), findsOneWidget);
-    // Voice first; the message box is one tap away.
-    expect(find.text('Tap to talk'), findsOneWidget);
-    expect(find.text('Message Octopilot'), findsNothing);
-    await tester.tap(find.byTooltip('Type a message'));
-    await tester.pumpAndSettle();
-    expect(find.text('Message Octopilot'), findsOneWidget);
+    expect(find.text('Ask anything'), findsOneWidget);
+    expect(find.byTooltip('Talk live'), findsOneWidget);
+    expect(find.text('GPT-6 Luna'), findsOneWidget, reason: 'the default model');
+    expect(find.text('Tap to talk'), findsNothing, reason: 'no orb on home');
   });
 
-  testWidgets('a mode opens its library; modules open, soon ones say so', (
-    tester,
-  ) async {
+  testWidgets('the menu lists every module, then the history', (tester) async {
+    final h = Harness(
+      account: ada,
+      extra: const [
+        ShellModuleEntry(
+          id: 'backpack',
+          mode: ShellMode.organize,
+          title: 'Backpack',
+          description: 'Subjects and files',
+          icon: Icons.backpack_outlined,
+          path: '/backpack',
+        ),
+      ],
+    );
+    await h.pump(tester);
+    await tester.tap(find.byTooltip('Menu'));
+    await tester.pumpAndSettle();
+    expect(find.text('GhostWriter'), findsOneWidget);
+    expect(find.text('Backpack'), findsOneWidget);
+    expect(find.text('HISTORY'), findsOneWidget);
+    expect(find.text('Tools'), findsNothing, reason: 'no categories');
+
+    await tester.tap(find.text('Backpack'));
+    await tester.pumpAndSettle();
+    expect(h.opened, ['backpack']);
+    expect(find.text('Backpack here'), findsOneWidget);
+  });
+
+  testWidgets('the model sheet picks a model and a thinking level', (tester) async {
     final h = Harness(account: ada);
     await h.pump(tester);
-
-    await tester.tap(find.text('Create'));
+    await tester.tap(find.text('GPT-6 Luna'));
     await tester.pumpAndSettle();
-    expect(find.text('Write and make things'), findsOneWidget);
-    expect(find.text('GhostWriter'), findsOneWidget);
-    expect(find.text('Slides'), findsOneWidget);
-    expect(find.text('Soon'), findsOneWidget);
-    expect(find.text('Study Studio'), findsNothing, reason: 'that is Learn');
-
-    await tester.tap(find.text('Slides'));
-    await tester.pump();
-    expect(find.text('Slides is coming soon.'), findsOneWidget);
-
-    await tester.tap(find.text('GhostWriter'));
+    await tester.tap(find.text('Claude Sonnet 5.5'));
+    // The tick shows a moment, then the sheet closes.
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
-    expect(h.opened, ['ghostwriter']);
-    expect(find.text('GhostWriter here'), findsOneWidget);
-
-    // Back to the library, then home.
-    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
-    await tester.pumpAndSettle();
-    expect(find.text('Write and make things'), findsOneWidget);
-    await tester.tap(find.byTooltip('Back'));
-    await tester.pumpAndSettle();
-    expect(find.text('What will you do today?'), findsOneWidget);
+    expect(h.services.chatModel.value, 'anthropic/claude-sonnet-5.5');
+    expect(find.text('Claude Sonnet 5.5'), findsOneWidget, reason: 'the button shows it');
   });
 
   testWidgets('away from home the orb waits as a pill; a tap opens voice', (
@@ -170,7 +174,7 @@ void main() {
     await h.pump(tester);
     expect(find.bySemanticsLabel('Ask Octo'), findsNothing, reason: 'home has the orb');
 
-    await tester.tap(find.text('Create'));
+    await tester.tap(find.byTooltip('Menu'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('GhostWriter'));
     await tester.pumpAndSettle();
@@ -201,7 +205,7 @@ void main() {
     tester.view.padding = const FakeViewPadding(bottom: 48);
     addTearDown(tester.view.resetViewPadding);
     addTearDown(tester.view.resetPadding);
-    await tester.tap(find.text('Create'));
+    await tester.tap(find.byTooltip('Menu'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('GhostWriter'));
     await tester.pumpAndSettle();
@@ -217,41 +221,11 @@ void main() {
     await tester.pump(const Duration(seconds: 10));
   });
 
-  testWidgets('a mode with one module opens it (Organize → Backpack)', (tester) async {
-    await Harness(
-      extra: const [
-        ShellModuleEntry(
-          id: 'backpack',
-          mode: ShellMode.organize,
-          title: 'Backpack',
-          description: 'Subjects and files',
-          icon: Icons.backpack_outlined,
-          path: '/backpack',
-        ),
-      ],
-    ).pump(tester);
-    await tester.tap(find.text('Organize'));
-    await tester.pumpAndSettle();
-    expect(find.text('Backpack here'), findsOneWidget);
-  });
-
-  testWidgets('a mode with nothing in it says so', (tester) async {
-    await Harness().pump(tester);
-    await tester.tap(find.text('Organize'));
-    await tester.pumpAndSettle();
-    expect(
-      find.text('Nothing here yet. New tools are on the way.'),
-      findsOneWidget,
-    );
-  });
-
   testWidgets('chatting streams a reply and keeps it in the history', (
     tester,
   ) async {
     final h = Harness(account: ada);
     await h.pump(tester);
-    await tester.tap(find.byTooltip('Type a message'));
-    await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), 'How do I write an essay?');
     await tester.pump();
@@ -261,12 +235,12 @@ void main() {
     expect(find.text('What will you do today?'), findsNothing);
     expect(find.byTooltip('Stop'), findsOneWidget);
 
-    await pumpUntil(tester, find.byTooltip('Talk'));
+    await pumpUntil(tester, find.byTooltip('Talk live'));
     expect(find.textContaining('pick GhostWriter'), findsOneWidget);
-    expect(find.byTooltip('Talk'), findsOneWidget, reason: 'empty box: mic');
+    expect(find.byTooltip('Talk live'), findsOneWidget, reason: 'empty box: Live');
 
-    // The history has it; a new chat brings the modes back.
-    await tester.tap(find.byTooltip('Chats'));
+    // The history has it; a new chat brings the greeting back.
+    await tester.tap(find.byTooltip('Menu'));
     await tester.pumpAndSettle();
     expect(find.text('How do I write an essay?'), findsNWidgets(2));
     await tester.tap(find.byTooltip('New chat').last);
@@ -274,7 +248,7 @@ void main() {
     expect(find.text('What will you do today?'), findsOneWidget);
 
     // Reopen it from the history.
-    await tester.tap(find.byTooltip('Chats'));
+    await tester.tap(find.byTooltip('Menu'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('How do I write an essay?'));
     await tester.pumpAndSettle();
@@ -284,8 +258,6 @@ void main() {
   testWidgets('stop keeps what was said', (tester) async {
     final h = Harness(account: ada);
     await h.pump(tester);
-    await tester.tap(find.byTooltip('Type a message'));
-    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'hello');
     await tester.pump();
     await tester.tap(find.byTooltip('Send'));
@@ -293,7 +265,7 @@ void main() {
     await tester.tap(find.byTooltip('Stop'));
     await tester.pumpAndSettle();
 
-    expect(find.byTooltip('Talk'), findsOneWidget);
+    expect(find.byTooltip('Talk live'), findsOneWidget);
     expect(find.textContaining("I'm Octopilot"), findsOneWidget);
     expect(find.textContaining('What would you like to do?'), findsNothing);
   });
@@ -301,17 +273,15 @@ void main() {
   testWidgets('chats can be renamed, searched and deleted', (tester) async {
     final h = Harness(account: ada);
     await h.pump(tester);
-    await tester.tap(find.byTooltip('Type a message'));
-    await tester.pumpAndSettle();
     for (final text in ['first question', 'second question']) {
       h.services.conversation.newChat();
       await tester.enterText(find.byType(TextField), text);
       await tester.pump();
       await tester.tap(find.byTooltip('Send'));
-      await pumpUntil(tester, find.byTooltip('Talk'));
+      await pumpUntil(tester, find.byTooltip('Talk live'));
     }
 
-    await tester.tap(find.byTooltip('Chats'));
+    await tester.tap(find.byTooltip('Menu'));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.widgetWithText(TextField, 'Search chats'),
@@ -396,7 +366,7 @@ void main() {
     await h.pump(tester);
     final greeting = lateNightGreeter().take(name: 'Ada');
 
-    await tester.tap(find.byTooltip('Talk'));
+    await tester.tap(find.byTooltip('Talk live'));
     await pumpUntil(tester, find.text(greeting));
     await pumpUntil(tester, find.text('Hold to talk'));
     expect(h.chat.threads.value, isEmpty, reason: 'a greeting is not a turn');
@@ -418,16 +388,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('How do I write an essay here?'), findsOneWidget);
     expect(find.textContaining('pick GhostWriter'), findsOneWidget);
+    // Voice mode's own timers run out.
+    await tester.pump(const Duration(seconds: 10));
   });
 
   testWidgets('voice: type instead opens the message box', (tester) async {
     await Harness(account: ada).pump(tester);
-    await tester.tap(find.byTooltip('Talk'));
+    await tester.tap(find.byTooltip('Talk live'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));
     await tester.tap(find.byTooltip('Type instead'));
     await tester.pumpAndSettle();
-    expect(find.text('Message Octopilot'), findsOneWidget);
+    final box = tester.widget<TextField>(find.byType(TextField));
+    expect(box.focusNode?.hasFocus, isTrue, reason: 'back home, typing');
   });
 
   testWidgets('a voice is picked in settings, heard, and remembered', (
@@ -719,7 +692,7 @@ Future<ShellServices> _pumpVoice(
   addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
   await tester.pumpWidget(OctopilotShellApp(services: services));
   await tester.pumpAndSettle();
-  await tester.tap(find.byTooltip('Talk'));
+  await tester.tap(find.byTooltip('Talk live'));
   await pumpUntil(tester, find.text('Hold to talk'));
   return services;
 }

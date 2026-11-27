@@ -207,6 +207,43 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the calendar: a month, then a day zoomed to its hours', (tester) async {
+    final server = _Server()
+      ..subjects.add({'id': 's1', 'name': 'Maths', 'color': '#E11D2E', 'createdAt': '2026-11-15T00:00:00Z'});
+    final now = DateTime.now();
+    server.classes.add({'id': 'k1', 'subjectId': 's1', 'days': [now.weekday], 'startMin': 870, 'endMin': 960});
+    server.assignments.add({
+      'id': 'a1',
+      'subjectId': 's1',
+      'description': 'Algebra worksheet',
+      'dueAt': DateTime(now.year, now.month, now.day, 23).toUtc().toIso8601String(),
+    });
+    await _pump(tester, server.api());
+
+    const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    final month = months[now.month - 1];
+
+    await tester.tap(find.byTooltip('Calendar'));
+    await _settle(tester);
+    expect(find.text(month), findsOneWidget);
+    final cell = find.bySemanticsLabel(RegExp('^${weekdays[now.weekday - 1]} ${now.day} $month, 1 classes, 1 due'));
+    expect(cell, findsOneWidget);
+
+    await tester.tap(cell);
+    await _settle(tester);
+    expect(find.text('${weekdays[now.weekday - 1]}, ${now.day} $month ${now.year}'), findsOneWidget);
+    expect(find.text('Maths'), findsOneWidget, reason: 'the class block');
+    expect(find.text('2:30 PM – 4:00 PM'), findsOneWidget);
+    expect(find.text('Due · Algebra worksheet'), findsOneWidget);
+
+    // Back out to the month.
+    await tester.tap(find.widgetWithText(TextButton, month));
+    await _settle(tester);
+    expect(cell, findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a subject with no chapters asks for one first', (tester) async {
     final server = _Server()..subjects.add({'id': 's1', 'name': 'Science', 'color': '#3FB27F', 'createdAt': '2026-11-15T00:00:00Z'});
     await _pump(tester, server.api());

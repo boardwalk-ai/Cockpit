@@ -43,11 +43,15 @@ class EmptyState extends StatelessWidget {
     required this.onStarter,
     this.inProgress,
     this.onOpen,
+    this.onGuided,
   });
 
   final ValueChanged<Starter> onStarter;
   final DeckSummary? inProgress;
   final ValueChanged<DeckSummary>? onOpen;
+
+  /// Plan the deck step by step first; null hides the card.
+  final VoidCallback? onGuided;
 
   @override
   Widget build(BuildContext context) {
@@ -151,6 +155,11 @@ class EmptyState extends StatelessWidget {
               Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  if (onGuided != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: _GuidedCard(onTap: onGuided!),
+                    ),
                   for (var r = 0; r < starters.length; r += 2)
                     Padding(
                       padding: EdgeInsets.only(top: r == 0 ? 0 : 10),
@@ -232,6 +241,55 @@ class _StarterCard extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Guided slides: plan every slide and its script before the deck is made.
+class _GuidedCard extends StatelessWidget {
+  const _GuidedCard({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
+    return Enter(
+      delay: const Duration(milliseconds: 160),
+      child: Pressable(
+        onTap: () {},
+        child: Material(
+          color: c.primaryContainer,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(OsShape.lg)),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () {
+              OsHaptics.select();
+              onTap();
+            },
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+              child: Row(
+                children: [
+                  Icon(Icons.view_carousel_outlined, color: c.onPrimaryContainer),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Guided slides', style: t.titleSmall?.copyWith(color: c.onPrimaryContainer)),
+                        Text('Plan each slide and its script first', style: t.bodySmall?.copyWith(color: c.onPrimaryContainer)),
+                      ],
+                    ),
+                  ),
+                  Icon(Icons.arrow_forward_rounded, color: c.onPrimaryContainer),
+                ],
               ),
             ),
           ),

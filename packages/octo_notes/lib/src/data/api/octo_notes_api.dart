@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import '../../domain/notes_doc.dart';
 import '../../domain/notes_session.dart';
 import '../../domain/pairing.dart';
 import 'notes_api_client.dart';
@@ -312,4 +313,36 @@ class OctoNotesApi {
       client.postJson('/v1/conversions', {'finalNotesId': finalNotesId, 'topicIds': ?topicIds});
   Future<Map<String, dynamic>> generate(String conversionId) => client.postJson('/v1/conversions/$conversionId/generate');
   Stream<SseEvent> conversionProgress(String conversionId) => client.sseGet('/v1/conversions/$conversionId/progress');
+
+  // ── Notes the student edits (.notes) ─────────────────────────────────────
+  Future<List<Map<String, dynamic>>> notesDocs() async =>
+      [for (final n in ((await client.getJson('/v1/notes-docs'))['notes'] as List? ?? const [])) (n as Map).cast<String, dynamic>()];
+
+  /// A new note; from final notes, the note made from them (the same one again).
+  Future<NotesDoc> createNotesDoc({String? finalNotesId, String? title, String? courseId}) async => NotesDoc.fromJson(
+      await client.postJson('/v1/notes-docs', {'finalNotesId': ?finalNotesId, 'title': ?title, 'courseId': ?courseId}));
+
+  Future<NotesDoc> notesDoc(String id) async => NotesDoc.fromJson(await client.getJson('/v1/notes-docs/$id'));
+
+  /// Saves; throws [NotesApiException] 409 (`revision_conflict`) when the note
+  /// changed since [baseRevision]. Returns the new revision.
+  Future<int> saveNotesDoc(String id, {required int baseRevision, required String title, required Map<String, dynamic> content}) async {
+    final j = await client.put('/v1/notes-docs/$id', {'baseRevision': baseRevision, 'title': title, 'content': content});
+    return ((j as Map)['revision'] as num).toInt();
+  }
+
+  Future<void> deleteNotesDoc(String id) => client.delete('/v1/notes-docs/$id');
+
+  /// A picture for the note; returns its path in the note (`media/…`).
+  Future<String> uploadNotesPicture(String id, List<int> bytes, String filename, String contentType) async =>
+      (await client.postFile('/v1/notes-docs/$id/files', bytes, filename, contentType))['path'] as String;
+
+  Future<List<int>> notesDocFile(String id, String path) => client.getBytes('/v1/notes-docs/$id/files/$path');
+
+  /// The note as a `.notes` file.
+  Future<List<int>> notesDocDownload(String id) => client.getBytes('/v1/notes-docs/$id/file');
+
+  /// Opens a `.notes` file: the student's own note again, or a new one.
+  Future<NotesDoc> importNotesFile(List<int> bytes, String filename) async =>
+      NotesDoc.fromJson(await client.postFile('/v1/notes-docs/import', bytes, filename, 'application/vnd.octopilot.notes+zip'));
 }

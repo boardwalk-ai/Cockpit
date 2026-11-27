@@ -92,11 +92,7 @@ class _NewSessionSheetState extends ConsumerState<NewSessionSheet> {
 
   Future<void> _loadCourses() async {
     final api = ref.read(octoNotesApiProvider);
-    var list = const [
-      _Course(null, 'Biology 101'),
-      _Course(null, 'Macroeconomics'),
-      _Course(null, 'Contract Law'),
-    ];
+    var list = const <_Course>[];
     if (api != null) {
       try {
         list = [

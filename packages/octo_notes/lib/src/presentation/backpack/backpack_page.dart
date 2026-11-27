@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,6 +12,7 @@ import '../../application/session_providers.dart';
 import '../../data/api/notes_api_client.dart';
 import '../../theme/octo_notes_theme.dart';
 
+part 'backpack_calendar.dart';
 part 'backpack_sheets.dart';
 part 'backpack_subject_page.dart';
 
@@ -461,9 +464,31 @@ class _Today extends ConsumerWidget {
         children: [
           Row(
             children: [
+              // The day's title opens its hours; the icon opens the month.
               Expanded(
-                child: Text(isToday ? 'Today' : _days[day - 1],
-                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () => showBackpackCalendar(context, home, day: date),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(isToday ? 'Today' : _days[day - 1],
+                              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+                          Icon(Icons.chevron_right_rounded, size: 20, color: scheme.onSurfaceVariant),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Calendar',
+                onPressed: () => showBackpackCalendar(context, home),
+                icon: const Icon(Icons.calendar_view_month_rounded),
               ),
               OutlinedButton.icon(
                 onPressed: home.subjects.isEmpty

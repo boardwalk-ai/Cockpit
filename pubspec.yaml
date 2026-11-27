@@ -18,3 +18,4 @@ workspace:
   - packages/octopilot_shell
   - packages/doc_oct
   - packages/octo_slides
+  - packages/guided_generation

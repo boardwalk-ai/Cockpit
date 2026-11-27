@@ -164,15 +164,26 @@ class GwApi {
   /// Ask Octo: one question about using the app, one short answer.
   /// Ask Octo. With [scope] `app` it is the app's main chat, and [history]
   /// (`{role, text}`, oldest first) gives it the conversation so far.
+  /// The main chat (`scope: app`) may also pick a [model] (one the server
+  /// lists), a thinking [effort] (`low` | `medium` | `high`), [web] search
+  /// and an [image] (`{mime, data}` with base64 data).
   Future<String> askOcto(
     String question, {
     String? scope,
     List<Map<String, String>> history = const [],
+    String? model,
+    String? effort,
+    bool web = false,
+    Map<String, String>? image,
   }) async {
     final reply = await _json('POST', '/v1/octo/ask', {
       'question': question,
       'scope': ?scope,
       if (history.isNotEmpty) 'history': history,
+      'model': ?model,
+      'effort': ?effort,
+      if (web) 'web': true,
+      'image': ?image,
     });
     return reply['answer'] as String? ?? '';
   }

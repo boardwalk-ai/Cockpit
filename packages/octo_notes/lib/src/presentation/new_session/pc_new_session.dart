@@ -83,12 +83,7 @@ class _PcNewSessionState extends ConsumerState<PcNewSession> {
 
   Future<void> _loadCourses() async {
     final api = ref.read(octoNotesApiProvider);
-    // Without a server (the in-memory demo) a few sample notebooks.
-    var list = const [
-      _Course(null, 'Biology 101', Color(0xFFE11D2E)),
-      _Course(null, 'Macroeconomics', Color(0xFF5B8DEF)),
-      _Course(null, 'Contract Law', Color(0xFF3FB27F)),
-    ];
+    var list = const <_Course>[];
     if (api != null) {
       try {
         final raw = await api.courses();

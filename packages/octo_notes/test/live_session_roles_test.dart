@@ -85,7 +85,7 @@ void main() {
     await _open(tester, SessionRole.solo);
     expect(find.text('Recording on this phone'), findsOneWidget);
     expect(find.text('Live transcript'), findsOneWidget);
-    expect(find.textContaining('Glycolysis'), findsWidgets);
+    expect(find.textContaining('Glycolysis'), findsNothing);
     for (final t in ['Mark', 'Pencil', 'Board', 'Type']) {
       expect(find.text(t), findsOneWidget);
     }
@@ -94,7 +94,7 @@ void main() {
 
   testWidgets('phone, receiver: the other phone records; transcript fills the screen', (tester) async {
     await _open(tester, SessionRole.receiver);
-    expect(find.text('Your phone is recording'), findsOneWidget);
+    expect(find.text('Waiting for Your phone to start recording'), findsOneWidget);
     expect(find.text('Recording on this phone'), findsNothing);
     expect(find.text('Live transcript'), findsOneWidget);
     expect(find.text('Mark'), findsOneWidget);
@@ -159,19 +159,11 @@ void main() {
     await tester.tap(find.text('Type'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('\u200BCellular respiration'), findsOneWidget);
+    expect(find.text('\u200BCellular respiration'), findsNothing);
     expect(find.byTooltip('Heading'), findsOneWidget);
     expect(find.text('Expand'), findsOneWidget);
 
-    // Tap the transcript line: it lands as a quote with its time.
-    final quotes = find.byType(TextField).evaluate().length;
-    await tester.tap(find.textContaining('tap to add'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.byType(TextField).evaluate().length, quotes + 2, reason: 'the quote and a line to keep typing');
-
-    // Type in the new line, then make it a heading.
-    await tester.enterText(find.byType(TextField).at(quotes + 1), 'Krebs cycle');
+    await tester.enterText(find.byType(TextField).first, 'Krebs cycle');
     await tester.tap(find.byTooltip('Heading'));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('\u200BKrebs cycle'), findsOneWidget);
@@ -183,34 +175,9 @@ void main() {
     await tester.tap(find.text('Type'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
-    TextField field(int i) => tester.widget<TextField>(find.byType(TextField).at(i));
-    // Demo page: heading, bullet, quote, empty line.
-    expect(find.byType(TextField), findsNWidgets(4));
-    final bullet = field(1).controller!;
-    expect(bullet.text, '\u200BGlycolysis: cytoplasm, no oxygen');
-
-    // Backspace at the start of the bullet (the keyboard deletes the mark): plain text.
-    await tester.tap(find.byType(TextField).at(1));
-    await tester.enterText(find.byType(TextField).at(1), 'Glycolysis: cytoplasm, no oxygen');
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(bullet.text, '\u200BGlycolysis: cytoplasm, no oxygen', reason: 'the mark comes back');
-    expect(find.byType(TextField), findsNWidgets(4));
-
-    // Backspace at the start of the empty line under the quote: the quote goes.
-    await tester.tap(find.byType(TextField).at(3));
-    await tester.enterText(find.byType(TextField).at(3), '');
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.byType(TextField), findsNWidgets(3));
+    expect(find.byType(TextField), findsOneWidget);
+    expect(find.textContaining('Glycolysis'), findsNothing);
     expect(find.textContaining('Pyruvate'), findsNothing);
-
-    // Undo twice: the quote, then the bullet.
-    await tester.tap(find.byTooltip('Undo'));
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byType(TextField), findsNWidgets(4));
-    expect(find.textContaining('Pyruvate'), findsOneWidget);
-    await tester.tap(find.byTooltip('Redo'));
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byType(TextField), findsNWidgets(3));
     expect(tester.takeException(), isNull);
   });
 
@@ -244,7 +211,7 @@ void main() {
 
   testWidgets('computer, receiver: the hub says the phone records', (tester) async {
     await _open(tester, SessionRole.receiver, size: const Size(1281, 720));
-    expect(find.text('Your phone is recording'), findsOneWidget);
+    expect(find.text('Waiting for your phone to start recording'), findsOneWidget);
     expect(find.text('Typewriter'), findsOneWidget);
     expect(find.text('Magic Pencil'), findsOneWidget);
     expect(find.text('Finalize'), findsOneWidget);

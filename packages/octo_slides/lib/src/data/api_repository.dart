@@ -186,6 +186,16 @@ class ApiOctoSlidesRepository implements OctoSlidesRepository {
   Future<String> title(String deckId) async => (await _summary(deckId))['title'] as String? ?? 'Deck';
 
   @override
+  Future<Uint8List?> slideImage(String deckId, int n) async {
+    try {
+      final res = await _http.get(_u('/v1/decks/$deckId/slides/$n'), headers: await _headers()).timeout(const Duration(seconds: 30));
+      return res.statusCode == 200 && res.bodyBytes.isNotEmpty ? res.bodyBytes : null;
+    } on Object {
+      return null;
+    }
+  }
+
+  @override
   Future<String?> themeName(String deckId) async {
     _summaries.remove(deckId); // the theme may have been picked since
     return (await _summary(deckId))['themeName'] as String?;

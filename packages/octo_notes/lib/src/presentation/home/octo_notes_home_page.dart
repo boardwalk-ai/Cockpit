@@ -12,6 +12,7 @@ import '../../application/account_providers.dart';
 import '../../application/open_session.dart';
 import '../../application/session_providers.dart';
 import '../../data/api/live_socket.dart';
+import '../../data/api/notes_api_client.dart';
 import '../../data/api/octo_notes_config.dart';
 import '../../data/auth/notes_auth.dart';
 import '../../domain/account.dart';
@@ -31,6 +32,43 @@ const double kOctoDesktop = 900;
 
 bool _isDesktop(BuildContext context) =>
     MediaQuery.sizeOf(context).width >= kOctoDesktop;
+
+/// Home → the notes the student writes. Same row on the phone and the PC.
+class _YourNotesLink extends StatelessWidget {
+  const _YourNotesLink();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return OctoHoverRow(
+      onTap: () {
+        HapticFeedback.selectionClick();
+        context.push('/notes/docs');
+      },
+      child: Row(
+        children: [
+          Icon(Icons.edit_note_rounded, color: scheme.onSurfaceVariant),
+          const SizedBox(width: CockpitSpacing.lg),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Notes you write and edit', style: theme.textTheme.titleSmall),
+                const SizedBox(height: CockpitSpacing.xxs),
+                Text(
+                  'A new note, or one you already started',
+                  style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                ),
+              ],
+            ),
+          ),
+          Icon(Icons.chevron_right_rounded, color: scheme.onSurfaceVariant),
+        ],
+      ),
+    );
+  }
+}
 
 /// OctoNotes — Home (Page 1). Borderless / typography-first: grouping comes from
 /// whitespace, hierarchy and proximity rather than cards and dividers.

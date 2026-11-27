@@ -344,8 +344,7 @@ class _LiveSessionHubPageState extends ConsumerState<LiveSessionHubPage> {
                 children: [
                   _TopBar(
                     onBack: _leave,
-                    title: _live.title ?? (_live.isDemo ? 'Cellular Respiration Lecture' : 'Live session'),
-                    subtitle: _live.isDemo ? 'Biology 101 • Week 4' : null,
+                    title: _live.title ?? 'Live session',
                     status: _RecordingStatus(state: this),
                   ),
                   const SizedBox(height: CockpitSpacing.lg),
@@ -440,16 +439,14 @@ String _clock(int ms) {
 // Top bar — page identity, and who records
 // ===========================================================================
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.onBack, required this.title, this.subtitle, required this.status});
+  const _TopBar({required this.onBack, required this.title, required this.status});
   final VoidCallback onBack;
   final String title;
-  final String? subtitle;
   final Widget status;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     return Row(
       children: [
         IconButton(
@@ -464,10 +461,6 @@ class _TopBar extends StatelessWidget {
             Text(title,
                 style: theme.textTheme.titleMedium
                     ?.copyWith(fontWeight: FontWeight.w700)),
-            if (subtitle != null)
-              Text(subtitle!,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: scheme.onSurfaceVariant)),
           ],
         ),
         const Spacer(),
@@ -843,20 +836,10 @@ class _TypewriterView extends StatefulWidget {
 }
 
 class _TypewriterViewState extends State<_TypewriterView> {
-  final TextEditingController _note = TextEditingController(
-      text: 'Cellular Respiration\n\n1. Glycolysis\n- Occurs in the cytoplasm\n');
+  final TextEditingController _note = TextEditingController();
   String _query = '';
 
-  // Relevant data the student can pull into the note (spec: search / upload →
-  // "add to note"). Mock course sources.
-  static const _data = <({String source, String text})>[
-    (source: 'Transcript • 18:32', text: 'The net result is two ATP and two NADH.'),
-    (source: 'Week 4 Slides • Slide 7', text: 'Oxygen acts as the final electron acceptor.'),
-    (source: 'Transcript • 18:25', text: 'Glycolysis occurs in the cytoplasm.'),
-    (source: 'Definition', text: 'Glycolysis — the breakdown of glucose into pyruvate.'),
-    (source: 'AI Explanation', text: 'ATP synthase uses the proton gradient to make ATP.'),
-    (source: 'Week 4 Slides • Slide 4', text: 'Glucose is split into two pyruvate molecules.'),
-  ];
+  static const _data = <({String source, String text})>[];
 
   @override
   void dispose() {

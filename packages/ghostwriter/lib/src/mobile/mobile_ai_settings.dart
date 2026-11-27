@@ -332,7 +332,7 @@ class _ScopeSwitch extends StatelessWidget {
       child: Row(
         children: [
           option('global', 'All apps'),
-          option('ghostwriter', 'GhostWriter only'),
+          option('ghostwriter', 'Essays only'),
         ],
       ),
     );

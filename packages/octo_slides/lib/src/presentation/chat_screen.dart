@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../application/chat_controller.dart';
 import '../data/models.dart';
 import '../data/octo_slides_repository.dart';
+import '../guided/slides_chrome.dart';
 import '../theme/haptics.dart';
 import '../theme/os_theme.dart';
 import 'attach_sheet.dart';
@@ -17,13 +18,16 @@ typedef DeckFileAction = Future<void> Function(BuildContext context, DeckFile fi
 
 /// The designer chat. With no [deckId] it opens empty, ready for a new deck.
 class ChatScreen extends StatefulWidget {
-  const ChatScreen({super.key, required this.repository, this.deckId, this.onOpenDecks, this.onOpenDeck, this.onFile});
+  const ChatScreen({super.key, required this.repository, this.deckId, this.onOpenDecks, this.onOpenDeck, this.onFile, this.onGuided});
 
   final OctoSlidesRepository repository;
   final String? deckId;
   final VoidCallback? onOpenDecks;
   final ValueChanged<String>? onOpenDeck;
   final DeckFileAction? onFile;
+
+  /// Opens guided slides (plan, script, then the deck); null hides it.
+  final VoidCallback? onGuided;
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
@@ -175,9 +179,16 @@ class _ChatScreenState extends State<ChatScreen> {
                 ? '${_chat.slideCount} slides · ready'
                 : null;
 
+    final chrome = SlidesChromeScope.of(context);
+    // Slides' own screen (a new deck) opens the app's menu; a deck goes back
+    final root = widget.deckId == null;
     return Scaffold(
+      drawer: chrome.menu?.call(context),
+      onDrawerChanged: (open) {
+        if (open) OsHaptics.select();
+      },
       appBar: AppBar(
-        leading: const BackButton(),
+        leading: root ? (chromeMenu(context) ?? const BackButton()) : const BackButton(),
         titleSpacing: 0,
         title: AnimatedSwitcher(
           duration: OsMotion.of(context, OsMotion.medium4),
@@ -194,8 +205,17 @@ class _ChatScreenState extends State<ChatScreen> {
           ),
         ),
         actions: [
-          if (widget.onOpenDecks != null) IconButton(tooltip: 'Your decks', onPressed: widget.onOpenDecks, icon: const Icon(Icons.history_rounded)),
-          const SizedBox(width: 4),
+          if (widget.onOpenDecks != null)
+            IconButton(
+              tooltip: 'Your decks',
+              onPressed: () {
+                OsHaptics.select();
+                widget.onOpenDecks!();
+              },
+              icon: const Icon(Icons.history_rounded),
+            ),
+          ...chromeActions(context),
+          const SizedBox(width: 8),
         ],
       ),
       body: SafeArea(
@@ -212,6 +232,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       onStarter: _starter,
                       inProgress: _inProgress,
                       onOpen: widget.onOpenDeck == null ? null : (d) => widget.onOpenDeck!(d.id),
+                      onGuided: widget.onGuided,
                     )
                   : ListView.builder(
                       key: const ValueKey('chat'),
