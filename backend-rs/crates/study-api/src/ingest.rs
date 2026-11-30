@@ -34,7 +34,7 @@ pub async fn embed(state: &AppState, texts: &[String]) -> Result<Vec<Vec<f32>>, 
         if attempt > 0 {
             tokio::time::sleep(Duration::from_secs(2u64.pow(attempt))).await;
         }
-        match crate::embedder::embed_once(state, texts, Duration::from_secs(180)).await {
+        match crate::embedder::embed_once(state, texts, crate::embedder::Kind::Document, Duration::from_secs(180)).await {
             Ok(vecs) => return Ok(vecs),
             Err(e) => last = e,
         }

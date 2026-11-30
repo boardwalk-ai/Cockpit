@@ -140,7 +140,7 @@ async fn ready(State(state): State<AppState>) -> (StatusCode, Json<serde_json::V
         Some(p) => octo_common::db::ping(p).await,
         None => true,
     };
-    let embed = !state.config.embed_service_url.is_empty() && embedder::healthy(&state).await;
+    let embed = embedder::configured(&state) && embedder::healthy(&state).await;
     let ok = cockpit && vector && shared && embed;
     (
         if ok { StatusCode::OK } else { StatusCode::SERVICE_UNAVAILABLE },

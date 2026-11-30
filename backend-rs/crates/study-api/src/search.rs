@@ -28,7 +28,7 @@ pub async fn embed_query(state: &AppState, q: &str) -> Option<Vec<f32>> {
 
 /// The same with a longer wait (a build can afford one; a question can't).
 pub async fn embed_query_within(state: &AppState, q: &str, wait: Duration) -> Option<Vec<f32>> {
-    crate::embedder::embed_once(state, &[q.to_string()], wait).await.ok()?.into_iter().next()
+    crate::embedder::embed_once(state, &[q.to_string()], crate::embedder::Kind::Query, wait).await.ok()?.into_iter().next()
 }
 
 /// Top `k` passages. With no vector (embedder down) it is lexical only.

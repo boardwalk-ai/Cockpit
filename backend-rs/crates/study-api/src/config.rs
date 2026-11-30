@@ -13,6 +13,10 @@ pub struct Config {
     pub shared_database_url: Option<String>,
     pub firebase_project_id: String,
     pub embed_service_url: String,
+    /// An OpenRouter embedding model (e.g. `mongodb/voyage-4`). When set,
+    /// embeddings go to OpenRouter with the shared DB's key and
+    /// `embed_service_url` (TEI) isn't used. The model must give 1024-d.
+    pub embed_model: Option<String>,
     pub log_format: String,
     /// MinIO / S3 for uploaded files.
     pub object_store_endpoint: String,
@@ -68,6 +72,7 @@ impl Config {
             shared_database_url: var("SHARED_DATABASE_URL"),
             firebase_project_id: var("FIREBASE_PROJECT_ID").unwrap_or_default(),
             embed_service_url: var("EMBED_SERVICE_URL").unwrap_or_default(),
+            embed_model: var("EMBED_MODEL"),
             log_format: var("LOG_FORMAT").unwrap_or_else(|| "text".into()),
             object_store_endpoint: var("OBJECT_STORE_ENDPOINT")
                 .unwrap_or_else(|| "http://127.0.0.1:9000".into()),
