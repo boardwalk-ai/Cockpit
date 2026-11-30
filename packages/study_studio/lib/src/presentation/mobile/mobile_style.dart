@@ -1,18 +1,18 @@
+import 'package:cockpit_ui/cockpit_ui.dart' show OctoGraphite, OctoHaptics, OctoRed;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 /// Study Studio's phone look: the same faces, colours and touch as
 /// GhostWriter and the Octopilot shell. Few cards: type, space and hairlines
 /// carry the layout. Light or dark follows the app's theme.
 abstract final class SmFonts {
   /// Headings and numbers.
-  static const heading = 'packages/cockpit_ui/PlusJakartaSans';
+  static const heading = 'packages/cockpit_ui/GoogleSans';
 
   /// Body text.
-  static const body = 'packages/cockpit_ui/Poppins';
+  static const body = 'packages/cockpit_ui/GoogleSans';
 
   /// Long reading (a lesson's text): a serif made for screens.
-  static const reading = 'packages/cockpit_ui/Literata';
+  static const reading = 'packages/cockpit_ui/GoogleSans';
 }
 
 class SmColors {
@@ -44,27 +44,29 @@ class SmColors {
   final Color accentSoft;
   final Color gold;
 
+  // Graphite and the brand red, from the shared Octopilot tokens: [accent]
+  // carries white text, [accentSoft] is red drawn on the surface.
   static const dark = SmColors._(
-    background: Color(0xFF222323),
-    raised: Color(0xFF2A2B2B),
-    line: Color(0xFF3A3C3C),
-    text: Color(0xFFE6E6E8),
-    muted: Color(0xFFA0A2A5),
-    hint: Color(0xFF7C7E81),
-    accent: Color(0xFFC40C1A),
-    accentSoft: Color(0xFFDE1F2D),
+    background: OctoGraphite.darkPage,
+    raised: OctoGraphite.darkRaised,
+    line: OctoGraphite.darkHairline,
+    text: OctoGraphite.darkText,
+    muted: OctoGraphite.darkTextSecondary,
+    hint: OctoGraphite.darkTextMuted,
+    accent: OctoRed.fill,
+    accentSoft: OctoRed.inkDark,
     gold: Color(0xFFFFC53D),
   );
 
   static const light = SmColors._(
-    background: Color(0xFFF6F5F2),
-    raised: Color(0xFFEDEBE6),
-    line: Color(0xFFE0DDD6),
-    text: Color(0xFF1B1C1C),
-    muted: Color(0xFF5F5E5A),
-    hint: Color(0xFF8A8984),
-    accent: Color(0xFFC40C1A),
-    accentSoft: Color(0xFFC40C1A),
+    background: OctoGraphite.lightPage,
+    raised: OctoGraphite.lightRaised,
+    line: OctoGraphite.lightHairline,
+    text: OctoGraphite.lightText,
+    muted: OctoGraphite.lightTextSecondary,
+    hint: OctoGraphite.lightTextMuted,
+    accent: OctoRed.fill,
+    accentSoft: OctoRed.inkLight,
     gold: Color(0xFFBA7517),
   );
 
@@ -122,19 +124,19 @@ class SmText {
 /// Touch feedback, as GhostWriter gives it.
 abstract final class SmHaptics {
   /// Opening something: a row, a studio.
-  static void select() => HapticFeedback.selectionClick();
+  static void select() => OctoHaptics.select();
 
   /// A button.
-  static void tap() => HapticFeedback.lightImpact();
+  static void tap() => OctoHaptics.tap();
 
   /// The main action (a new studio).
-  static void thud() => HapticFeedback.mediumImpact();
+  static void thud() => OctoHaptics.success();
 
   /// Something went wrong.
-  static void error() => HapticFeedback.vibrate();
+  static void error() => OctoHaptics.error();
 
   /// A long wait is over: the studio is ready.
-  static void done() => HapticFeedback.heavyImpact();
+  static void done() => OctoHaptics.success();
 }
 
 /// True when the user asked for less motion.

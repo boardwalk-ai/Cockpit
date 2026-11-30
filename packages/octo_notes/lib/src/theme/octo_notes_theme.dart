@@ -11,7 +11,7 @@ import 'package:flutter/material.dart';
 /// * Restrained color: red is a functional accent only.
 abstract final class OctoNotesTheme {
   // The single design-system font, shared from cockpit_ui (Plus Jakarta Sans,
-  // namespaced `packages/cockpit_ui/PlusJakartaSans`).
+  // namespaced `packages/cockpit_ui/GoogleSans`).
   static const String _font = BorderlessTheme.font;
   static const CockpitFonts _fonts = CockpitFonts(
     primary: _font,
@@ -25,22 +25,8 @@ abstract final class OctoNotesTheme {
       fonts: _fonts,
       brightness: brightness,
     );
-    // OctoNotes dark is a neutral charcoal (page = #222323) — NOT pure black and
-    // NOT warm/brown. Text + muted greys are neutral too. Light stays cream.
-    final scheme = brightness == Brightness.dark
-        ? base0.colorScheme.copyWith(
-            surface: const Color(0xFF222323),
-            onSurface: const Color(0xFFECEDED),
-            onSurfaceVariant: const Color(0xFF9BA0A0),
-            surfaceContainerLowest: const Color(0xFF1B1C1C),
-            surfaceContainerLow: const Color(0xFF2A2B2B),
-            surfaceContainer: const Color(0xFF2F3030),
-            surfaceContainerHigh: const Color(0xFF353737),
-            surfaceContainerHighest: const Color(0xFF3D3F3F),
-            outline: const Color(0xFF4C4E4E),
-            outlineVariant: const Color(0xFF383A3A),
-          )
-        : base0.colorScheme;
+    // Graphite on both themes, from the shared Octopilot tokens.
+    final scheme = base0.colorScheme;
     final base = base0.copyWith(
       colorScheme: scheme,
       scaffoldBackgroundColor: scheme.surface,

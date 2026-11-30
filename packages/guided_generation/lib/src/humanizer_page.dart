@@ -180,7 +180,7 @@ class _GuidedHumanizerPageState extends ConsumerState<GuidedHumanizerPage> with 
     final cost = octoCharge(wordsHumanized: _selectedWords);
     if (have != null && have < cost) {
       HapticFeedback.heavyImpact();
-      setState(() => _error = 'Humanizing costs ${ggThousands(cost)} credits, but you only have ${ggThousands(have)}.');
+      setState(() => _error = 'Humanizing costs ${ggThousands(cost)} OctoCredits, but you only have ${ggThousands(have)}.');
       return;
     }
     HapticFeedback.mediumImpact();
@@ -270,7 +270,7 @@ class _GuidedHumanizerPageState extends ConsumerState<GuidedHumanizerPage> with 
     final stop = await ggConfirm(
       context,
       title: 'Stop waiting for StealthGPT?',
-      body: 'Your essay stays as it is, and no credits will be taken.',
+      body: 'Your essay stays as it is, and no OctoCredits will be taken.',
       yes: 'Keep waiting',
       no: 'Leave',
       icon: Icons.hourglass_top_rounded,
@@ -842,7 +842,7 @@ class _HumanizeButton extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    retry ? 'Your text is humanized; only the credits are left' : 'Costs ~${ggThousands(cost)} OctoCredits',
+                    retry ? 'Your text is humanized; only the OctoCredits are left' : 'Costs ~${ggThousands(cost)} OctoCredits',
                     style: theme.textTheme.labelSmall?.copyWith(color: Colors.white.withValues(alpha: .8)),
                   ),
                 ],

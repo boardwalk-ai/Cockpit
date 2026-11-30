@@ -47,10 +47,10 @@ Future<Uint8List> studyNotesPdf(Studio s, {DateTime? now}) async {
   Future<pw.Font> font(String file) async => pw.Font.ttf(
     await rootBundle.load('packages/cockpit_ui/assets/fonts/$file'),
   );
-  final body = await font('Poppins-Regular.ttf');
-  final medium = await font('Poppins-Medium.ttf');
-  final head = await font('PlusJakartaSans-Bold.ttf');
-  const accent = PdfColor.fromInt(0xFFC40C1A);
+  final body = await font('GoogleSans-Regular.ttf');
+  final medium = await font('GoogleSans-Medium.ttf');
+  final head = await font('GoogleSans-Bold.ttf');
+  const accent = PdfColor.fromInt(0xFFE11D2E); // OctoRed.fill
   const muted = PdfColor.fromInt(0xFF6B6B66);
   const line = PdfColor.fromInt(0xFFE0DDD6);
 

@@ -1,6 +1,6 @@
 part of 'octo_notes_home_page.dart';
 
-const _serif = 'packages/cockpit_ui/Literata';
+const _serif = 'packages/cockpit_ui/GoogleSans';
 const _hand = 'packages/cockpit_ui/Caveat';
 
 // ===========================================================================
@@ -292,6 +292,9 @@ class _PcTop extends ConsumerWidget {
     final now = DateTime.now();
     return Row(
       children: [
+        // The app's sidebar (nothing when OctoNotes runs on its own).
+        const HostMenuButton(),
+        const SizedBox(width: CockpitSpacing.xs),
         _PcHover(
           lift: false,
           child: Tooltip(

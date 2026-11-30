@@ -1,3 +1,4 @@
+import 'package:cockpit_module/cockpit_module.dart' show HostMenuButton;
 import 'package:cockpit_ui/cockpit_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -99,6 +100,7 @@ class _TopicLibraryPageState extends ConsumerState<TopicLibraryPage> {
 
     return Scaffold(
       appBar: AppBar(
+        actions: const [HostMenuButton()],
         title: const Text('Topic Library'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),

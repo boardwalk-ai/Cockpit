@@ -43,7 +43,7 @@ class _PairPanelState extends ConsumerState<PairPanel> {
   Future<void> _create() async {
     final api = ref.read(octoNotesApiProvider);
     if (api == null) {
-      setState(() => _error = 'Pairing needs the OctoNotes server. Sign in first.');
+      setState(() => _error = 'Pairing needs the Notes server. Sign in first.');
       return;
     }
     setState(() => _error = null);
@@ -242,8 +242,8 @@ class _PairPanelState extends ConsumerState<PairPanel> {
           const SizedBox(height: CockpitSpacing.xs),
           Text(
             _qr
-                ? 'On your phone: OctoNotes → Join as recorder → Scan QR'
-                : 'On your phone: OctoNotes → Join as recorder, then type this code',
+                ? 'On your phone: Notes → Join as recorder → Scan QR'
+                : 'On your phone: Notes → Join as recorder, then type this code',
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
           ),

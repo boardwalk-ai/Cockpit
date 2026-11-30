@@ -14,6 +14,7 @@ class AuroraBackground extends StatefulWidget {
     required this.child,
     this.energy = 0,
     this.colors,
+    this.strength,
   });
 
   final Widget child;
@@ -21,6 +22,10 @@ class AuroraBackground extends StatefulWidget {
 
   /// Defaults to red, teal and violet.
   final List<Color>? colors;
+
+  /// How strong the glows are (default: 0.22 dark, 0.16 light). Behind the
+  /// chat it is fainter, so the conversation stays the thing to read.
+  final double? strength;
 
   @override
   State<AuroraBackground> createState() => _AuroraBackgroundState();
@@ -69,7 +74,7 @@ class _AuroraBackgroundState extends State<AuroraBackground>
                 time: _c,
                 colors: colors,
                 energy: energy,
-                strength: dark ? 0.22 : 0.16,
+                strength: widget.strength ?? (dark ? 0.22 : 0.16),
               ),
             ),
           ),

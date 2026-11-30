@@ -18,7 +18,9 @@ Future<void> _loadFont(String family, String path) async {
 
 void main() {
   setUpAll(() async {
-    await _loadFont('packages/octo_slides/GoogleSansFlex', 'assets/fonts/GoogleSansFlex.ttf');
+    for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+      await _loadFont('packages/cockpit_ui/GoogleSans', '../cockpit_ui/assets/fonts/GoogleSans-$w.ttf');
+    }
     final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? r'C:\Users\Luuc\AppData\Local\Programs\flutter';
     await _loadFont('MaterialIcons', '$flutterRoot/bin/cache/artifacts/material_fonts/materialicons-regular.otf');
   });

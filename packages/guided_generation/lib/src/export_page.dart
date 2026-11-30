@@ -475,7 +475,7 @@ class _GuidedExportPageState extends ConsumerState<GuidedExportPage> with Ticker
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     const lines = [
-      'Thanks for using Octopilot AI.',
+      'Thanks for using Octopilot.',
       'This page is where your final draft stops being a file and starts becoming a memory.',
       'Every paragraph here was carried by long nights, stubborn ideas, and a workflow built to carry the weight.',
     ];

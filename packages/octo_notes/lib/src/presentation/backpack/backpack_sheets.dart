@@ -135,7 +135,7 @@ class _SubjectFormState extends ConsumerState<_SubjectForm> {
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           title: const Text('Add class time'),
-          subtitle: const Text('Puts it on your timetable'),
+          subtitle: const Text('Puts it on your time table'),
           value: _withClass,
           onChanged: (v) => setState(() {
             _withClass = v;
@@ -323,7 +323,7 @@ class _TimetableState extends ConsumerState<_Timetable> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _sheetTitle(context, 'Timetable'),
+          _sheetTitle(context, 'Time Table'),
           if (_classes.isEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),

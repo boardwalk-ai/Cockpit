@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
+import 'package:cockpit_module/cockpit_module.dart' show HostMenu;
 import 'package:flutter/material.dart';
 
 import '../session/gw_session.dart';
@@ -260,6 +261,21 @@ class _Header extends StatelessWidget {
           Image.asset(GwAssets.ghost, width: 34, height: 34),
           const SizedBox(width: 10),
           const Expanded(child: GwWordmark(fontSize: 15)),
+          // In the Octopilot app: its sidebar, for the other modules.
+          if (HostMenu.maybeOf(context) case final menu?)
+            GwPressable(
+              tooltip: 'Octopilot menu',
+              onTap: () {
+                onClose();
+                // Once this drawer has slid away.
+                Future<void>.delayed(const Duration(milliseconds: 220), menu.open);
+              },
+              child: const SizedBox(
+                width: kGwButton,
+                height: kGwButton,
+                child: Icon(Icons.apps_rounded, color: Colors.white70, size: 22),
+              ),
+            ),
           GwPressable(
             tooltip: 'Close',
             onTap: onClose,

@@ -72,7 +72,7 @@ void main() {
     expect(find.text('Teach me'), findsOneWidget);
     expect(find.text('TOPICS'), findsOneWidget);
     expect(find.textContaining('Continue · '), findsOneWidget);
-    expect(find.bySemanticsLabel('Ask AI'), findsOneWidget);
+    expect(find.bySemanticsLabel('Ask Octo'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

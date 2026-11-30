@@ -179,7 +179,10 @@ class ChatBackdrop extends StatelessWidget {
       valueListenable: services.chatBackground,
       builder: (context, id, _) {
         final style = chatBackgroundById(id);
-        if (style.id == 'aurora') return AuroraBackground(child: child);
+        if (style.id == 'aurora') {
+          final dark = Theme.of(context).brightness == Brightness.dark;
+          return AuroraBackground(strength: dark ? .1 : .08, child: child);
+        }
         final c = ShellColors.of(context);
         final dark = Theme.of(context).brightness == Brightness.dark;
         return ColoredBox(

@@ -1,6 +1,6 @@
 part of 'octo_notes_home_page.dart';
 
-const _red = Color(0xFFE11D2E);
+const _red = OctoRed.fill;
 const _gold = Color(0xFFE8B84B);
 
 /// Courses for the home shelf; empty without a backend.
@@ -157,6 +157,8 @@ class _PhoneTop extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
         children: [
+          // The app's sidebar (nothing when OctoNotes runs on its own).
+          const HostMenuButton(),
           Expanded(
             child: Text('Notes',
                 maxLines: 1,

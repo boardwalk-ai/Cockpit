@@ -233,7 +233,7 @@ class SessionRecorder extends ChangeNotifier {
       androidNotificationOptions: AndroidNotificationOptions(
         channelId: 'octonotes_recording',
         channelName: 'Lecture recording',
-        channelDescription: 'Shown while OctoNotes records a lecture.',
+        channelDescription: 'Shown while Notes records a lecture.',
         onlyAlertOnce: true,
       ),
       iosNotificationOptions: const IOSNotificationOptions(showNotification: false),

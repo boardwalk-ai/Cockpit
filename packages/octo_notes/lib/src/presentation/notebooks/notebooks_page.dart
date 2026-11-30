@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:cockpit_module/cockpit_module.dart' show HostMenuButton;
 import 'package:cockpit_ui/cockpit_ui.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -399,6 +400,7 @@ class _NotebooksPageState extends ConsumerState<NotebooksPage> {
                                     icon: const Icon(Icons.chevron_left_rounded),
                                     onPressed: () => context.canPop() ? context.pop() : context.go('/notes'),
                                   ),
+                                  const HostMenuButton(),
                                   const Spacer(),
                                 ],
                               ),
@@ -998,6 +1000,7 @@ class _NotebookPageState extends State<_NotebookPage> with SingleTickerProviderS
                             Navigator.of(context).maybePop();
                           },
                         ),
+                        const HostMenuButton(),
                       ],
                     ),
                   ),

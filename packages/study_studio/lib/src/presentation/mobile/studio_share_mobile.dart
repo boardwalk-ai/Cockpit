@@ -375,7 +375,7 @@ class _SharePreviewPageState extends ConsumerState<SharePreviewPage> {
                       index: 3,
                       child: Text(
                         'You get your own copy: your progress starts fresh, '
-                        'and Ask AI works on its material. The original files '
+                        'and Ask Octo works on its material. The original files '
                         'aren’t included.',
                         style: t.small.copyWith(fontSize: 13, height: 1.5),
                       ),

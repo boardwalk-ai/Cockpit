@@ -853,7 +853,7 @@ class _LiveLassoMenu extends StatelessWidget {
               },
               style: TextButton.styleFrom(foregroundColor: const Color(0xFFE8B84B)),
               icon: const Icon(Icons.auto_awesome_rounded, size: 17),
-              label: const Text('Ask AI'),
+              label: const Text('Ask Octo'),
             ),
           action(Icons.copy_rounded, 'Duplicate', ink.duplicateSelection),
           action(Icons.delete_outline_rounded, 'Delete', ink.deleteSelection),

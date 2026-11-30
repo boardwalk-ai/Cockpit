@@ -1,3 +1,4 @@
+import 'package:cockpit_ui/cockpit_ui.dart' show OctoNeutral, OctoRed;
 import 'package:flutter/material.dart';
 
 /// The shell's colours, for dark and light. Widgets read them with
@@ -13,32 +14,34 @@ class ShellColors extends ThemeExtension<ShellColors> {
     required this.muted,
     required this.hint,
     required this.accent,
+    required this.accentFill,
     required this.onAccent,
   });
 
-  /// GhostWriter's palette: near-black, red accent.
-  static const dark = ShellColors(
-    background: Color(0xFF222323),
-    surface: Color(0xFF1B1C1C),
-    raised: Color(0xFF2A2B2B),
-    border: Color(0xFF3A3C3C),
-    text: Color(0xFFE6E6E8),
-    muted: Color(0xFFA0A2A5),
-    hint: Color(0xFF7C7E81),
-    accent: Color(0xFFFF343C),
+  /// Graphite and the brand red, from the shared Octopilot tokens.
+  static final dark = ShellColors(
+    background: OctoNeutral.dark.page,
+    surface: OctoNeutral.dark.card,
+    raised: OctoNeutral.dark.raised,
+    border: OctoNeutral.dark.hairline,
+    text: OctoNeutral.dark.text,
+    muted: OctoNeutral.dark.textSecondary,
+    hint: OctoNeutral.dark.textMuted,
+    accent: OctoRed.inkDark,
+    accentFill: OctoRed.fill,
     onAccent: Colors.white,
   );
 
-  /// Warm off-white, same red.
-  static const light = ShellColors(
-    background: Color(0xFFF6F5F2),
-    surface: Color(0xFFFFFFFF),
-    raised: Color(0xFFEDEBE6),
-    border: Color(0xFFE0DDD6),
-    text: Color(0xFF1B1C1C),
-    muted: Color(0xFF5F5E5A),
-    hint: Color(0xFF8A8984),
-    accent: Color(0xFFE11D2E),
+  static final light = ShellColors(
+    background: OctoNeutral.light.page,
+    surface: OctoNeutral.light.card,
+    raised: OctoNeutral.light.raised,
+    border: OctoNeutral.light.hairline,
+    text: OctoNeutral.light.text,
+    muted: OctoNeutral.light.textSecondary,
+    hint: OctoNeutral.light.textMuted,
+    accent: OctoRed.inkLight,
+    accentFill: OctoRed.fill,
     onAccent: Colors.white,
   );
 
@@ -53,7 +56,11 @@ class ShellColors extends ThemeExtension<ShellColors> {
   final Color text;
   final Color muted;
   final Color hint;
+  /// Red drawn on the surfaces: text, icons, marks.
   final Color accent;
+
+  /// Red under white text: buttons, the selected segment.
+  final Color accentFill;
   final Color onAccent;
 
   static ShellColors of(BuildContext context) =>
@@ -69,6 +76,7 @@ class ShellColors extends ThemeExtension<ShellColors> {
     Color? muted,
     Color? hint,
     Color? accent,
+    Color? accentFill,
     Color? onAccent,
   }) => ShellColors(
     background: background ?? this.background,
@@ -79,6 +87,7 @@ class ShellColors extends ThemeExtension<ShellColors> {
     muted: muted ?? this.muted,
     hint: hint ?? this.hint,
     accent: accent ?? this.accent,
+    accentFill: accentFill ?? this.accentFill,
     onAccent: onAccent ?? this.onAccent,
   );
 
@@ -95,13 +104,14 @@ class ShellColors extends ThemeExtension<ShellColors> {
       muted: mix(muted, other.muted),
       hint: mix(hint, other.hint),
       accent: mix(accent, other.accent),
+      accentFill: mix(accentFill, other.accentFill),
       onAccent: mix(onAccent, other.onAccent),
     );
   }
 }
 
 /// The shared face, bundled by cockpit_ui.
-const String kShellFont = 'packages/cockpit_ui/PlusJakartaSans';
+const String kShellFont = 'packages/cockpit_ui/GoogleSans';
 
 ThemeData buildShellTheme(Brightness brightness) {
   final c = brightness == Brightness.dark
@@ -109,10 +119,10 @@ ThemeData buildShellTheme(Brightness brightness) {
       : ShellColors.light;
   final scheme =
       ColorScheme.fromSeed(
-        seedColor: c.accent,
+        seedColor: c.accentFill,
         brightness: brightness,
       ).copyWith(
-        primary: c.accent,
+        primary: c.accentFill,
         onPrimary: c.onAccent,
         surface: c.background,
         onSurface: c.text,

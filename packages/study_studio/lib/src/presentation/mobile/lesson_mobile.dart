@@ -66,7 +66,7 @@ class LessonMobile extends StatefulWidget {
   final int total;
   final VoidCallback onBack;
 
-  /// Opens Ask AI on this topic.
+  /// Opens Ask Octo on this topic.
   final VoidCallback onAsk;
 
   /// "Got it": marks it learned and moves on.
@@ -868,7 +868,7 @@ class _Sources extends StatelessWidget {
   }
 }
 
-/// Ask AI and "Got it", over a fade.
+/// Ask Octo and "Got it", over a fade.
 class _Foot extends StatelessWidget {
   const _Foot({
     required this.hasNext,
@@ -901,7 +901,7 @@ class _Foot extends StatelessWidget {
       child: Row(
         children: [
           SmPressable(
-            semanticLabel: 'Ask AI about this',
+            semanticLabel: 'Ask Octo about this',
             haptic: SmHaptics.tap,
             scale: 0.9,
             onTap: onAsk,

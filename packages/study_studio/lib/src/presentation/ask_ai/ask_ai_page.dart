@@ -8,7 +8,7 @@ import '../widgets/studio_palette.dart';
 import '../widgets/studio_scaffold.dart';
 import 'ask_ai_phone_page.dart';
 
-/// Screen 14 — Ask AI.
+/// Screen 14 — Ask Octo.
 ///
 /// Uses presentation-only mock data, as requested by the internship brief.
 /// The layout follows the supplied design with a conversation area, AI context,
@@ -146,7 +146,7 @@ class _Header extends StatelessWidget {
                   Icon(Icons.auto_awesome, size: 15, color: scheme.primary),
                   const SizedBox(width: 5),
                   Text(
-                    'Ask AI',
+                    'Ask Octo',
                     style: theme.textTheme.titleSmall?.copyWith(
                       color: scheme.primary,
                       fontWeight: FontWeight.w700,

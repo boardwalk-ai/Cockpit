@@ -330,7 +330,7 @@ class _RoundButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = ShellColors.of(context);
     final size = big ? 76.0 : 58.0;
-    final fill = danger ? c.accent : c.surface.withValues(alpha: 0.75);
+    final fill = danger ? c.accentFill : c.surface.withValues(alpha: 0.75);
     final fg = danger ? c.onAccent : c.text;
     return Tooltip(
       message: tooltip,

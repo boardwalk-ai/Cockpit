@@ -149,7 +149,7 @@ class _GuidedGenerationPageState extends ConsumerState<GuidedGenerationPage> wit
         final have = ref.read(guidedHostProvider).account.value?.credits;
         final cost = octoCharge(wordsGenerated: _words);
         if (have != null && have < cost) {
-          _fail('Generating costs ${ggThousands(cost)} credits, but you only have ${ggThousands(have)}.');
+          _fail('Generating costs ${ggThousands(cost)} OctoCredits, but you only have ${ggThousands(have)}.');
           return;
         }
         final job = await api.startJob(documentId: id, holder: ref.read(essaySessionProvider).holder, request: generationRequest(d));
@@ -184,7 +184,7 @@ class _GuidedGenerationPageState extends ConsumerState<GuidedGenerationPage> wit
     });
     _run = events.listen(
       _on,
-      onError: (Object e) => _fail(e is GuidedApiException ? e.message : 'The writer stopped before the essay was finished. No credits were taken.'),
+      onError: (Object e) => _fail(e is GuidedApiException ? e.message : 'The writer stopped before the essay was finished. No OctoCredits were taken.'),
       cancelOnError: true,
     );
   }
@@ -198,7 +198,7 @@ class _GuidedGenerationPageState extends ConsumerState<GuidedGenerationPage> wit
     final have = ref.read(guidedHostProvider).account.value?.credits;
     final cost = octoCharge(wordsGenerated: _words);
     if (have != null && have < cost) {
-      _fail('Generating costs ${ggThousands(cost)} credits, but you only have ${ggThousands(have)}.');
+      _fail('Generating costs ${ggThousands(cost)} OctoCredits, but you only have ${ggThousands(have)}.');
       return;
     }
     _run?.cancel();
@@ -217,7 +217,7 @@ class _GuidedGenerationPageState extends ConsumerState<GuidedGenerationPage> wit
         .generate(generationRequest(d))
         .listen(
           _on,
-          onError: (Object e) => _fail(e is GuidedApiException ? e.message : 'The writer stopped before the essay was finished. No credits were taken.'),
+          onError: (Object e) => _fail(e is GuidedApiException ? e.message : 'The writer stopped before the essay was finished. No OctoCredits were taken.'),
           cancelOnError: true,
         );
   }
@@ -407,8 +407,8 @@ class _GuidedGenerationPageState extends ConsumerState<GuidedGenerationPage> wit
       context,
       title: 'Stop writing?',
       body: _phase == _Phase.charging
-          ? 'Your essay is finished and its credits are being taken. Stay a moment.'
-          : 'Lucas will stop, and no credits will be taken. You can start again from Format.',
+          ? 'Your essay is finished and its OctoCredits are being taken. Stay a moment.'
+          : 'Lucas will stop, and no OctoCredits will be taken. You can start again from Format.',
       yes: _phase == _Phase.charging ? 'Stay' : 'Stop writing',
       no: _phase == _Phase.charging ? 'Leave anyway' : 'Keep writing',
       icon: Icons.edit_off_outlined,
@@ -466,7 +466,7 @@ class _GuidedGenerationPageState extends ConsumerState<GuidedGenerationPage> wit
     final (title, line) = switch (_phase) {
       _Phase.failed => ('Generation failed', 'We ran into a problem while writing your essay.'),
       _Phase.done => ('Generation complete', 'Preparing your preview...'),
-      _Phase.charging => ('Generation complete', 'Taking the credits for your essay...'),
+      _Phase.charging => ('Generation complete', 'Taking the OctoCredits for your essay...'),
       _Phase.reading => ('Crafting your essay', 'Zuly is reading source ${_reading?.$1 ?? 1} of ${_reading?.$2 ?? sources}'),
       _ => (
         'Crafting your essay',
@@ -792,7 +792,7 @@ class _GuidedGenerationPageState extends ConsumerState<GuidedGenerationPage> wit
           Icon(Icons.info_outline_rounded, size: 16, color: scheme.onSurfaceVariant),
           const SizedBox(width: 6),
           Flexible(
-            child: Text('Credits are taken only when the essay is done', style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+            child: Text('OctoCredits are taken only when the essay is done', style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
           ),
         ],
       ),

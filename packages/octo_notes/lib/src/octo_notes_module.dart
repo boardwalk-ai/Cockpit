@@ -1,4 +1,5 @@
 import 'package:cockpit_module/cockpit_module.dart';
+import 'package:cockpit_ui/cockpit_ui.dart' show OctoRed;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -32,7 +33,7 @@ class OctoNotesModule extends CockpitModule {
   IconData get icon => Icons.mic_none_rounded;
 
   @override
-  Color? get accentColor => const Color(0xFFE11D2E); // brand red
+  Color? get accentColor => OctoRed.fill; // brand red
 
   @override
   String get rootPath => '/notes';

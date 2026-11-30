@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../chat/main_chat.dart';
-import '../motion.dart';
 import '../shell_scope.dart';
 import '../shell_theme.dart';
 import '../widgets.dart';
@@ -43,6 +42,7 @@ class _ShellDrawerState extends State<ShellDrawer> {
       if (router != null && router.routerDelegate.currentConfiguration.uri.path != '/') router.go('/');
     }
 
+    final current = services.currentModule.value;
     return Drawer(
       backgroundColor: c.surface,
       width: 300,
@@ -53,24 +53,21 @@ class _ShellDrawerState extends State<ShellDrawer> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // Everything starts on one line, 20 from the edge: the list's 8
+            // plus each row's 12.
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 14, 10, 6),
+              padding: const EdgeInsets.fromLTRB(20, 12, 8, 8),
               child: Row(
                 children: [
                   Expanded(
                     child: Text(
                       'Octopilot',
-                      style: TextStyle(
-                        color: c.text,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: TextStyle(color: c.text, fontSize: 18, fontWeight: FontWeight.w500),
                     ),
                   ),
                   IconButton(
                     tooltip: 'New chat',
-                    color: c.text,
-                    icon: const Icon(Icons.edit_square),
+                    icon: Icon(Icons.edit_outlined, size: 20, color: c.text),
                     onPressed: () {
                       conversation.newChat();
                       toChat();
@@ -95,83 +92,64 @@ class _ShellDrawerState extends State<ShellDrawer> {
                   return ListenableBuilder(
                     listenable: conversation,
                     builder: (context, _) => ListView(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
+                      padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
                       children: [
-                        for (final (i, m) in modules.indexed)
-                          Reveal(
+                        for (final m in modules)
+                          _NavRow(
                             key: ValueKey('module-${m.id}'),
-                            delay: Duration(milliseconds: 35 * i),
-                            offset: const Offset(-0.12, 0),
-                            scale: 1,
-                            child: ListTile(
-                              dense: true,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                              leading: Icon(m.icon, color: c.text, size: 22),
-                              title: Text(
-                                m.title,
-                                style: TextStyle(color: c.text, fontSize: 14, fontWeight: FontWeight.w500),
-                              ),
-                              onTap: () {
-                                close();
-                                services.openModule(context, m);
-                              },
-                            ),
+                            icon: m.icon,
+                            label: m.title,
+                            selected: current == m.id,
+                            onTap: () {
+                              close();
+                              services.openModule(context, m);
+                            },
                           ),
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(12, 14, 12, 4),
+                          padding: const EdgeInsets.fromLTRB(12, 24, 12, 8),
                           child: Text(
-                            'HISTORY',
-                            style: TextStyle(color: c.muted, fontSize: 11, letterSpacing: 1),
+                            'History',
+                            style: TextStyle(color: c.muted, fontSize: 12, fontWeight: FontWeight.w500),
                           ),
                         ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                          child: TextField(
+                        TextField(
                             onChanged: (q) => setState(() => _query = q.trim()),
-                            style: TextStyle(color: c.text, fontSize: 12),
+                            style: TextStyle(color: c.text, fontSize: 13),
                             cursorColor: c.accent,
                             decoration: InputDecoration(
                               isDense: true,
+                              // 36 tall: 13px text and 8 above and below.
+                              contentPadding: const EdgeInsets.symmetric(vertical: 10),
                               hintText: 'Search chats',
-                              hintStyle: TextStyle(color: c.hint),
-                              prefixIcon: Icon(Icons.search_rounded, color: c.hint),
+                              hintStyle: TextStyle(color: c.hint, fontSize: 13),
+                              prefixIcon: Icon(Icons.search_rounded, size: 18, color: c.hint),
+                              prefixIconConstraints: const BoxConstraints(minWidth: 40),
                               filled: true,
-                              fillColor: c.raised.withValues(alpha: 0.6),
+                              fillColor: c.raised,
                               border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(14),
+                                borderRadius: BorderRadius.circular(10),
                                 borderSide: BorderSide.none,
                               ),
                             ),
                           ),
-                        ),
+                        const SizedBox(height: 8),
                         if (shown.isEmpty)
                           Padding(
-                            padding: const EdgeInsets.all(20),
+                            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
                             child: Text(
-                              threads.isEmpty
-                                  ? 'Your chats show up here.'
-                                  : 'No chats match "$_query".',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(color: c.hint, fontSize: 12),
+                              threads.isEmpty ? 'Your chats show up here' : 'No chats match "$_query"',
+                              style: TextStyle(color: c.hint, fontSize: 13),
                             ),
                           ),
-                        for (final (i, thread) in shown.indexed)
-                          Reveal(
+                        for (final thread in shown)
+                          _ThreadTile(
                             key: ValueKey(thread.id),
-                            delay: Duration(milliseconds: 40 * (i % 12)),
-                            offset: const Offset(-0.12, 0),
-                            scale: 1,
-                            child: _ThreadTile(
-                              thread: thread,
-                              selected: thread.id == conversation.threadId,
-                              onOpen: () {
-                                conversation.open(thread.id);
-                                toChat();
-                              },
-                            ),
+                            thread: thread,
+                            selected: thread.id == conversation.threadId,
+                            onOpen: () {
+                              conversation.open(thread.id);
+                              toChat();
+                            },
                           ),
                       ],
                     ),
@@ -179,27 +157,46 @@ class _ShellDrawerState extends State<ShellDrawer> {
                 },
               ),
             ),
-            Divider(height: 1, color: c.border),
+            Divider(height: 1, color: c.text.withValues(alpha: .08)),
             ValueListenableBuilder(
               valueListenable: services.account,
-              builder: (context, account, _) => ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                leading: ShellAvatar(account: account, size: 36),
-                title: Text(
-                  account?.name ?? 'Account',
-                  style: TextStyle(color: c.text, fontWeight: FontWeight.w600),
-                ),
-                subtitle: account?.credits == null
-                    ? null
-                    : Text(
-                        '${formatCredits(account!.credits!)} OctoCredits',
-                        style: TextStyle(color: c.muted, fontSize: 11),
-                      ),
-                trailing: Icon(Icons.settings_outlined, color: c.muted),
+              builder: (context, account, _) => InkWell(
                 onTap: () {
                   close();
                   context.push('/settings');
                 },
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+                  child: Row(
+                    children: [
+                      ShellAvatar(account: account, size: 36),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              account?.name ?? 'Account',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: c.text, fontSize: 14, fontWeight: FontWeight.w500),
+                            ),
+                            if (account?.credits != null)
+                              Text(
+                                '${formatCredits(account!.credits!)} OctoCredits',
+                                style: TextStyle(
+                                  color: c.muted,
+                                  fontSize: 12,
+                                  fontFeatures: const [FontFeature.tabularFigures()],
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      Icon(Icons.settings_outlined, size: 20, color: c.muted, semanticLabel: 'Settings'),
+                    ],
+                  ),
+                ),
               ),
             ),
           ],
@@ -209,8 +206,67 @@ class _ShellDrawerState extends State<ShellDrawer> {
   }
 }
 
+/// A module in the menu: one height, one icon column, one label line. The
+/// module on screen sits on a surface step (no accent: the menu stays quiet).
+class _NavRow extends StatelessWidget {
+  const _NavRow({super.key, required this.icon, required this.label, required this.selected, required this.onTap});
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ShellColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 2),
+      child: Material(
+        color: selected ? c.raised : Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+          side: selected ? BorderSide(color: c.text.withValues(alpha: .08)) : BorderSide.none,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Semantics(
+            selected: selected,
+            button: true,
+            child: SizedBox(
+              height: 40,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Row(
+                  children: [
+                    SizedBox(width: 20, child: Icon(icon, size: 20, color: selected ? c.text : c.muted)),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: c.text,
+                          fontSize: 14,
+                          fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _ThreadTile extends StatelessWidget {
   const _ThreadTile({
+    super.key,
     required this.thread,
     required this.selected,
     required this.onOpen,
@@ -266,26 +322,37 @@ class _ThreadTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = ShellColors.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 1),
-      child: ListTile(
-        dense: true,
-        selected: selected,
-        selectedTileColor: c.raised,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        title: Text(
-          thread.title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(color: c.text, fontSize: 12),
+      padding: const EdgeInsets.only(bottom: 2),
+      child: Material(
+        color: selected ? c.raised : Colors.transparent,
+        borderRadius: BorderRadius.circular(10),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onOpen,
+          onLongPress: () => _menu(context),
+          child: SizedBox(
+            height: 36,
+            child: Row(
+              children: [
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    thread.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: selected ? c.text : c.muted, fontSize: 13),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Chat options',
+                  visualDensity: VisualDensity.compact,
+                  icon: Icon(Icons.more_horiz_rounded, size: 18, color: c.hint),
+                  onPressed: () => _menu(context),
+                ),
+              ],
+            ),
+          ),
         ),
-        trailing: IconButton(
-          tooltip: 'Chat options',
-          visualDensity: VisualDensity.compact,
-          icon: Icon(Icons.more_horiz_rounded, color: c.hint, size: 20),
-          onPressed: () => _menu(context),
-        ),
-        onTap: onOpen,
-        onLongPress: () => _menu(context),
       ),
     );
   }

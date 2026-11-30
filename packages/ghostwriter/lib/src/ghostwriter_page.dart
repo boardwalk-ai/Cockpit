@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cockpit_ui/cockpit_ui.dart' show OctoRed;
 import 'package:flutter/material.dart';
 
 import 'demo/demo_run.dart';
@@ -51,7 +52,7 @@ class _GhostWriterPageState extends State<GhostWriterPage> {
   static const Color _panelSoft = Color(0xFF131416);
   static const Color _border = Color(0xFF2B2D31);
   static const Color _muted = Color(0xFF85878D);
-  static const Color _accent = Color(0xFFFF343C);
+  static const Color _accent = OctoRed.inkDark;
 
   @override
   void initState() {
@@ -321,7 +322,7 @@ class _GhostWriterPageState extends State<GhostWriterPage> {
       if (!mounted) return;
 
       setState(() {
-        _errorMessage = 'Could not start GhostWriter: $error';
+        _errorMessage = "Couldn't start Essays: $error";
       });
     } finally {
       _starting = false;
@@ -427,7 +428,7 @@ class _GhostWriterPageState extends State<GhostWriterPage> {
 
     if (runId == null) {
       setState(() {
-        _errorMessage = 'No active GhostWriter session.';
+        _errorMessage = 'No essay is open';
       });
       return;
     }
@@ -644,7 +645,7 @@ class _GhostWriterPageState extends State<GhostWriterPage> {
                         'Hey there, Ravshanjon',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: const Color(0xFFFF5258),
+                          color: OctoRed.inkDark,
                           shadows: [
                             Shadow(
                               color: const Color(
@@ -858,7 +859,7 @@ class _GhostWriterPageState extends State<GhostWriterPage> {
                                       horizontal: 22,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFFFF343C),
+                                      color: OctoRed.inkDark,
                                       borderRadius: BorderRadius.circular(999),
                                       boxShadow: [
                                         BoxShadow(
@@ -1015,7 +1016,7 @@ class _GhostWriterPageState extends State<GhostWriterPage> {
 
                     setState(() {
                       _askOctoAnswer =
-                          'This GhostWriter page helps you start an essay, manage your writing thread, and ask for revisions or guidance.';
+                          'Essays helps you start an essay, keep its writing thread, and ask Octo for revisions or guidance.';
                       _askOctoController.clear();
                     });
                   },
@@ -1160,7 +1161,7 @@ class _GhostWriterPageState extends State<GhostWriterPage> {
 
                     final title =
                         thread['title']?.toString() ??
-                        'Untitled GhostWriter Essay';
+                        'Untitled essay';
 
                     final status = thread['status']?.toString() ?? 'Saved';
 
@@ -1222,7 +1223,7 @@ class _GhostWriterPageState extends State<GhostWriterPage> {
           _WorkspaceHeader(
             finished: _stage == GhostWriterStage.finished,
             title: _promptController.text.trim().isEmpty
-                ? 'Untitled GhostWriter Essay'
+                ? 'Untitled essay'
                 : _promptController.text.trim(),
             citationStyle:
                 (_agentContext['citationStyle'] ??
@@ -1419,7 +1420,7 @@ class _GhostWriterPageState extends State<GhostWriterPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Your GhostWriter draft is complete.',
+            'Your draft is ready',
             style: TextStyle(color: Colors.white70, fontSize: 14, height: 1.5),
           ),
           const SizedBox(height: 18),
@@ -1534,7 +1535,7 @@ class _GhostWriterPageState extends State<GhostWriterPage> {
 
   Widget _buildEssayInfoPanel() {
     final topic = _promptController.text.trim().isEmpty
-        ? 'Untitled GhostWriter Essay'
+        ? 'Untitled essay'
         : _promptController.text.trim();
 
     final citationStyle =
@@ -1818,7 +1819,7 @@ class _GhostWriterTopBar extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         _TopChip(
-          label: '$credits OCTOCREDITS',
+          label: '$credits OctoCredits',
           dotColor: const Color(0xFFFFD54F),
         ),
         const SizedBox(width: 10),
@@ -1924,7 +1925,7 @@ class _WorkspaceHeader extends StatelessWidget {
         LinearProgressIndicator(
           minHeight: 2,
           value: finished ? 1 : 0.5,
-          color: const Color(0xFFFF343C),
+          color: OctoRed.inkDark,
           backgroundColor: const Color(0xFF1B1C1F),
         ),
       ],

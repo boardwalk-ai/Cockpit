@@ -10,7 +10,7 @@ class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
 
   static const _swatches = [
-    Color(0xFFE11D2E), // signal red (brand default)
+    OctoRed.fill, // signal red (brand default)
     Color(0xFFEA580C), // orange
     Color(0xFFE8B84B), // gold
     Color(0xFF16A34A), // green

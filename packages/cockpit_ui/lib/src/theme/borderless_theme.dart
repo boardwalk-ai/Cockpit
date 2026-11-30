@@ -12,8 +12,8 @@ import 'cockpit_theme.dart';
 /// Grouping comes from whitespace, hierarchy and proximity — not boxes.
 abstract final class BorderlessTheme {
   /// The single design-system font. Declared in `cockpit_ui`'s pubspec, so
-  /// Flutter namespaces the family as `packages/cockpit_ui/PlusJakartaSans`.
-  static const String font = 'packages/cockpit_ui/PlusJakartaSans';
+  /// Flutter namespaces the family as `packages/cockpit_ui/GoogleSans`.
+  static const String font = 'packages/cockpit_ui/GoogleSans';
 
   static const CockpitFonts _fonts = CockpitFonts(
     primary: font,

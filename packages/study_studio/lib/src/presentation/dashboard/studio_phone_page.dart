@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cockpit_ui/cockpit_ui.dart' show OctoRed;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -279,7 +280,7 @@ List<StudyMode> phoneModes(BuildContext context, Studio studio) {
   return [
     StudyMode(
       icon: Icons.school_rounded,
-      color: const Color(0xFFC40C1A),
+      color: OctoRed.fill,
       title: 'Teach me',
       blurb: 'AI explains, you ask follow-ups',
       count: '${studio.topicCount} topics',

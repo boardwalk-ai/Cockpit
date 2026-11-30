@@ -211,7 +211,7 @@ class DemoMainChat extends LocalMainChat {
   static String _canned(String text) {
     final q = text.toLowerCase();
     if (q.contains('essay') || q.contains('write')) {
-      return 'For essays, open Create and pick GhostWriter. Tell it your '
+      return 'For essays, open Create and pick Essays. Tell it your '
           'topic and it asks a few questions, finds sources and writes the '
           'draft for you.';
     }
@@ -226,7 +226,7 @@ class DemoMainChat extends LocalMainChat {
       return 'OctoCredits pay for the work modules do, like writing an essay. '
           'Chatting here is free. Your balance is in Settings.';
     }
-    return "I'm Octopilot's assistant. I can help you find your way around "
+    return "I'm Octo. I can help you find your way around "
         'the app: Create for writing, Learn for studying and Organize for '
         'notes. What would you like to do?';
   }

@@ -68,7 +68,7 @@ class _Turn {
   StreamSubscription<AskEvent>? sub;
 }
 
-/// Ask AI on a phone: a chat about the studio's files. Before the first
+/// Ask Octo on a phone: a chat about the studio's files. Before the first
 /// question it offers three from the weak spots; each answer cites its
 /// sources and links to the topic it's about (lesson, quiz, cards).
 class AskAiMobile extends StatefulWidget {
@@ -266,7 +266,7 @@ class _AskAiMobileState extends State<AskAiMobile> {
       backgroundColor: c.background,
       body: SmHeaderPage(
         header: SmHeader(
-          title: 'Ask AI',
+          title: 'Ask Octo',
           onBack: widget.onBack,
           trailing: _turns.isEmpty
               ? null

@@ -6,7 +6,6 @@ import '../shell_scope.dart';
 import '../shell_theme.dart';
 
 /// The blue of the Live button (talking with Octopilot).
-const liveBlue = Color(0xFF2F6FEB);
 
 /// The chat's input, ChatGPT style: the message on top; underneath, a photo,
 /// web search (for this message only), the model and its thinking level,
@@ -111,15 +110,15 @@ class _ChatInputBarState extends State<ChatInputBar> {
     final focused = widget.focusNode?.hasFocus ?? false;
     final canSend = _hasText || _image != null;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(10, 4, 10, 10),
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
       child: AnimatedContainer(
-        duration: motion(context, const Duration(milliseconds: 260)),
-        padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
+        duration: motion(context, const Duration(milliseconds: 200)),
+        padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
         decoration: BoxDecoration(
-          color: c.surface.withValues(alpha: 0.95),
-          borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: focused ? c.accent.withValues(alpha: 0.5) : c.border),
-          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.14), blurRadius: 24, offset: const Offset(0, 8))],
+          color: c.surface,
+          borderRadius: BorderRadius.circular(20),
+          // A hairline; focused, a little stronger (no glow, no shadow).
+          border: Border.all(color: c.text.withValues(alpha: focused ? .24 : .08)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -173,7 +172,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
               children: [
                 if (services.pickImage != null)
                   _Round(icon: Icons.add_rounded, tooltip: 'Add a photo', onTap: _pick, color: c.raised, iconColor: c.text),
-                const SizedBox(width: 6),
+                const SizedBox(width: 8),
                 ValueListenableBuilder(
                   valueListenable: services.chatWeb,
                   builder: (context, web, _) => Semantics(
@@ -190,21 +189,22 @@ class _ChatInputBarState extends State<ChatInputBar> {
                           services.chatWeb.value = !web;
                         },
                         child: AnimatedContainer(
-                          duration: motion(context, const Duration(milliseconds: 250)),
-                          height: 34,
-                          padding: EdgeInsets.symmetric(horizontal: web ? 10 : 8),
+                          duration: motion(context, const Duration(milliseconds: 200)),
+                          height: 32,
+                          padding: EdgeInsets.symmetric(horizontal: web ? 12 : 8),
+                          // On: a surface step and a stronger hairline.
                           decoration: BoxDecoration(
-                            color: web ? liveBlue.withValues(alpha: .18) : Colors.transparent,
-                            borderRadius: BorderRadius.circular(99),
-                            border: Border.all(color: web ? liveBlue.withValues(alpha: .6) : c.border),
+                            color: web ? c.raised : Colors.transparent,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: c.text.withValues(alpha: web ? .24 : .08)),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.public_rounded, size: 17, color: web ? const Color(0xFF7FA8FF) : c.muted),
+                              Icon(Icons.public_rounded, size: 16, color: web ? c.text : c.muted),
                               if (web) ...[
                                 const SizedBox(width: 4),
-                                const Text('Web', style: TextStyle(color: Color(0xFF7FA8FF), fontSize: 12, fontWeight: FontWeight.w600)),
+                                Text('Web', style: TextStyle(color: c.text, fontSize: 12, fontWeight: FontWeight.w500)),
                               ],
                             ],
                           ),
@@ -220,7 +220,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
                   tooltip: _dictating ? 'Stop dictating' : 'Dictate',
                   onTap: _dictate,
                   color: _dictating ? c.accent.withValues(alpha: .2) : Colors.transparent,
-                  iconColor: _dictating ? c.accent : c.text,
+                  iconColor: _dictating ? c.accent : c.muted,
                 ),
                 const SizedBox(width: 4),
                 AnimatedSwitcher(
@@ -242,7 +242,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
                               icon: Icons.arrow_upward_rounded,
                               tooltip: 'Send',
                               onTap: _send,
-                              color: c.accent,
+                              color: c.accentFill,
                               iconColor: c.onAccent,
                               size: 40,
                             )
@@ -254,8 +254,9 @@ class _ChatInputBarState extends State<ChatInputBar> {
                                 Haptics.tap();
                                 widget.onLive();
                               },
-                              color: liveBlue,
-                              iconColor: Colors.white,
+                              // Off-white on dark (ink on light): red stays for Send.
+                              color: c.text,
+                              iconColor: c.background,
                               size: 40,
                             ),
                 ),
@@ -392,16 +393,16 @@ class _ModelSheet extends StatelessWidget {
           children: [
             Row(
               children: [
-                Expanded(child: Text('Model', style: TextStyle(color: c.text, fontSize: 18, fontWeight: FontWeight.w600))),
+                Expanded(child: Text('Model', style: TextStyle(color: c.text, fontSize: 18, fontWeight: FontWeight.w500))),
                 Icon(Icons.visibility_outlined, size: 15, color: c.muted),
                 const SizedBox(width: 4),
-                Text('All read photos', style: TextStyle(color: c.muted, fontSize: 11.5)),
+                Text('All read photos', style: TextStyle(color: c.muted, fontSize: 12)),
               ],
             ),
             if (current.thinks) ...[
-              const SizedBox(height: 14),
-              Text('THINKING', style: TextStyle(color: c.muted, fontSize: 11, letterSpacing: 1)),
-              const SizedBox(height: 6),
+              const SizedBox(height: 16),
+              Text('Thinking', style: TextStyle(color: c.muted, fontSize: 12, fontWeight: FontWeight.w500)),
+              const SizedBox(height: 8),
               SegmentedButton<String>(
                 showSelectedIcon: false,
                 segments: [for (final e in chatEfforts) ButtonSegment(value: e, label: Text(effortLabel(e)))],
@@ -412,7 +413,7 @@ class _ModelSheet extends StatelessWidget {
             for (final f in families) ...[
               Padding(
                 padding: const EdgeInsets.fromLTRB(4, 16, 4, 4),
-                child: Text(f.toUpperCase(), style: TextStyle(color: c.muted, fontSize: 11, letterSpacing: 1)),
+                child: Text(f, style: TextStyle(color: c.muted, fontSize: 12, fontWeight: FontWeight.w500)),
               ),
               for (final m in chatModels.where((m) => m.family == f))
                 _ModelRow(
@@ -428,7 +429,7 @@ class _ModelSheet extends StatelessWidget {
                 ),
             ],
             Padding(
-              padding: const EdgeInsets.fromLTRB(4, 14, 4, 0),
+              padding: const EdgeInsets.fromLTRB(4, 16, 4, 0),
               child: Text('● to ●●●● : how much each model costs to run, from least to most.',
                   style: TextStyle(color: c.hint, fontSize: 11)),
             ),
@@ -460,19 +461,19 @@ class _ModelRow extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 250),
           margin: const EdgeInsets.symmetric(vertical: 2),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            color: selected ? liveBlue.withValues(alpha: .16) : Colors.transparent,
+            color: selected ? c.raised : Colors.transparent,
             borderRadius: BorderRadius.circular(16),
           ),
           child: Row(
             children: [
               Container(
-                width: 30,
-                height: 30,
+                width: 32,
+                height: 32,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: mark, borderRadius: BorderRadius.circular(9)),
-                child: Text(model.family[0], style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                decoration: BoxDecoration(color: mark, borderRadius: BorderRadius.circular(8)),
+                child: Text(model.family[0], style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w500)),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -480,7 +481,7 @@ class _ModelRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(model.name, style: TextStyle(color: c.text, fontSize: 14)),
-                    Text(model.blurb, style: TextStyle(color: c.muted, fontSize: 11.5)),
+                    Text(model.blurb, style: TextStyle(color: c.muted, fontSize: 12)),
                   ],
                 ),
               ),
@@ -495,7 +496,7 @@ class _ModelRow extends StatelessWidget {
               AnimatedOpacity(
                 opacity: selected ? 1 : 0,
                 duration: const Duration(milliseconds: 200),
-                child: const Icon(Icons.check_rounded, color: Color(0xFF7FA8FF), size: 20),
+                child: Icon(Icons.check_rounded, color: c.accent, size: 20),
               ),
             ],
           ),

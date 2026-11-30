@@ -66,7 +66,7 @@ void main() {
     await open(tester);
     await send(tester, snapshot(locked: true));
 
-    expect(find.text('Read-only while GhostWriter writes.'), findsOneWidget);
+    expect(find.text('Read-only while Octo writes'), findsOneWidget);
     expect(find.byTooltip('Bold'), findsNothing);
     expect(find.byTooltip('History'), findsNothing);
 

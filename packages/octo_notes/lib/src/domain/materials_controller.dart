@@ -115,7 +115,7 @@ class MaterialsController extends ChangeNotifier {
       id: 'mat-week4',
       filename: 'Week 4 Slides.pdf',
       type: MaterialType.pdf,
-      deckPath: 'The Deck / Biology 101 / Resources / Week 4 Slides',
+      deckPath: 'The Shelf / Biology 101 / Resources / Week 4 Slides',
       pages: pages,
     ));
   }

@@ -1,3 +1,4 @@
+import 'package:cockpit_module/cockpit_module.dart' show HostMenuButton;
 import 'package:cockpit_ui/cockpit_ui.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -75,7 +76,7 @@ class _NotesDocsPageState extends ConsumerState<NotesDocsPage> {
     final f = picked?.files.singleOrNull;
     if (f == null || f.bytes == null) return;
     if (!f.name.toLowerCase().endsWith('.notes')) {
-      _say('Only OctoNotes files (.notes) open here.');
+      _say('Only Notes files (.notes) open here.');
       return;
     }
     setState(() => _busy = true);
@@ -122,6 +123,7 @@ class _NotesDocsPageState extends ConsumerState<NotesDocsPage> {
                           context.canPop() ? context.pop() : context.go('/notes');
                         },
                       ),
+                      const HostMenuButton(),
                       const SizedBox(width: CockpitSpacing.sm),
                       Expanded(child: Text('Your notes', style: theme.textTheme.headlineSmall)),
                       IconButton(

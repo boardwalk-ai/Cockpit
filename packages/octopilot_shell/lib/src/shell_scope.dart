@@ -30,7 +30,7 @@ class ShellServices {
     this.onSignIn,
     this.onSignOut,
     this.onDeleteAccount,
-    void Function(BuildContext context, ShellModuleEntry module)? openModule,
+    this.customOpenModule,
     Greeter? greeter,
     this.findNote,
     ValueNotifier<String>? chatModel,
@@ -41,12 +41,12 @@ class ShellServices {
     this.homeCard,
   }) : chatModel = chatModel ?? ValueNotifier(defaultChatModel),
        chatEffort = chatEffort ?? ValueNotifier('medium'),
-       chatBackground = chatBackground ?? ValueNotifier('aurora'),
+       // Plain: the chat is what's read; the others are a choice in Settings.
+       chatBackground = chatBackground ?? ValueNotifier('plain'),
        voice = voice ?? DemoVoiceEngine(),
        greeter = greeter ?? Greeter(),
        voiceId =
-           voiceId ?? ValueNotifier(voices.isEmpty ? '' : voices.first.id),
-       openModule = openModule ?? _push;
+           voiceId ?? ValueNotifier(voices.isEmpty ? '' : voices.first.id);
 
   final MainChat chat;
 
@@ -118,7 +118,56 @@ class ShellServices {
   /// Deletes the account for good (after the shell has asked).
   final Future<void> Function(BuildContext context)? onDeleteAccount;
 
-  final void Function(BuildContext context, ShellModuleEntry module) openModule;
+  /// How the host opens a module instead (null: switch tabs).
+  final void Function(BuildContext context, ShellModuleEntry module)? customOpenModule;
+
+  /// Opens [module]: switches to its tab, where it is as the user left it.
+  /// (A host may open modules its own way instead.)
+  void openModule(BuildContext context, ShellModuleEntry module) {
+    final custom = customOpenModule;
+    if (custom != null) return custom(context, module);
+    final tab = _tabIds.indexOf(module.id);
+    final tabs = _tabs;
+    if (tabs != null && tab >= 0) {
+      tabs.goBranch(tab);
+    } else {
+      context.push(module.path!);
+    }
+  }
+
+  /// Opens [path] from anywhere. In the current module it's pushed on top;
+  /// in another module that module's tab shows it (so it isn't stacked on
+  /// the wrong tab).
+  void openPath(BuildContext context, String path) {
+    final owner = moduleFor(path);
+    if (owner?.id == currentModule.value) {
+      context.push(path);
+    } else {
+      context.go(path);
+    }
+  }
+
+  /// The module whose page [location] is, or null (Home, Settings).
+  ShellModuleEntry? moduleFor(String location) {
+    final path = Uri.parse(location).path;
+    for (final m in modules) {
+      if (m.owns(path)) return m;
+    }
+    return null;
+  }
+
+  /// The module on screen (its id), or null on Home.
+  final ValueNotifier<String?> currentModule = ValueNotifier(null);
+
+  StatefulNavigationShell? _tabs;
+  List<String?> _tabIds = const [];
+
+  /// Called by the app's frame: the tabs, and which module each holds
+  /// (null = Home).
+  void attachTabs(StatefulNavigationShell tabs, List<String?> ids) {
+    _tabs = tabs;
+    _tabIds = ids;
+  }
 
   /// Finds the note "open my … notes" asks for: where to open it, or null
   /// when nothing matches. Null when the host can't search notes.
@@ -172,7 +221,7 @@ class ShellServices {
         return 'Opening ${module.title}';
       case OpenPath(:final path, :final label):
         leave?.call();
-        if (context.mounted) context.push(path);
+        if (context.mounted) openPath(context, path);
         return 'Opening $label';
       case FindNote(:final query):
         final find = findNote;
@@ -185,7 +234,7 @@ class ShellServices {
         }
         if (to == null) return "I couldn't find notes about $query.";
         leave?.call();
-        if (context.mounted) context.push(to);
+        if (context.mounted) openPath(context, to);
         return 'Opening your notes on $query';
     }
   }
@@ -198,8 +247,6 @@ class ShellServices {
       if (m.mode == mode) m,
   ];
 
-  static void _push(BuildContext context, ShellModuleEntry module) =>
-      context.push(module.path!);
 }
 
 /// Hands [ShellServices] to the shell's screens.

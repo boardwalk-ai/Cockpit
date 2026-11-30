@@ -219,7 +219,7 @@ class _BackpackSubjectScreenState extends ConsumerState<BackpackSubjectScreen> {
                 if (page == null) {
                   return const _Message(
                     icon: Icons.lock_outline_rounded,
-                    title: 'Sign in to use your Backpack',
+                    title: 'Sign in to use your Study Planner & Time Table',
                     body: 'Your subjects and files are kept with your account.',
                   );
                 }
@@ -237,6 +237,7 @@ class _BackpackSubjectScreenState extends ConsumerState<BackpackSubjectScreen> {
                             onPressed: () => context.canPop() ? context.pop() : context.go('/backpack'),
                             icon: const Icon(Icons.arrow_back_rounded),
                           ),
+                          const HostMenuButton(tonal: true),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Column(

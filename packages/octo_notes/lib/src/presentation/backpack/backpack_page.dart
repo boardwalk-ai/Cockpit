@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:cockpit_module/cockpit_module.dart' show HostMenuButton;
+import 'package:cockpit_ui/cockpit_ui.dart' show OctoMotion, OctoRed;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -16,7 +18,7 @@ part 'backpack_calendar.dart';
 part 'backpack_sheets.dart';
 part 'backpack_subject_page.dart';
 
-const _red = Color(0xFFE11D2E);
+const _red = OctoRed.fill;
 const _gold = Color(0xFFE8B84B);
 const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -73,10 +75,14 @@ class _BackpackPageState extends ConsumerState<BackpackPage> {
                     index: 0,
                     child: Row(
                       children: [
-                        IconButton.filledTonal(
-                          tooltip: 'Back',
-                          onPressed: () => context.canPop() ? context.pop() : context.go('/'),
-                          icon: const Icon(Icons.arrow_back_rounded),
+                        // The app's sidebar; on its own, back.
+                        HostMenuButton(
+                          tonal: true,
+                          fallback: IconButton.filledTonal(
+                            tooltip: 'Back',
+                            onPressed: () => context.canPop() ? context.pop() : context.go('/'),
+                            icon: const Icon(Icons.arrow_back_rounded),
+                          ),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -84,7 +90,7 @@ class _BackpackPageState extends ConsumerState<BackpackPage> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text('Organize', style: theme.textTheme.labelMedium?.copyWith(color: scheme.onSurfaceVariant)),
-                              Text('Backpack',
+                              Text('Study Planner & Time Table',
                                   style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w600, letterSpacing: -.6)),
                             ],
                           ),
@@ -104,7 +110,7 @@ class _BackpackPageState extends ConsumerState<BackpackPage> {
                       loading: () => const Center(child: CircularProgressIndicator()),
                       error: (e, _) => _Message(
                         icon: Icons.cloud_off_rounded,
-                        title: "Couldn't open your Backpack",
+                        title: "Couldn't open your Study Planner & Time Table",
                         body: _problem(e),
                         action: ('Try again', () => ref.invalidate(backpackProvider)),
                       ),
@@ -112,8 +118,8 @@ class _BackpackPageState extends ConsumerState<BackpackPage> {
                         if (home == null) {
                           return const _Message(
                             icon: Icons.lock_outline_rounded,
-                            title: 'Sign in to use your Backpack',
-                            body: 'Your subjects, files and timetable are kept with your account.',
+                            title: 'Sign in to use your Study Planner & Time Table',
+                            body: 'Your subjects, files and time table are kept with your account.',
                           );
                         }
                         return Column(
@@ -321,7 +327,7 @@ class _EmptyBackpackState extends State<_EmptyBackpack> with SingleTickerProvide
                 ),
               ),
               const SizedBox(height: 14),
-              Text('Your backpack is empty', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+              Text('Your Study Planner & Time Table is empty', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
               const SizedBox(height: 4),
               Text('Add a subject, then its chapters and files.',
                   style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
@@ -497,7 +503,7 @@ class _Today extends ConsumerWidget {
                         if (await showTimetableSheet(context, home) == true) ref.invalidate(backpackProvider);
                       },
                 icon: const Icon(Icons.calendar_month_outlined, size: 18),
-                label: const Text('Timetable'),
+                label: const Text('Time Table'),
               ),
             ],
           ),
@@ -536,7 +542,7 @@ class _Today extends ConsumerWidget {
                   if (classes.isEmpty)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Text(home.classes.isEmpty ? 'No classes on your timetable yet.' : 'No classes this day.',
+                      child: Text(home.classes.isEmpty ? 'No classes on your time table yet.' : 'No classes this day.',
                           style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
                     ),
                   for (final c in classes) _ClassRow(klass: c, subject: home.subject(c.subjectId), day: day),

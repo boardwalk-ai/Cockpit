@@ -1,3 +1,4 @@
+import 'package:cockpit_ui/cockpit_ui.dart' show OctoRed;
 import 'package:flutter/material.dart';
 
 /// Shown instead of the app to a signed-in account that isn't on the test
@@ -15,7 +16,7 @@ class NotInvitedApp extends StatelessWidget {
   final ValueNotifier<ThemeMode> theme;
   final Future<void> Function()? onSignOut;
 
-  static const _accent = Color(0xFFFF343C);
+  static const _accent = OctoRed.inkDark;
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(

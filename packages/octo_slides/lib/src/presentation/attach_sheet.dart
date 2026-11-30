@@ -80,7 +80,7 @@ class _AttachSheet extends StatelessWidget {
         row(1, Icons.document_scanner_outlined, 'Photo of notes', 'Whiteboard, notebook, handout', _Source.notesPhoto),
         row(2, Icons.image_outlined, 'Pictures to use', 'Your own photos in the slides', _Source.pictures),
         row(3, Icons.sticky_note_2_outlined, 'Notes', 'A notebook you wrote in the app', null),
-        row(4, Icons.folder_copy_outlined, 'The Deck', 'Your saved files', null),
+        row(4, Icons.folder_copy_outlined, 'The Shelf', 'Your saved files', null),
         const SizedBox(height: 12),
       ]),
     );

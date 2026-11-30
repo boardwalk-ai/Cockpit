@@ -11,6 +11,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # The shared Octopilot design tokens.
+  cockpit_ui:
+    path: ../cockpit_ui
   go_router: ^14.6.2
   http: ^1.5.0
   cockpit_module:
@@ -31,9 +34,4 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
-  # Google Sans Flex (OFL, see assets/fonts/OFL.txt): one variable file;
-  # weights and optical sizes are set through fontVariations (os_theme.dart).
-  fonts:
-    - family: GoogleSansFlex
-      fonts:
-        - asset: assets/fonts/GoogleSansFlex.ttf
+  # The font is Google Sans from cockpit_ui (OctoType.family).

@@ -102,16 +102,16 @@ Future<void> _settle(WidgetTester tester) async {
 
 void main() {
   setUpAll(() async {
-    final font = FontLoader('packages/cockpit_ui/PlusJakartaSans');
+    final font = FontLoader('packages/cockpit_ui/GoogleSans');
     for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
-      font.addFont(rootBundle.load('packages/cockpit_ui/assets/fonts/PlusJakartaSans-$w.ttf'));
+      font.addFont(rootBundle.load('packages/cockpit_ui/assets/fonts/GoogleSans-$w.ttf'));
     }
     await font.load();
   });
 
   testWidgets('signed out: says so, no made-up subjects', (tester) async {
     await _pump(tester, null);
-    expect(find.text('Sign in to use your Backpack'), findsOneWidget);
+    expect(find.text('Sign in to use your Study Planner & Time Table'), findsOneWidget);
     expect(find.text('Subject'), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -119,9 +119,9 @@ void main() {
   testWidgets('empty: the way in, then a subject from the sheet', (tester) async {
     final server = _Server();
     await _pump(tester, server.api());
-    expect(find.text('Backpack'), findsOneWidget);
-    expect(find.text('Your backpack is empty'), findsOneWidget);
-    expect(find.text('No classes on your timetable yet.'), findsOneWidget);
+    expect(find.text('Study Planner & Time Table'), findsOneWidget);
+    expect(find.text('Your Study Planner & Time Table is empty'), findsOneWidget);
+    expect(find.text('No classes on your time table yet.'), findsOneWidget);
 
     await tester.tap(find.bySemanticsLabel('Subject'));
     await _settle(tester);
@@ -145,7 +145,7 @@ void main() {
     expect(server.calls, contains('POST /v1/backpack/subjects'));
     expect(find.text('Mathematics'), findsOneWidget);
     expect(find.text('No chapters yet'), findsOneWidget);
-    expect(find.text('Your backpack is empty'), findsNothing);
+    expect(find.text('Your Study Planner & Time Table is empty'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -236,11 +236,68 @@ void main() {
     expect(find.text('Maths'), findsOneWidget, reason: 'the class block');
     expect(find.text('2:30 PM – 4:00 PM'), findsOneWidget);
     expect(find.text('Due · Algebra worksheet'), findsOneWidget);
+    // Portrait keeps the hours, with + Subject (not + Assignment) and the turn hint.
+    expect(find.widgetWithText(FilledButton, 'Subject'), findsOneWidget);
+    expect(find.text('Assignment'), findsNothing);
+    expect(find.text('Turn for the time table'), findsOneWidget);
 
-    // Back out to the month.
+    // Back out to the month, which has its own + Subject.
     await tester.tap(find.widgetWithText(TextButton, month));
     await _settle(tester);
     expect(cell, findsOneWidget);
+    expect(find.widgetWithText(FloatingActionButton, 'Subject'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FloatingActionButton, 'Subject'));
+    await _settle(tester);
+    expect(find.widgetWithText(TextField, 'Subject name'), findsOneWidget, reason: 'the new-subject sheet');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('turned sideways, a day is a one-day timetable; back returns to the month', (tester) async {
+    final server = _Server()
+      ..subjects.add({'id': 's1', 'name': 'Maths', 'color': '#9B6CEF', 'createdAt': '2026-11-15T00:00:00Z'})
+      ..subjects.add({'id': 's2', 'name': 'Marketing', 'color': '#5B8DEF', 'createdAt': '2026-11-15T00:00:00Z'});
+    // A day that isn't today, so nothing is "now" or past.
+    final now = DateTime.now();
+    final day = DateTime(now.year, now.month, now.day + 1);
+    server.classes
+      ..add({'id': 'k1', 'subjectId': 's1', 'days': [day.weekday], 'startMin': 540, 'endMin': 720})
+      ..add({'id': 'k2', 'subjectId': 's2', 'days': [day.weekday], 'startMin': 540, 'endMin': 720});
+    await _pump(tester, server.api());
+
+    const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    final month = months[day.month - 1];
+    await tester.tap(find.byTooltip('Calendar'));
+    await _settle(tester);
+    if (day.month != now.month) {
+      await tester.tap(find.byTooltip('Next month'));
+      await _settle(tester);
+    }
+    await tester.tap(find.bySemanticsLabel(RegExp('^${weekdays[day.weekday - 1]} ${day.day} $month, 2 classes')));
+    await _settle(tester);
+
+    // Turn the phone.
+    tester.view.physicalSize = const Size(844, 390);
+    await _settle(tester);
+    expect(find.text(weekdays[day.weekday - 1]), findsOneWidget, reason: 'the table header');
+    expect(find.bySemanticsLabel(RegExp(r'^Maths, 9:00 AM to 12:00 PM')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'^Marketing, 9:00 AM to 12:00 PM')), findsOneWidget);
+    expect(find.text('Free'), findsWidgets, reason: 'the empty hours');
+    expect(find.text('Turn for the time table'), findsNothing);
+    expect(find.widgetWithText(FilledButton, 'Subject'), findsOneWidget);
+    // The clash sits side by side.
+    final maths = tester.getRect(find.bySemanticsLabel(RegExp(r'^Maths, ')));
+    final marketing = tester.getRect(find.bySemanticsLabel(RegExp(r'^Marketing, ')));
+    expect(maths.top, marketing.top);
+    expect(maths.overlaps(marketing), isFalse);
+
+    // Next day, then back to the month.
+    await tester.tap(find.byTooltip('Next day'));
+    await _settle(tester);
+    expect(find.text(weekdays[day.weekday % 7]), findsOneWidget);
+    await tester.tap(find.byTooltip(RegExp('^Back to ')));
+    await _settle(tester);
+    expect(find.byType(FloatingActionButton), findsOneWidget, reason: 'the month again');
     expect(tester.takeException(), isNull);
   });
 

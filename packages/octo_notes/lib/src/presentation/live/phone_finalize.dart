@@ -554,7 +554,7 @@ class _PhoneFinalizeState extends ConsumerState<PhoneFinalize> with TickerProvid
                         children: [
                           Icon(Icons.style_outlined, size: 18, color: CockpitColors.brand.tertiary),
                           const SizedBox(width: 12),
-                          Expanded(child: Text('Saved in The Deck', style: theme.textTheme.bodyMedium)),
+                          Expanded(child: Text('Saved in The Shelf', style: theme.textTheme.bodyMedium)),
                         ],
                       ),
                     ),
@@ -618,7 +618,7 @@ class _PhoneFinalizeState extends ConsumerState<PhoneFinalize> with TickerProvid
           _Rise(
             delay: 700,
             child: Text(
-              [_title, '${on.length} topics', if (_deck != null) 'in The Deck'].join(' · '),
+              [_title, '${on.length} topics', if (_deck != null) 'in The Shelf'].join(' · '),
               style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
             ),
           ),

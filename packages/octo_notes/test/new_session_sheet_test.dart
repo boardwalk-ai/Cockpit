@@ -38,9 +38,9 @@ Future<void> _phone(WidgetTester tester) async {
 void main() {
   // The real face, so widths are what a phone draws (not the test font).
   setUpAll(() async {
-    final font = FontLoader('packages/cockpit_ui/PlusJakartaSans');
+    final font = FontLoader('packages/cockpit_ui/GoogleSans');
     for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
-      font.addFont(rootBundle.load('packages/cockpit_ui/assets/fonts/PlusJakartaSans-$w.ttf'));
+      font.addFont(rootBundle.load('packages/cockpit_ui/assets/fonts/GoogleSans-$w.ttf'));
     }
     await font.load();
   });
@@ -76,7 +76,7 @@ void main() {
     expect(find.textContaining('Lecture ·'), findsOneWidget);
     expect(find.textContaining('Biology 101'), findsNothing);
     // Nothing that does nothing.
-    for (final t in ['WORKSPACE', 'More options', 'Live transcription', 'Smart organization', 'Save in The Deck', 'TOPIC']) {
+    for (final t in ['WORKSPACE', 'More options', 'Live transcription', 'Smart organization', 'Save in The Shelf', 'TOPIC']) {
       expect(find.textContaining(t), findsNothing, reason: t);
     }
 
@@ -94,7 +94,7 @@ void main() {
     await tester.tap(find.text('Another phone'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.textContaining('Pairing needs the OctoNotes server'), findsOneWidget);
+    expect(find.textContaining('Pairing needs the Notes server'), findsOneWidget);
     await tester.tap(find.text('Start session'));
     await tester.pump();
     expect(find.text('Pair the other phone first, or record on this phone.'), findsOneWidget);
@@ -128,7 +128,7 @@ void main() {
     await tester.tap(find.text('My phone'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));
-    expect(find.textContaining('Pairing needs the OctoNotes server'), findsOneWidget);
+    expect(find.textContaining('Pairing needs the Notes server'), findsOneWidget);
     await tester.tap(find.text('Pair your phone first'));
     await tester.pump();
     expect(find.text('Pair your phone first, or record with this computer.'), findsOneWidget);
@@ -149,7 +149,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
     }
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.textContaining('Joining needs the OctoNotes server'), findsOneWidget);
+    expect(find.textContaining('Joining needs the Notes server'), findsOneWidget);
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(CodeBoxes), findsOneWidget);
     expect(tester.takeException(), isNull);

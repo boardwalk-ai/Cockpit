@@ -271,7 +271,7 @@ class ReviewController extends ChangeNotifier {
         ChecklistItem('Audio upload complete', ChecklistState.done),
         ChecklistItem('Original ink preserved', ChecklistState.done),
         ChecklistItem('Sources linked', ChecklistState.done),
-        ChecklistItem('Deck destination selected', ChecklistState.done),
+        ChecklistItem('Shelf destination selected', ChecklistState.done),
         ChecklistItem('2 transcript uncertainties', ChecklistState.warning,
             jumpToLayer: ReviewLayer.rawTranscript),
         ChecklistItem('3 AI decisions pending', ChecklistState.warning,

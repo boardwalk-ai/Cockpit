@@ -312,7 +312,7 @@ class InkSync extends ChangeNotifier {
     Duration patience = const Duration(minutes: 2),
   }) async {
     final a = api;
-    if (a == null) throw StateError('PDF pages need the OctoNotes server.');
+    if (a == null) throw StateError('PDF pages need the Notes server.');
     onProgress?.call('Uploading the PDF…');
     final m = await a.uploadMaterial(sessionId, bytes, filename, 'application/pdf');
     final id = m['id'] as String;
@@ -435,7 +435,7 @@ class InkSync extends ChangeNotifier {
   /// from the same ink. Returns the LaTeX.
   Future<String> readFormula(List<Stroke> strokes) async {
     final a = api;
-    if (a == null) throw StateError('Formulas need the OctoNotes server.');
+    if (a == null) throw StateError('Formulas need the Notes server.');
     final pageId = ink.page.id;
     final ids = [for (final s in strokes) s.id];
     _seen.addAll(ids);

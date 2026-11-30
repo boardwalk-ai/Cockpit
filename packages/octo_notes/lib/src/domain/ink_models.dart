@@ -141,8 +141,8 @@ class Stroke {
       );
 }
 
-/// How a quote sits on the page: Literata italic beside a gold rule.
-const quoteFont = 'packages/cockpit_ui/Literata';
+/// How a quote sits on the page: italic beside a gold rule.
+const quoteFont = 'packages/cockpit_ui/GoogleSans';
 const quoteRuleGap = 12.0;
 const _quoteWidth = 440.0;
 

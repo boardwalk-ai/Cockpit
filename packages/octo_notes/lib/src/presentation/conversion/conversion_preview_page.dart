@@ -1,3 +1,4 @@
+import 'package:cockpit_module/cockpit_module.dart' show HostMenuButton;
 import 'package:cockpit_ui/cockpit_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -277,6 +278,7 @@ class _Header extends StatelessWidget {
         children: [
           IconButton(
               icon: const Icon(Icons.arrow_back_rounded), onPressed: onBack),
+          const HostMenuButton(),
           const SizedBox(width: CockpitSpacing.xs),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -287,7 +289,7 @@ class _Header extends StatelessWidget {
                       ?.copyWith(fontWeight: FontWeight.w700)),
               if (!compact)
                 Text(
-                    'Review exactly what OctoNotes will send before generation '
+                    'Review exactly what Notes will send before generation '
                     'begins.',
                     style: theme.textTheme.bodySmall
                         ?.copyWith(color: scheme.onSurfaceVariant)),
@@ -853,7 +855,7 @@ class _DestinationColumn extends StatelessWidget {
           const SizedBox(width: CockpitSpacing.sm),
           Expanded(
             child: Text(
-                'Original OctoNotes material will remain unchanged. Study Studio '
+                'Original Notes material will remain unchanged. Study Studio '
                 'will use only the material shown in this preview.',
                 style: theme.textTheme.bodySmall
                     ?.copyWith(color: scheme.onSurfaceVariant)),

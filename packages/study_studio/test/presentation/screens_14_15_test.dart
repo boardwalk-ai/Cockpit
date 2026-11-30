@@ -45,7 +45,7 @@ void main() {
 
       // Title is driven by the studio, not a hardcoded exam name.
       expect(find.text('Computer Networks Final Exam'), findsNothing);
-      expect(find.text('Ask AI'), findsWidgets);
+      expect(find.text('Ask Octo'), findsWidgets);
       expect(tester.takeException(), isNull);
     },
   );
@@ -71,7 +71,7 @@ void main() {
     await tester.pumpWidget(app(const AskAiPage(studioId: 'bio')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Ask AI'), findsWidgets);
+    expect(find.text('Ask Octo'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 

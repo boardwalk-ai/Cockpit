@@ -866,7 +866,7 @@ class _CompanionCard extends StatelessWidget {
             const SizedBox(width: CockpitSpacing.sm),
             _OutlineButton(
               icon: Icons.chat_bubble_outline,
-              label: 'Ask AI',
+              label: 'Ask Octo',
               onTap: () => context.go('$base/ask-ai'),
             ),
           ],
@@ -982,7 +982,7 @@ class _CompanionCard extends StatelessWidget {
               const SizedBox(width: CockpitSpacing.md),
               _OutlineButton(
                 icon: Icons.chat_bubble_outline,
-                label: 'Ask AI',
+                label: 'Ask Octo',
                 onTap: () => context.go(
                   rec != null ? '$base/teach/${rec.id}' : '$base/topics',
                 ),

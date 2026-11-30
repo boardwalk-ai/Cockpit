@@ -43,7 +43,7 @@ class OctoBotLauncher extends StatelessWidget {
                 child: Text('🐙', style: TextStyle(fontSize: 12)),
               ),
               SizedBox(width: 8),
-              Text('Octo the Bot',
+              Text('Octo',
                   style: TextStyle(
                       color: Colors.white,
                       fontSize: 12,
@@ -195,7 +195,7 @@ class _OctoWindowState extends State<_OctoWindow> {
             child: Text('🐙', style: TextStyle(fontSize: 13)),
           ),
           const SizedBox(width: 8),
-          Text('Octo the Bot',
+          Text('Octo',
               style: theme.textTheme.titleSmall
                   ?.copyWith(fontWeight: FontWeight.w800)),
           const Spacer(),

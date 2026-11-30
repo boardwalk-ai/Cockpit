@@ -24,7 +24,7 @@ import '../transcript/live_transcript_panel.dart';
 /// layout.
 const double _kSessionDesktop = 1000;
 
-/// OctoNotes — live note-taking session, **Typewriter** workspace (Panel 5).
+/// Notes — live note-taking session, **Typewriter** workspace (Panel 5).
 ///
 /// Backed by a [NotesController]: the student's typed blocks are the
 /// authoritative layer, AI produces separate suggestions that must be approved,
@@ -1702,7 +1702,7 @@ class _MagicBar extends StatelessWidget {
               Icon(Icons.auto_awesome_rounded, size: 18, color: scheme.primary),
               const SizedBox(width: CockpitSpacing.md),
               Expanded(
-                child: Text('Ask OctoNotes or type a command…',
+                child: Text('Ask Octo or type a command…',
                     style: theme.textTheme.bodyMedium
                         ?.copyWith(color: scheme.onSurfaceVariant)),
               ),

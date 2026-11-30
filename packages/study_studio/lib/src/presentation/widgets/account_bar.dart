@@ -163,7 +163,7 @@ class OctocreditsPill extends StatelessWidget {
             if (!compact) ...[
               const SizedBox(width: 5),
               Text(
-                'credits',
+                'OctoCredits',
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: scheme.onSurfaceVariant,
                   fontWeight: FontWeight.w600,
@@ -230,7 +230,7 @@ class AccountCard extends ConsumerWidget {
           borderRadius: BorderRadius.circular(CockpitRadii.md),
           child: InkWell(
             borderRadius: BorderRadius.circular(CockpitRadii.md),
-            onTap: () => _handleAccount(context, ref, 'Top up credits'),
+            onTap: () => _handleAccount(context, ref, 'Top up OctoCredits'),
             child: Container(
               padding: const EdgeInsets.symmetric(
                 horizontal: CockpitSpacing.md,

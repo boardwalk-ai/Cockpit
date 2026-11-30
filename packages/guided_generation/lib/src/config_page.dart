@@ -514,7 +514,7 @@ class _GuidedConfigPageState extends ConsumerState<GuidedConfigPage> {
         GgSection(
           title: 'Word count',
           caption: 'Choose the draft length you want Octopilot to deliver.',
-          trailing: words == null ? null : Text('${ggThousands(creditsFromWords(words))} credits', style: theme.textTheme.labelLarge?.copyWith(color: scheme.onSurfaceVariant)),
+          trailing: words == null ? null : Text('${ggThousands(creditsFromWords(words))} OctoCredits', style: theme.textTheme.labelLarge?.copyWith(color: scheme.onSurfaceVariant)),
         ),
         Wrap(
           spacing: 6,
@@ -545,7 +545,7 @@ class _GuidedConfigPageState extends ConsumerState<GuidedConfigPage> {
           padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
           child: Text(
             'Octopilot keeps each run focused and fast, with drafts up to ${ggThousands(wordCountMax)} words.'
-            '${credits == null ? '' : ' Your ${ggThousands(credits)} credits cover up to ${ggThousands(credits * 10)} words.'}',
+            '${credits == null ? '' : ' Your ${ggThousands(credits)} OctoCredits cover up to ${ggThousands(credits * 10)} words.'}',
             style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
           ),
         ),
@@ -933,7 +933,7 @@ class _GuidedConfigPageState extends ConsumerState<GuidedConfigPage> {
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
-                '${ggThousands(words)} words · ${ggThousands(creditsFromWords(words))} credits'
+                '${ggThousands(words)} words · ${ggThousands(creditsFromWords(words))} OctoCredits'
                 '${newSources > 0 ? ' · $newSources new source${newSources == 1 ? '' : 's'}' : ''}'
                 '${have == null ? '' : ' · ${ggThousands(have)} in your balance'}',
                 style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
@@ -946,7 +946,7 @@ class _GuidedConfigPageState extends ConsumerState<GuidedConfigPage> {
               Expanded(
                 child: GgPrimaryButton(
                   label: _continuing
-                      ? 'Charging credits...'
+                      ? 'Charging OctoCredits...'
                       : _pendingScrapes
                           ? 'Finishing source checks...'
                           : 'Continue',
@@ -1159,7 +1159,7 @@ class _CreditPrompt extends StatelessWidget {
             Text('Shape the draft to fit your current balance', textAlign: TextAlign.center, style: theme.textTheme.titleLarge),
             const SizedBox(height: 8),
             Text(
-              'This ${ggThousands(words)}-word run needs ${ggThousands(need)} credits. Your balance covers up to ${ggThousands(have * 10)} words in one pass.',
+              'This ${ggThousands(words)}-word run needs ${ggThousands(need)} OctoCredits. Your balance covers up to ${ggThousands(have * 10)} words in one pass.',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium,
             ),
@@ -1168,7 +1168,7 @@ class _CreditPrompt extends StatelessWidget {
               children: [
                 stat('Requested draft', words, 'words selected'),
                 const SizedBox(width: 8),
-                stat('Credits needed', need, 'for this run'),
+                stat('OctoCredits needed', need, 'for this run'),
                 const SizedBox(width: 8),
                 stat('Available reach', have * 10, 'words right now'),
               ],

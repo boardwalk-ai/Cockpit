@@ -1,3 +1,4 @@
+import 'package:cockpit_module/cockpit_module.dart' show HostMenuButton;
 import 'package:cockpit_ui/cockpit_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,6 +27,7 @@ class ProgressPage extends ConsumerWidget {
           onPressed: () => context.go('/study/$studioId'),
         ),
         actions: [
+          const HostMenuButton(),
           TextButton.icon(
             onPressed: () => context.go('/study/$studioId/mastery-report'),
             icon: const Icon(Icons.auto_awesome, size: 18),

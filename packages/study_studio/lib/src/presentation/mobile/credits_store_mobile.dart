@@ -87,9 +87,9 @@ class _StoreState extends ConsumerState<_Store> {
             const SizedBox(height: 4),
             Text(
               balance == null
-                  ? 'Ask AI, concept maps and studio builds use credits.'
-                  : 'You have $balance. Ask AI, concept maps and studio '
-                        'builds use credits.',
+                  ? 'Ask Octo, concept maps and studio builds use OctoCredits.'
+                  : 'You have $balance. Ask Octo, concept maps and studio '
+                        'builds use OctoCredits.',
               style: t.small.copyWith(color: c.muted),
             ),
             const SizedBox(height: 16),
@@ -115,7 +115,7 @@ class _StoreState extends ConsumerState<_Store> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            '${pack.credits} credits',
+                            '${pack.credits} OctoCredits',
                             style: t.body,
                           ),
                         ),
@@ -144,7 +144,7 @@ class _StoreState extends ConsumerState<_Store> {
             ],
             const SizedBox(height: 6),
             Text(
-              'Paid securely with Stripe. Credits arrive a few seconds '
+              'Paid securely with Stripe. OctoCredits arrive a few seconds '
               'after payment.',
               style: t.small.copyWith(fontSize: 12, color: c.hint),
               textAlign: TextAlign.center,

@@ -43,7 +43,7 @@ OctoNotesApi _api() => OctoNotesApi(NotesApiClient(
     ));
 
 void main() {
-  testWidgets('The Deck: saved notebooks, studios and files on one shelf', (tester) async {
+  testWidgets('The Shelf: saved notebooks, studios and files on one shelf', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -58,7 +58,7 @@ void main() {
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.text('The Deck'), findsOneWidget);
+    expect(find.text('The Shelf'), findsOneWidget);
     expect(find.text('OCTONOTES'), findsOneWidget);
     expect(find.text('YOUR FILE'), findsOneWidget);
 

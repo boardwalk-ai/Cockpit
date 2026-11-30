@@ -70,7 +70,7 @@ class DocOctTopBar extends ConsumerWidget {
                 ),
                 const SizedBox(width: 4),
                 Text(
-                  'credits',
+                  'OctoCredits',
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
@@ -203,7 +203,7 @@ class DocOctTopBar extends ConsumerWidget {
                   ),
                   if (me != null) ...[
                     const SizedBox(height: CockpitSpacing.lg),
-                    _creditRow(theme, 'Octo credits', me.octoCredits),
+                    _creditRow(theme, 'OctoCredits', me.octoCredits),
                     _creditRow(theme, 'Words', me.wordCredits),
                     _creditRow(theme, 'Sources', me.sourceCredits),
                     _creditRow(theme, 'Humanizer', me.humanizerCredits),

@@ -1,3 +1,4 @@
+import 'package:cockpit_ui/cockpit_ui.dart' show OctoRed;
 import 'package:flutter/material.dart';
 
 import 'device_registrar.dart';
@@ -149,7 +150,7 @@ class _Card extends StatelessWidget {
                 const SizedBox(width: 6),
                 FilledButton(
                   style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFFFF343C),
+                    backgroundColor: OctoRed.fill,
                     foregroundColor: Colors.white,
                   ),
                   onPressed: busy ? null : onAllow,

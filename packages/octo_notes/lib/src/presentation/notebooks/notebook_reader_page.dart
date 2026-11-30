@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:cockpit_module/cockpit_module.dart' show HostMenuButton;
+import 'package:cockpit_ui/cockpit_ui.dart' show OctoRed;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
@@ -60,13 +62,13 @@ class _BookPalette {
 
 /// Set as the reader is built (only one is open at a time).
 _BookPalette _pal = _BookPalette.light;
-const _red = Color(0xFFE11D2E);
+const _red = OctoRed.fill;
 const _gold = Color(0xFFE8B84B);
 // The app's faces (cockpit_ui): Poppins for titles, Plus Jakarta Sans for
-// text, Literata for the lecturer's words, Caveat for the Magic Pencil.
-const _display = 'packages/cockpit_ui/Poppins';
-const _sans = 'packages/cockpit_ui/PlusJakartaSans';
-const _serif = 'packages/cockpit_ui/Literata';
+// text, Google Sans for the lecturer's words, Caveat for the Magic Pencil.
+const _display = 'packages/cockpit_ui/GoogleSans';
+const _sans = 'packages/cockpit_ui/GoogleSans';
+const _serif = 'packages/cockpit_ui/GoogleSans';
 const _hand = 'packages/cockpit_ui/Caveat';
 
 enum _View { mine, clean, files }
@@ -116,7 +118,7 @@ class _NotebookReaderPageState extends ConsumerState<NotebookReaderPage> with Si
 
   NotebookBook? _book;
 
-  /// The notebook as the Deck knows it (course id, or `loose`), once loaded.
+  /// The notebook as the Shelf knows it (course id, or `loose`), once loaded.
   String? _deckRef;
   bool _onDeck = false;
   String? _error;
@@ -178,7 +180,7 @@ class _NotebookReaderPageState extends ConsumerState<NotebookReaderPage> with Si
     super.dispose();
   }
 
-  /// Puts this notebook on The Deck: the same pages, a second way in.
+  /// Puts this notebook on The Shelf: the same pages, a second way in.
   Future<void> _saveToDeck() async {
     final api = ref.read(octoNotesApiProvider), r = _deckRef, book = _book;
     if (api == null || r == null || book == null || _onDeck) return;
@@ -190,14 +192,14 @@ class _NotebookReaderPageState extends ConsumerState<NotebookReaderPage> with Si
       if (mounted) {
         ScaffoldMessenger.maybeOf(context)
           ?..hideCurrentSnackBar()
-          ..showSnackBar(const SnackBar(behavior: SnackBarBehavior.floating, content: Text('Saved to The Deck')));
+          ..showSnackBar(const SnackBar(behavior: SnackBarBehavior.floating, content: Text('Saved to The Shelf')));
       }
     } on Object catch (e) {
       if (!mounted) return;
       setState(() => _onDeck = false);
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
         behavior: SnackBarBehavior.floating,
-        content: Text(e is NotesApiException ? e.message : "Couldn't save it to The Deck."),
+        content: Text(e is NotesApiException ? e.message : "Couldn't save it to The Shelf."),
       ));
     }
   }
@@ -205,7 +207,7 @@ class _NotebookReaderPageState extends ConsumerState<NotebookReaderPage> with Si
   Future<void> _load() async {
     final api = ref.read(octoNotesApiProvider);
     if (api == null) {
-      setState(() => _error = 'Notebooks need the OctoNotes server.');
+      setState(() => _error = 'Notebooks need the Notes server.');
       return;
     }
     try {
@@ -632,7 +634,7 @@ class _TopBar extends StatelessWidget {
   final String title;
   final VoidCallback? onContents;
 
-  /// Saves the notebook on The Deck; [onDeckDone] once it's there.
+  /// Saves the notebook on The Shelf; [onDeckDone] once it's there.
   final VoidCallback? onDeck;
   final bool onDeckDone;
 
@@ -650,6 +652,7 @@ class _TopBar extends StatelessWidget {
                 context.canPop() ? context.pop() : context.go('/notes/notebooks');
               },
             ),
+            HostMenuButton(color: _pal.ink),
             Expanded(
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 300),
@@ -662,7 +665,7 @@ class _TopBar extends StatelessWidget {
             ),
             if (onDeck != null)
               IconButton(
-                tooltip: onDeckDone ? 'On The Deck' : 'Save to The Deck',
+                tooltip: onDeckDone ? 'On The Shelf' : 'Save to The Shelf',
                 color: _pal.ink,
                 icon: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 420),

@@ -589,7 +589,7 @@ class _ActionsRow extends StatelessWidget {
         Expanded(
           child: _Action(
             icon: Icons.auto_awesome_rounded,
-            label: 'Ask AI',
+            label: 'Ask Octo',
             onTap: () => snack('Slide sent to AI (Panel 9)'),
           ),
         ),

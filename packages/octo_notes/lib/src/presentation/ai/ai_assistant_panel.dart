@@ -87,7 +87,7 @@ class _AiAssistantPanelState extends State<AiAssistantPanel> {
               padding: const EdgeInsets.symmetric(horizontal: CockpitSpacing.lg),
               child: _CommandField(
                 controller: _command,
-                hint: 'Ask OctoNotes or type a command…',
+                hint: 'Ask Octo or type a command…',
                 onSend: _run,
               ),
             ),

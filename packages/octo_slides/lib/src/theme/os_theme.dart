@@ -1,3 +1,4 @@
+import 'package:cockpit_ui/cockpit_ui.dart' show OctoRed, octoColorScheme;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -8,9 +9,9 @@ import 'package:flutter/material.dart';
 /// size through `fontVariations` (a plain `fontWeight` does not move a
 /// variable font's `wght` axis). Use [OsType.weight] to change a weight.
 abstract final class OsTokens {
-  static const seed = Color(0xFFEF4444);
-  static const fontFamily = 'GoogleSansFlex';
-  static const fontPackage = 'octo_slides';
+  static const seed = OctoRed.fill;
+  static const fontFamily = 'GoogleSans';
+  static const fontPackage = 'cockpit_ui';
 }
 
 /// M3 shape scale (corner radii).
@@ -96,11 +97,8 @@ abstract final class OsType {
 
 /// OctoSlides' theme for [brightness], built on the host's.
 ThemeData osTheme(Brightness brightness) {
-  final scheme = ColorScheme.fromSeed(
-    seedColor: OsTokens.seed,
-    brightness: brightness,
-    dynamicSchemeVariant: DynamicSchemeVariant.tonalSpot,
-  );
+  // Graphite surfaces and the brand red, from the shared Octopilot tokens.
+  final scheme = octoColorScheme(brightness);
   final text = OsType.textTheme.apply(bodyColor: scheme.onSurface, displayColor: scheme.onSurface);
   final rounded = RoundedRectangleBorder(borderRadius: BorderRadius.circular(OsShape.full));
   return ThemeData(

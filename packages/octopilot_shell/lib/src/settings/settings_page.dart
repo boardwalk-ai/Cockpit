@@ -363,7 +363,7 @@ class _Appearance extends StatelessWidget {
                 style: SegmentedButton.styleFrom(
                   foregroundColor: c.muted,
                   selectedForegroundColor: c.onAccent,
-                  selectedBackgroundColor: c.accent,
+                  selectedBackgroundColor: c.accentFill,
                   side: BorderSide(color: c.border),
                 ),
                 segments: const [

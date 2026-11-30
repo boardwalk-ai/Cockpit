@@ -1,3 +1,4 @@
+import 'package:cockpit_module/cockpit_module.dart' show HostMenuButton;
 import 'package:cockpit_ui/cockpit_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -14,7 +15,7 @@ const double _kReviewDesktop = 1040;
 /// A full-screen, evidence-based review workspace shown after **Finish
 /// Session**: compare six layers (Original Sources · Raw Transcript · Student
 /// Notes · AI Assistance · Smart Notes · Final Notes), resolve pending issues,
-/// then approve and save Final Notes to The Deck — without ever mutating an
+/// then approve and save Final Notes to The Shelf — without ever mutating an
 /// underlying layer. See `docs/panel-13-review-finalize.md`.
 class SessionReviewPage extends StatefulWidget {
   const SessionReviewPage({super.key});
@@ -118,6 +119,7 @@ class _ReviewHeader extends StatelessWidget {
             icon: const Icon(Icons.arrow_back_rounded),
             onPressed: onBack,
           ),
+          const HostMenuButton(),
           const SizedBox(width: CockpitSpacing.xs),
           Text('Session Review & Finalize',
               style: theme.textTheme.titleMedium
@@ -1192,7 +1194,7 @@ class _SaveDestination extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Save to The Deck',
+              Text('Save to The Shelf',
                   style: theme.textTheme.titleSmall
                       ?.copyWith(fontWeight: FontWeight.w700)),
               const SizedBox(height: 2),
@@ -1201,7 +1203,7 @@ class _SaveDestination extends StatelessWidget {
                       ?.copyWith(color: scheme.onSurfaceVariant)),
               const SizedBox(height: CockpitSpacing.xs),
               InkWell(
-                onTap: () => _snack(context, 'Choose a Deck location…'),
+                onTap: () => _snack(context, 'Choose a Shelf location…'),
                 child: Text('Change',
                     style: theme.textTheme.labelMedium
                         ?.copyWith(color: scheme.primary)),

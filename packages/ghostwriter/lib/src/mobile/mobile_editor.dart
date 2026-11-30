@@ -666,7 +666,7 @@ class _LockedFooter extends StatelessWidget {
           SizedBox(width: 8),
           Expanded(
             child: Text(
-              'Read-only while GhostWriter writes.',
+              'Read-only while Octo writes',
               style: TextStyle(color: _Paper.muted, fontSize: 11.5),
             ),
           ),
@@ -840,8 +840,8 @@ class _HistorySheetState extends State<_HistorySheet> {
   String? _restoring;
 
   static String reasonLabel(String reason) => switch (reason) {
-    'agent_write' => 'Before GhostWriter wrote',
-    'agent_revise' => 'Before GhostWriter revised',
+    'agent_write' => 'Before Octo wrote',
+    'agent_revise' => 'Before Octo revised',
     'humanize' => 'Before humanizing',
     'user_save' => 'Before your edits',
     'restore' => 'Before a restore',

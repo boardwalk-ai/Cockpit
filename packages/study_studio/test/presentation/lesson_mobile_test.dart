@@ -141,7 +141,7 @@ void main() {
     expect(find.text('Go deeper'), findsNothing);
     expect(find.text('Check yourself'), findsNothing);
     await tester.tap(find.text('Got it · Next topic'));
-    await tester.tap(find.bySemanticsLabel('Ask AI about this'));
+    await tester.tap(find.bySemanticsLabel('Ask Octo about this'));
     expect(calls['done'], true);
     expect(calls['ask'], true);
     expect(tester.takeException(), isNull);

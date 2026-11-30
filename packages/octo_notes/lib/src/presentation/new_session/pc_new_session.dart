@@ -14,9 +14,9 @@ import '../notebooks/notebooks_page.dart' show notebookColor;
 import 'pair_panel.dart';
 import 'pairing_widgets.dart';
 
-const _red = Color(0xFFE11D2E);
+const _red = OctoRed.fill;
 const _gold = Color(0xFFE8B84B);
-const _serif = 'packages/cockpit_ui/Literata';
+const _serif = 'packages/cockpit_ui/GoogleSans';
 const _loose = Color(0xFF8A8F8F);
 
 /// New session on a computer (the phone has its own sheet,

@@ -205,6 +205,8 @@ class _ChatScreenState extends State<ChatScreen> {
           ),
         ),
         actions: [
+          // A deck has back on the left; the app's menu is here.
+          if (!root) ?chromeMenu(context),
           if (widget.onOpenDecks != null)
             IconButton(
               tooltip: 'Your decks',

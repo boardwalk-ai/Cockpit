@@ -45,16 +45,17 @@ class ShellAvatar extends StatelessWidget {
     final photo = account?.photoUrl;
     return CircleAvatar(
       radius: size / 2,
-      backgroundColor: c.accent.withValues(alpha: 0.18),
+      // Quiet: the accent is kept for what matters on the screen.
+      backgroundColor: c.raised,
       foregroundImage: photo == null ? null : NetworkImage(photo),
       child: account == null
-          ? Icon(Icons.person_outline, size: size * 0.55, color: c.accent)
+          ? Icon(Icons.person_outline, size: size * 0.55, color: c.muted)
           : Text(
               account!.initials,
               style: TextStyle(
-                color: c.accent,
+                color: c.text,
                 fontSize: size * 0.36,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w500,
               ),
             ),
     );

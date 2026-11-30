@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:cockpit_ui/cockpit_ui.dart' show OctoRed, octoColorScheme;
 import 'package:flutter/material.dart';
 
 /// Guided Generation's Material 3 tokens: colour roles from Octopilot red,
@@ -7,12 +8,12 @@ import 'package:flutter/material.dart';
 /// The font file ships with OctoSlides (one variable file for the app); a
 /// variable font's weight moves through `fontVariations`, not `fontWeight`.
 abstract final class GgTokens {
-  static const seed = Color(0xFFEF4444);
+  static const seed = OctoRed.fill;
 
   /// Octopilot red for the send button and names.
-  static const red = Color(0xFFE24B4A);
-  static const fontFamily = 'GoogleSansFlex';
-  static const fontPackage = 'octo_slides';
+  static const red = OctoRed.fill;
+  static const fontFamily = 'GoogleSans';
+  static const fontPackage = 'cockpit_ui';
 }
 
 abstract final class GgType {
@@ -43,11 +44,8 @@ abstract final class GgType {
 }
 
 ThemeData ggTheme(Brightness brightness) {
-  final scheme = ColorScheme.fromSeed(
-    seedColor: GgTokens.seed,
-    brightness: brightness,
-    dynamicSchemeVariant: DynamicSchemeVariant.tonalSpot,
-  );
+  // Graphite surfaces and the brand red, from the shared Octopilot tokens.
+  final scheme = octoColorScheme(brightness);
   final text = GgType.textTheme.apply(bodyColor: scheme.onSurface, displayColor: scheme.onSurface);
   return ThemeData(
     useMaterial3: true,

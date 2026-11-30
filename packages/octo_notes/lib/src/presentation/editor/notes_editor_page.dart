@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cockpit_module/cockpit_module.dart' show HostMenuButton;
 import 'package:cockpit_ui/cockpit_ui.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -20,7 +21,7 @@ import 'marked_controller.dart';
 /// Reading column from DESIGN.md.
 const _reading = 760.0;
 
-/// The notes editor: an OctoNotes note as a quiet page, as in Apple Notes.
+/// The notes editor: an Notes note as a quiet page, as in Apple Notes.
 /// Write and format text, lists and checklists, add pictures and links;
 /// voice quotes, slides and Magic Pencil pages stay as they came. Every change
 /// saves itself.
@@ -445,7 +446,7 @@ class _NotesEditorPageState extends ConsumerState<NotesEditorPage> {
         context: context,
         builder: (context) => AlertDialog(
           title: const Text('Delete this note?'),
-          content: const Text('The lecture and its final notes stay in OctoNotes.'),
+          content: const Text('The lecture and its final notes stay in Notes.'),
           actions: [
             TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
             FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Delete')),
@@ -785,6 +786,7 @@ class _TopBar extends StatelessWidget {
             context.canPop() ? context.pop() : context.go('/notes');
           },
         ),
+        const HostMenuButton(),
         Expanded(
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 250),

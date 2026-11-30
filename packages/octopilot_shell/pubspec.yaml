@@ -12,6 +12,9 @@ dependencies:
   flutter:
     sdk: flutter
   go_router: ^14.6.2
+  # The host menu (HostMenu) modules show.
+  cockpit_module:
+    path: ../cockpit_module
   # Plus Jakarta Sans, the shared face.
   cockpit_ui:
     path: ../cockpit_ui

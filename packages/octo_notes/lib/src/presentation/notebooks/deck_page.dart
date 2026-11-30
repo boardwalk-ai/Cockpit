@@ -1,8 +1,8 @@
 part of 'notebooks_page.dart';
 
 // ===========================================================================
-// The Deck: everything the user keeps, on the same shelf and in the same
-// cloth covers as OctoNotes. Notebooks saved from OctoNotes (the pages stay
+// The Shelf: everything the user keeps, on the same shelf and in the same
+// cloth covers as Notes. Notebooks saved from Notes (the pages stay
 // there: one copy, two doors), the Study Studio studios, and the user's own
 // files. A cover opens the same notebook reader; a studio opens in Study
 // Studio; a file opens in the phone's viewer.
@@ -30,7 +30,7 @@ class _DeckEntry {
   /// A notebook's lectures.
   final List<NotesSession> pages;
 
-  /// The Deck item's id (notebooks and files; studios are Study Studio's).
+  /// The Shelf item's id (notebooks and files; studios are Study Studio's).
   final String? id;
 
   /// A studio's id, or a notebook's course (`loose` for none).
@@ -51,7 +51,7 @@ class _DeckEntry {
   };
 }
 
-/// The Deck (Organize): what you keep, on one shelf.
+/// The Shelf (Organize): what you keep, on one shelf.
 class DeckPage extends ConsumerStatefulWidget {
   const DeckPage({super.key});
 
@@ -205,7 +205,7 @@ class _DeckPageState extends ConsumerState<DeckPage> {
           _loading = false;
           _error = e is NotesApiException
               ? e.message
-              : "Couldn't open The Deck.";
+              : "Couldn't open The Shelf.";
         });
       }
     }
@@ -245,7 +245,8 @@ class _DeckPageState extends ConsumerState<DeckPage> {
           extra: e.book,
         );
       case _DeckKind.studio:
-        await context.push('/study/${e.target}');
+        // Study Studio's tab: back there returns to its studios.
+        context.go('/study/${e.target}');
       case _DeckKind.file:
         try {
           final link = await _api!.deckFileLink(e.id!);
@@ -265,7 +266,7 @@ class _DeckPageState extends ConsumerState<DeckPage> {
   Future<void> _addFile() async {
     final api = _api;
     if (api == null || _adding) {
-      if (api == null) _say('Sign in to keep files on The Deck.');
+      if (api == null) _say('Sign in to keep files on The Shelf.');
       return;
     }
     HapticFeedback.mediumImpact();
@@ -329,10 +330,10 @@ class _DeckPageState extends ConsumerState<DeckPage> {
             if (e.id != null)
               ListTile(
                 leading: const Icon(Icons.remove_circle_outline_rounded),
-                title: const Text('Take off The Deck'),
+                title: const Text('Take off The Shelf'),
                 subtitle: Text(
                   e.kind == _DeckKind.notebook
-                      ? 'It stays in OctoNotes.'
+                      ? 'It stays in Notes.'
                       : 'The file is removed.',
                 ),
                 onTap: () => Navigator.pop(context, true),
@@ -391,6 +392,7 @@ class _DeckPageState extends ConsumerState<DeckPage> {
                     onPressed: () => Navigator.of(context).maybePop(),
                     icon: const Icon(Icons.arrow_back_rounded),
                   ),
+                  const HostMenuButton(),
                   const Spacer(),
                   if (_adding)
                     const SizedBox(
@@ -415,7 +417,7 @@ class _DeckPageState extends ConsumerState<DeckPage> {
                     ),
                   ),
                   Text(
-                    'The Deck',
+                    'The Shelf',
                     style: theme.textTheme.headlineMedium?.copyWith(
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.8,
@@ -503,7 +505,7 @@ class _DeckPageState extends ConsumerState<DeckPage> {
                           Padding(
                             padding: const EdgeInsets.fromLTRB(40, 18, 40, 0),
                             child: Text(
-                              'Save a notebook from OctoNotes, or add your own file.',
+                              'Save a notebook from Notes, or add your own file.',
                               textAlign: TextAlign.center,
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: scheme.onSurfaceVariant,

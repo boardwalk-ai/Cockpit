@@ -210,7 +210,7 @@ class GuidedApi {
   Stream<GenerationEvent> generate(Map<String, dynamic> request) =>
       _generation(_events('/v1/guided/generate', request, trouble: _writerStopped));
 
-  static const _writerStopped = 'The writer stopped before the essay was finished. No credits were taken.';
+  static const _writerStopped = 'The writer stopped before the essay was finished. No OctoCredits were taken.';
 
   // ── Step 5 as a server job ───────────────────────────────────────────
 
@@ -311,9 +311,9 @@ class GuidedApi {
       'educationLevel': settings.educationLevel,
       'strength': settings.strength,
       'detector': settings.detector,
-    }, trouble: "StealthGPT couldn't humanize your essay just now. No credits were taken.", timeout: const Duration(seconds: 170));
+    }, trouble: "StealthGPT couldn't humanize your essay just now. No OctoCredits were taken.", timeout: const Duration(seconds: 170));
     final r = (j['result'] as String? ?? '').trim();
-    if (r.isEmpty) throw const GuidedApiException("StealthGPT returned nothing. No credits were taken.");
+    if (r.isEmpty) throw const GuidedApiException("StealthGPT returned nothing. No OctoCredits were taken.");
     return r;
   }
 
@@ -344,7 +344,7 @@ class GuidedApi {
   Future<void> charge({required String creditType, required int amount, required String key}) async {
     if (amount <= 0) return;
     await _post('/v1/guided/charge', {'creditType': creditType, 'amount': amount, 'idempotencyKey': key},
-        trouble: "Couldn't charge your credits. Try again.");
+        trouble: "Couldn't charge your OctoCredits. Try again.");
   }
 
   /// The rubric's criteria.

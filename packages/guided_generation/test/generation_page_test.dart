@@ -40,7 +40,7 @@ class GenServer {
                 ev({'type': 'delta', 'text': 'Rising from the plain, '}),
                 ev({'type': 'delta', 'text': 'two thousand temples remain.'}),
                 if (fails)
-                  ev({'type': 'error', 'message': 'The writer stopped before the essay was finished. No credits were taken.'})
+                  ev({'type': 'error', 'message': 'The writer stopped before the essay was finished. No OctoCredits were taken.'})
                 else
                   ev({'type': 'essay', 'essay': 'Rising from the plain, two thousand temples remain.', 'bibliography': 'UNESCO. (2019).'}),
               ].map(utf8.encode)),
@@ -67,7 +67,7 @@ class GenServer {
               'summary': 'Strong use of sources.',
             });
           case '/v1/guided/charge':
-            if (chargeFails) return json({'error': 'Couldn\'t charge your credits.'}, 402);
+            if (chargeFails) return json({'error': 'Couldn\'t charge your OctoCredits.'}, 402);
             return json({'success': true});
         }
         return json({'error': 'nope'}, 404);
@@ -194,7 +194,7 @@ void main() {
     final server = GenServer()..fails = true;
     await _pump(tester, server: server);
     expect(find.text('Generation failed'), findsOneWidget);
-    expect(find.text('The writer stopped before the essay was finished. No credits were taken.'), findsOneWidget);
+    expect(find.text('The writer stopped before the essay was finished. No OctoCredits were taken.'), findsOneWidget);
     expect(server.of('/v1/guided/charge'), isEmpty);
     expect((await _saved()).step, GuidedStep.generation);
 
@@ -211,7 +211,7 @@ void main() {
     final server = GenServer()..chargeFails = true;
     await _pump(tester, server: server);
     expect(find.text('Generation failed'), findsOneWidget);
-    expect(find.text("Couldn't charge your credits."), findsOneWidget);
+    expect(find.text("Couldn't charge your OctoCredits."), findsOneWidget);
     final key = server.of('/v1/guided/charge').single['idempotencyKey'];
 
     server.chargeFails = false;
@@ -224,7 +224,7 @@ void main() {
 
   testWidgets('not enough credits says so before writing anything', (tester) async {
     final server = await _pump(tester, credits: 40);
-    expect(find.text('Generating costs 100 credits, but you only have 40.'), findsOneWidget);
+    expect(find.text('Generating costs 100 OctoCredits, but you only have 40.'), findsOneWidget);
     expect(server.of('/v1/guided/generate'), isEmpty);
   });
 

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:cockpit_module/cockpit_module.dart' show HostMenuButton;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -72,13 +73,20 @@ class Harness {
     onAiSettings: (_) => aiSettings++,
     onSignOut: () async {},
     onDeleteAccount: (_) async => deleted++,
-    openModule: (context, module) {
-      opened.add(module.id);
-      context.push(module.path!);
-    },
-  );
+  )..currentModule.addListener(_seen);
 
-  Future<void> pump(WidgetTester tester) async {
+  /// The modules shown, in order (the shell switches tabs itself).
+  void _seen() {
+    final id = services.currentModule.value;
+    if (id != null && (opened.isEmpty || opened.last != id)) opened.add(id);
+  }
+
+  Future<void> pump(
+    WidgetTester tester, {
+    List<RouteBase> routes = const [],
+    Map<String, String> lastLocations = const {},
+    void Function(String moduleId, String location)? onModuleLocation,
+  }) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -90,11 +98,15 @@ class Harness {
     await tester.pumpWidget(
       OctopilotShellApp(
         services: services,
+        lastLocations: lastLocations,
+        onModuleLocation: onModuleLocation,
         moduleRoutes: [
-          GoRoute(
-            path: '/ghostwriter',
-            builder: (_, _) => const Scaffold(body: Text('GhostWriter here')),
-          ),
+          ...routes,
+          if (routes.isEmpty)
+            GoRoute(
+              path: '/ghostwriter',
+              builder: (_, _) => const Scaffold(body: Text('GhostWriter here')),
+            ),
           GoRoute(
             path: '/backpack',
             builder: (_, _) => const Scaffold(body: Text('Backpack here')),
@@ -114,12 +126,15 @@ const ada = ShellAccount(
 );
 
 void main() {
-  testWidgets('home is the chat: greeting, input, Live, model', (tester) async {
+  testWidgets('home is the chat: the day, input, Live, model', (tester) async {
     await Harness(account: ada).pump(tester);
 
-    expect(find.text('What will you do today?'), findsOneWidget);
+    expect(find.text('Ask about your notes, studios and classes'), findsOneWidget);
+    const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    expect(find.textContaining('${days[DateTime.now().weekday - 1]}, ${DateTime.now().day} '), findsOneWidget,
+        reason: 'the day is the title');
     expect(find.text('AL'), findsOneWidget, reason: 'the account initials');
-    expect(find.textContaining(', Ada'), findsOneWidget);
+    expect(find.textContaining(', Ada'), findsNothing, reason: 'no greeting');
     expect(find.text('Ask anything'), findsOneWidget);
     expect(find.byTooltip('Talk live'), findsOneWidget);
     expect(find.text('GPT-6 Luna'), findsOneWidget, reason: 'the default model');
@@ -145,7 +160,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('GhostWriter'), findsOneWidget);
     expect(find.text('Backpack'), findsOneWidget);
-    expect(find.text('HISTORY'), findsOneWidget);
+    expect(find.text('History'), findsOneWidget);
     expect(find.text('Tools'), findsNothing, reason: 'no categories');
 
     await tester.tap(find.text('Backpack'));
@@ -232,11 +247,11 @@ void main() {
     await tester.tap(find.byTooltip('Send'));
     await tester.pump();
     expect(find.text('How do I write an essay?'), findsOneWidget);
-    expect(find.text('What will you do today?'), findsNothing);
+    expect(find.text('Ask about your notes, studios and classes'), findsNothing);
     expect(find.byTooltip('Stop'), findsOneWidget);
 
     await pumpUntil(tester, find.byTooltip('Talk live'));
-    expect(find.textContaining('pick GhostWriter'), findsOneWidget);
+    expect(find.textContaining('pick Essays'), findsOneWidget);
     expect(find.byTooltip('Talk live'), findsOneWidget, reason: 'empty box: Live');
 
     // The history has it; a new chat brings the greeting back.
@@ -245,14 +260,14 @@ void main() {
     expect(find.text('How do I write an essay?'), findsNWidgets(2));
     await tester.tap(find.byTooltip('New chat').last);
     await tester.pumpAndSettle();
-    expect(find.text('What will you do today?'), findsOneWidget);
+    expect(find.text('Ask about your notes, studios and classes'), findsOneWidget);
 
     // Reopen it from the history.
     await tester.tap(find.byTooltip('Menu'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('How do I write an essay?'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('pick GhostWriter'), findsOneWidget);
+    expect(find.textContaining('pick Essays'), findsOneWidget);
   });
 
   testWidgets('stop keeps what was said', (tester) async {
@@ -266,7 +281,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byTooltip('Talk live'), findsOneWidget);
-    expect(find.textContaining("I'm Octopilot"), findsOneWidget);
+    expect(find.textContaining("I'm Octo"), findsOneWidget);
     expect(find.textContaining('What would you like to do?'), findsNothing);
   });
 
@@ -387,7 +402,7 @@ void main() {
     await tester.tap(find.byTooltip('End voice'));
     await tester.pumpAndSettle();
     expect(find.text('How do I write an essay here?'), findsOneWidget);
-    expect(find.textContaining('pick GhostWriter'), findsOneWidget);
+    expect(find.textContaining('pick Essays'), findsOneWidget);
     // Voice mode's own timers run out.
     await tester.pump(const Duration(seconds: 10));
   });
@@ -453,11 +468,11 @@ void main() {
     }
     expect(services.conversation.replying, isFalse);
     expect(find.text('Thinking'), findsOneWidget);
-    expect(find.textContaining('pick GhostWriter'), findsNothing);
+    expect(find.textContaining('pick Essays'), findsNothing);
 
     ready.complete();
     await pumpUntil(tester, find.text('Speaking'));
-    expect(find.textContaining('pick GhostWriter'), findsOneWidget);
+    expect(find.textContaining('pick Essays'), findsOneWidget);
     await tester.tap(find.byTooltip('End voice'));
     await tester.pumpAndSettle();
   });
@@ -545,6 +560,132 @@ void main() {
     expect(formatCredits(1240), '1,240');
     expect(formatCredits(12400), '12.4k');
     expect(formatCredits(250000), '250k');
+  });
+
+  group('modules are tabs', () {
+    const backpack = ShellModuleEntry(
+      id: 'backpack',
+      mode: ShellMode.organize,
+      title: 'Backpack',
+      description: 'Subjects and files',
+      icon: Icons.backpack_outlined,
+      path: '/backpack',
+    );
+    // GhostWriter: a first page with the app's menu, and an essay page with
+    // a field to type in.
+    final routes = <RouteBase>[
+      GoRoute(
+        path: '/ghostwriter',
+        builder: (context, _) => Scaffold(
+          appBar: AppBar(leading: const HostMenuButton(), title: const Text('GhostWriter here')),
+          body: TextButton(onPressed: () => context.push('/ghostwriter/essay'), child: const Text('Open essay')),
+        ),
+      ),
+      GoRoute(
+        path: '/ghostwriter/essay',
+        builder: (_, _) => Scaffold(
+          appBar: AppBar(actions: const [HostMenuButton()], title: const Text('Essay here')),
+          body: const TextField(),
+        ),
+      ),
+    ];
+    Finder menu() => find.byTooltip('Menu').hitTestable();
+
+    Future<void> openFromMenu(WidgetTester tester, String title) async {
+      await tester.tap(menu());
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(title).hitTestable());
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a module opens where it was left, typing and all', (tester) async {
+      final h = Harness(account: ada, extra: const [backpack]);
+      await h.pump(tester, routes: [
+        ...routes,
+        GoRoute(
+          path: '/backpack',
+          builder: (_, _) => Scaffold(appBar: AppBar(leading: const HostMenuButton()), body: const Text('Backpack here')),
+        ),
+      ]);
+
+      await openFromMenu(tester, 'GhostWriter');
+      expect(find.text('GhostWriter here'), findsOneWidget);
+      await tester.tap(find.text('Open essay'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'my half-written essay');
+
+      // Away to another module and back, both through the sidebar.
+      await openFromMenu(tester, 'Backpack');
+      expect(find.text('Backpack here').hitTestable(), findsOneWidget);
+      await openFromMenu(tester, 'GhostWriter');
+      expect(find.text('Essay here').hitTestable(), findsOneWidget, reason: 'the page it was left on');
+      expect(find.text('my half-written essay'), findsOneWidget, reason: 'and what was typed');
+      expect(h.opened, ['ghostwriter', 'backpack', 'ghostwriter']);
+
+      // Back: the module's own pages first, then Home (not out of the app).
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('GhostWriter here').hitTestable(), findsOneWidget);
+      expect(await tester.binding.handlePopRoute(), isTrue, reason: 'handled: the app stays open');
+      await tester.pumpAndSettle();
+      expect(h.services.currentModule.value, isNull, reason: 'Home');
+      expect(find.text('GhostWriter here').hitTestable(), findsNothing);
+      expect(find.byTooltip('Talk live').hitTestable(), findsOneWidget, reason: "Home's Live button");
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('every module page can open the sidebar; it marks the module on screen', (tester) async {
+      final h = Harness(account: ada, extra: const [backpack]);
+      await h.pump(tester, routes: routes);
+      await openFromMenu(tester, 'GhostWriter');
+      await tester.tap(find.text('Open essay'));
+      await tester.pumpAndSettle();
+      expect(menu(), findsOneWidget, reason: 'the essay page has the menu too');
+      await tester.tap(menu());
+      await tester.pumpAndSettle();
+      final marked = find.ancestor(
+        of: find.text('GhostWriter'),
+        matching: find.byWidgetPredicate((w) => w is Semantics && (w.properties.selected ?? false)),
+      );
+      expect(marked, findsOneWidget, reason: 'the module on screen is marked selected');
+    });
+
+    testWidgets('after a restart a module opens where it was left', (tester) async {
+      final seen = <String, String>{};
+      final h = Harness(account: ada);
+      await h.pump(
+        tester,
+        routes: routes,
+        lastLocations: const {'ghostwriter': '/ghostwriter/essay'},
+        onModuleLocation: (id, at) => seen[id] = at,
+      );
+      await openFromMenu(tester, 'GhostWriter');
+      expect(find.text('Essay here').hitTestable(), findsOneWidget);
+      expect(seen, {'ghostwriter': '/ghostwriter/essay'});
+    });
+
+    test('pages go to the tab of the module whose path they are under', () {
+      final tabs = shellTabs(
+        [
+          GoRoute(path: '/notes', builder: (_, _) => const SizedBox()),
+          GoRoute(path: '/deck', builder: (_, _) => const SizedBox()),
+          GoRoute(path: '/backpack', builder: (_, _) => const SizedBox()),
+          GoRoute(path: '/slides', builder: (_, _) => const SizedBox()),
+          GoRoute(path: '/elsewhere', builder: (_, _) => const SizedBox()),
+        ],
+        const [
+          ShellModuleEntry(id: 'notes', mode: ShellMode.create, title: 'Notes', description: '', icon: Icons.notes, path: '/notes', alsoPaths: ['/deck']),
+          ShellModuleEntry(id: 's', mode: ShellMode.create, title: 'S', description: '', icon: Icons.school, path: '/s'),
+          backpack,
+          ShellModuleEntry(id: 'slides', mode: ShellMode.create, title: 'Slides', description: '', icon: Icons.slideshow, path: '/slides'),
+        ],
+      );
+      String paths(ShellTab t) => [for (final r in t.routes) (r as GoRoute).path].join(',');
+      expect([for (final t in tabs) t.moduleId], [null, 'notes', 'backpack', 'slides']);
+      expect(paths(tabs[0]), '/,/mode/:mode,/elsewhere');
+      expect(paths(tabs[1]), '/notes,/deck');
+      expect(paths(tabs[3]), '/slides', reason: "'/s' doesn't take '/slides'");
+    });
   });
 }
 

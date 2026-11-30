@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:cockpit_module/cockpit_module.dart' show HostMenuButton;
 import 'package:cockpit_ui/cockpit_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -119,7 +120,7 @@ class _PhoneFinalNotesState extends ConsumerState<PhoneFinalNotes> {
           if (when != null) '${_month(when.month)} ${when.day}',
           if (_durationMs > 0) '${(_durationMs / 60000).round()} min lecture',
           '${_sections.where((s) => s.title != null).length} topics',
-          if (f['deckRef'] != null) 'in The Deck',
+          if (f['deckRef'] != null) 'in The Shelf',
         ].join(' · ');
         if (_sessionId != null) {
           final mats = await api.materials(_sessionId!).catchError((_) => <dynamic>[]);
@@ -308,6 +309,7 @@ class _PhoneFinalNotesState extends ConsumerState<PhoneFinalNotes> {
                             icon: const Icon(Icons.chevron_left_rounded),
                             onPressed: () => context.canPop() ? context.pop() : context.go('/notes'),
                           ),
+                          const HostMenuButton(),
                           Icon(Icons.lock_outline_rounded, size: 13, color: CockpitColors.brand.success),
                           const SizedBox(width: 5),
                           Text('Final · version $_version', style: theme.textTheme.labelMedium?.copyWith(color: scheme.onSurfaceVariant)),

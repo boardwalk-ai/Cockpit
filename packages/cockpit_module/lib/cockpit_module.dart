@@ -3,4 +3,5 @@
 library;
 
 export 'src/cockpit_module.dart';
+export 'src/host_menu.dart';
 export 'src/module_registry.dart';

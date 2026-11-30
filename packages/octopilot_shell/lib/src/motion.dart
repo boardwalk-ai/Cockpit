@@ -1,12 +1,13 @@
+import 'package:cockpit_ui/cockpit_ui.dart' show OctoHaptics, OctoMotion;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 /// Whether to keep motion to a minimum (the OS "reduce motion" setting).
 /// Endless animations stop and entrances are instant.
 bool reduceMotion(BuildContext context) =>
     MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
-const Curve kShellEase = Curves.easeOutCubic;
+/// The one Octopilot curve (from the shared tokens).
+const Curve kShellEase = OctoMotion.ease;
 
 /// [duration], or none with reduced motion.
 Duration motion(BuildContext context, Duration duration) =>
@@ -216,16 +217,17 @@ Widget shellPageTransition(
 }
 
 /// Touch feedback, named for what it means.
+/// The shell's names for the four Octopilot haptics ([OctoHaptics]).
 abstract final class Haptics {
   /// A choice changed (a voice, a mode).
-  static void select() => HapticFeedback.selectionClick();
+  static void select() => OctoHaptics.select();
 
   /// A light tap: a button, the mic opening.
-  static void tap() => HapticFeedback.lightImpact();
+  static void tap() => OctoHaptics.tap();
 
   /// Something starts: the voice begins to speak.
-  static void thud() => HapticFeedback.mediumImpact();
+  static void thud() => OctoHaptics.success();
 
   /// Something ends: the voice call.
-  static void end() => HapticFeedback.heavyImpact();
+  static void end() => OctoHaptics.success();
 }

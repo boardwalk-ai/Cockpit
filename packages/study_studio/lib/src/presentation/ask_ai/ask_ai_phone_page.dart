@@ -8,7 +8,7 @@ import '../mobile/ask_ai_mobile.dart';
 import '../mobile/mobile_header.dart';
 import '../mobile/mobile_style.dart';
 
-/// The phone's Ask AI, answered from the studio's files by the backend.
+/// The phone's Ask Octo, answered from the studio's files by the backend.
 class AskAiPhonePage extends ConsumerWidget {
   const AskAiPhonePage({super.key, required this.studioId});
 
@@ -21,7 +21,7 @@ class AskAiPhonePage extends ConsumerWidget {
     Widget plain(Widget child) => Scaffold(
       backgroundColor: c.background,
       body: SmHeaderPage(
-        header: SmHeader(title: 'Ask AI', onBack: () => context.go(base)),
+        header: SmHeader(title: 'Ask Octo', onBack: () => context.go(base)),
         child: SafeArea(child: Center(child: child)),
       ),
     );

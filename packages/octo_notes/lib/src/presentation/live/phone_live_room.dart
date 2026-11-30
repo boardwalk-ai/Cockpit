@@ -55,10 +55,10 @@ class _RoomPalette {
 /// Set as the room is built (only one room is open at a time).
 var _room = _RoomPalette.dark;
 
-const _roomRed = Color(0xFFE11D2E);
+const _roomRed = OctoRed.fill;
 const _roomGold = Color(0xFFE8B84B);
-const _display = 'packages/cockpit_ui/Poppins';
-const _sans = 'packages/cockpit_ui/PlusJakartaSans';
+const _display = 'packages/cockpit_ui/GoogleSans';
+const _sans = 'packages/cockpit_ui/GoogleSans';
 
 class _LiveRoom extends StatelessWidget {
   const _LiveRoom({required this.state});

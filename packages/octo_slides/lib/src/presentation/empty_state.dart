@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../data/models.dart';
+import '../guided/guided_slides_api.dart';
+import '../guided/guided_slides_models.dart';
 import '../theme/haptics.dart';
 import '../theme/os_theme.dart';
 import 'motion.dart';
@@ -251,15 +253,46 @@ class _StarterCard extends StatelessWidget {
 }
 
 /// Guided slides: plan every slide and its script before the deck is made.
-class _GuidedCard extends StatelessWidget {
+/// Guided slides; with a guided deck in progress (kept on the phone), it
+/// offers to carry on with it, at the step it was left on.
+class _GuidedCard extends StatefulWidget {
   const _GuidedCard({required this.onTap});
 
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
+  State<_GuidedCard> createState() => _GuidedCardState();
+}
+
+class _GuidedCardState extends State<_GuidedCard> {
+  late final Future<SlidesDraft?> _draft = SlidesDraftStore().load().catchError((Object _) => null);
+
+  static String _stepName(SlidesStep s) => switch (s) {
+        SlidesStep.start => 'Topic',
+        SlidesStep.plan => 'Plan',
+        SlidesStep.scripts => 'Scripts',
+        SlidesStep.generation => 'Making the deck',
+      };
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<SlidesDraft?>(
+        future: _draft,
+        builder: (context, snap) {
+          final d = snap.data;
+          final going = d != null && (d.step != SlidesStep.start || d.prompt.trim().isNotEmpty);
+          return _card(context, going ? d : null);
+        },
+      );
+
+  Widget _card(BuildContext context, SlidesDraft? going) {
+    final onTap = widget.onTap;
     final c = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
+    final title = going == null ? 'Guided slides' : 'Continue your guided deck';
+    final topic = going?.prompt.trim() ?? '';
+    final subtitle = going == null
+        ? 'Plan each slide and its script first'
+        : '${_stepName(going.step)}${topic.isEmpty ? '' : ' · $topic'}';
     return Enter(
       delay: const Duration(milliseconds: 160),
       child: Pressable(
@@ -277,14 +310,21 @@ class _GuidedCard extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
               child: Row(
                 children: [
-                  Icon(Icons.view_carousel_outlined, color: c.onPrimaryContainer),
+                  Icon(going == null ? Icons.view_carousel_outlined : Icons.play_circle_outline_rounded,
+                      color: c.onPrimaryContainer),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Guided slides', style: t.titleSmall?.copyWith(color: c.onPrimaryContainer)),
-                        Text('Plan each slide and its script first', style: t.bodySmall?.copyWith(color: c.onPrimaryContainer)),
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 220),
+                          child: Text(title, key: ValueKey(title), style: t.titleSmall?.copyWith(color: c.onPrimaryContainer)),
+                        ),
+                        Text(subtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: t.bodySmall?.copyWith(color: c.onPrimaryContainer)),
                       ],
                     ),
                   ),

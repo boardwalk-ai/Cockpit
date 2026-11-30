@@ -77,6 +77,17 @@ class GgTopBar extends StatelessWidget {
             foreground: scheme.onSurface,
             onTap: hasMenu ? () => Scaffold.of(context).openDrawer() : () => Navigator.of(context).maybePop(),
           ),
+          // Back on an inner page, and the app's menu beside it.
+          if (!hasMenu && (Scaffold.maybeOf(context)?.hasDrawer ?? false)) ...[
+            const SizedBox(width: 8),
+            GgCircle(
+              icon: Icons.menu_rounded,
+              tooltip: 'Menu',
+              background: scheme.surfaceContainerHigh,
+              foreground: scheme.onSurface,
+              onTap: () => Scaffold.of(context).openDrawer(),
+            ),
+          ],
           const SizedBox(width: 12),
           Expanded(
             child: Column(

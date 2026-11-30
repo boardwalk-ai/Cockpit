@@ -1,4 +1,5 @@
 import 'package:cockpit_module/cockpit_module.dart';
+import 'package:cockpit_ui/cockpit_ui.dart' show OctoRed;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -39,7 +40,7 @@ class OctoSlidesModule extends CockpitModule {
   /// The app's menu, credits and account button, for Guided Slides' header.
   final SlidesChrome chrome;
 
-  static const accent = Color(0xFFEF4444);
+  static const accent = OctoRed.fill;
 
   @override
   String get id => 'octoslides';

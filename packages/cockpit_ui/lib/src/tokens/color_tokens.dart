@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'octo_tokens.dart';
+
 /// The three global **color controls** — primary, secondary, tertiary — plus a
 /// small set of derived semantic colors.
 ///
@@ -33,7 +35,7 @@ class CockpitColors {
   /// (light); text is a soft, yellow-hued white. The exact surface/onSurface
   /// values are applied per-brightness in [CockpitTheme].
   static const CockpitColors brand = CockpitColors(
-    primary: Color(0xFFE11D2E), // signal red
+    primary: OctoRed.fill, // signal red
     secondary: Color(0xFFF04E3E), // warm coral-red
     tertiary: Color(0xFFE8B84B), // warm gold (the soft-yellow accent)
     success: Color(0xFF3FB27F),

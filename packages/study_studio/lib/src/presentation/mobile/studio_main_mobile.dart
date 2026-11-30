@@ -192,7 +192,7 @@ class _StudioMainMobileState extends State<StudioMainMobile> {
             children: [
               _RoundButton(
                 icon: Icons.auto_awesome_rounded,
-                label: 'Ask AI',
+                label: 'Ask Octo',
                 color: c.accentSoft,
                 onTap: () => context.go('$base/ask-ai'),
               ),

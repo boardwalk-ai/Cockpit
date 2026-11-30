@@ -44,6 +44,7 @@ const _guidedApi = String.fromEnvironment('GUIDED_API_URL');
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (!_devAuth) await initStudioFirebase();
+  final lastLocations = await _loadModuleLocations();
   runApp(
     ProviderScope(
       overrides: [
@@ -60,9 +61,34 @@ Future<void> main() async {
           ],
         ),
       ],
-      child: const OctopilotApp(),
+      child: OctopilotApp(lastLocations: lastLocations),
     ),
   );
+}
+
+const _placesKey = 'octopilot.places';
+
+/// Pages that only make sense while they're happening (a live lecture, an
+/// upload, a build, a link just opened): a module coming back to one of
+/// these opens at its start instead.
+const _passingPages = [
+  '/notes/session', '/notes/record', '/notes/join', '/notes/finalize',
+  '/study/upload', '/study/build/', '/study/share/', '/s/',
+];
+
+/// Where each module was left (module id → location), saved as the user
+/// moves, so a module opens there again after the app is closed.
+Future<Map<String, String>> _loadModuleLocations() async {
+  try {
+    final raw = (await SharedPreferences.getInstance()).getString(_placesKey);
+    if (raw == null) return const {};
+    return {
+      for (final e in (jsonDecode(raw) as Map<String, dynamic>).entries)
+        if (e.value is String && !_passingPages.any((e.value as String).startsWith)) e.key: e.value as String,
+    };
+  } on Object {
+    return const {};
+  }
 }
 
 const _themeKey = 'octopilot.theme';
@@ -70,7 +96,10 @@ const _voiceKey = 'octopilot.voice';
 const _chatKey = 'octopilot.chat';
 
 class OctopilotApp extends ConsumerStatefulWidget {
-  const OctopilotApp({super.key});
+  const OctopilotApp({super.key, this.lastLocations = const {}});
+
+  /// Where each module was left last time.
+  final Map<String, String> lastLocations;
 
   @override
   ConsumerState<OctopilotApp> createState() => _OctopilotAppState();
@@ -137,7 +166,7 @@ class _OctopilotAppState extends ConsumerState<OctopilotApp> {
         mode: ShellMode.create,
         title: _ghostWriter.title,
         description: 'Essays with AI, from brief to sources to draft.',
-        icon: Icons.history_edu_rounded,
+        icon: Icons.history_edu_outlined,
         path: _ghostWriter.rootPath,
       ),
       'ghostwriter',
@@ -150,6 +179,8 @@ class _OctopilotAppState extends ConsumerState<OctopilotApp> {
         description: 'Flashcards and practice from your material.',
         icon: Icons.style_outlined,
         path: _studyStudio.rootPath,
+        // A shared studio's link opens in Study Studio's tab.
+        alsoPaths: const ['/s'],
       ),
       'study_studio',
     ),
@@ -170,7 +201,7 @@ class _OctopilotAppState extends ConsumerState<OctopilotApp> {
         mode: ShellMode.create,
         title: GuidedGenerationModule.title,
         description: 'An essay with AI, one step at a time.',
-        icon: Icons.edit_note_rounded,
+        icon: Icons.edit_note_outlined,
         path: GuidedGenerationModule.rootPath,
       ),
       null,
@@ -183,6 +214,8 @@ class _OctopilotAppState extends ConsumerState<OctopilotApp> {
         description: 'Notes that organise themselves.',
         icon: Icons.sticky_note_2_outlined,
         path: '/notes',
+        // The Deck is OctoNotes' page too.
+        alsoPaths: ['/deck'],
       ),
       null,
     ),
@@ -192,21 +225,21 @@ class _OctopilotAppState extends ConsumerState<OctopilotApp> {
         mode: ShellMode.create,
         title: _octoSlides.title,
         description: 'Slide decks designed with AI, ready to present.',
-        icon: _octoSlides.icon,
+        icon: Icons.slideshow_outlined,
         path: _octoSlides.rootPath,
       ),
       // Off in production until the admin app switches it on.
       'octoslides',
     ),
-    // Organize is the Backpack: subjects, chapters and files, the
+    // Organize is the Study Planner & Time Table ("backpack" in code): subjects, chapters and files, the
     // timetable and assignments. It's Organize's only module, so the mode
     // opens it directly.
     (
       const ShellModuleEntry(
         id: 'backpack',
         mode: ShellMode.organize,
-        title: 'Backpack',
-        description: 'Subjects, chapters and files, your timetable and assignments.',
+        title: 'Study Planner & Time Table',
+        description: 'Subjects, chapters and files, your time table and assignments.',
         icon: Icons.backpack_outlined,
         path: '/backpack',
       ),
@@ -279,6 +312,7 @@ class _OctopilotAppState extends ConsumerState<OctopilotApp> {
   @override
   void dispose() {
     _signIns?.cancel();
+    _placesSave?.cancel();
     _access.dispose();
     _registrar.dispose();
     _pushLinks?.cancel();
@@ -513,6 +547,23 @@ class _OctopilotAppState extends ConsumerState<OctopilotApp> {
     }
   }
 
+  late final _places = Map<String, String>.of(widget.lastLocations);
+  Timer? _placesSave;
+
+  /// Remembers where the user is in a module (written a moment later, once
+  /// they've stopped moving).
+  void _rememberPlace(String moduleId, String location) {
+    _places[moduleId] = location;
+    _placesSave?.cancel();
+    _placesSave = Timer(const Duration(milliseconds: 800), () async {
+      try {
+        await (await SharedPreferences.getInstance()).setString(_placesKey, jsonEncode(_places));
+      } on Object {
+        // Remembered for this session only.
+      }
+    });
+  }
+
   Future<void> _saveChatPref(String key, String value) async {
     try {
       await (await SharedPreferences.getInstance()).setString('$_chatKey.$key', value);
@@ -562,6 +613,8 @@ class _OctopilotAppState extends ConsumerState<OctopilotApp> {
     ],
     child: OctopilotShellApp(
       services: _services,
+      lastLocations: widget.lastLocations,
+      onModuleLocation: _rememberPlace,
       moduleRoutes: [
         ..._ghostWriter.routes(),
         ..._studyStudio.routes(),

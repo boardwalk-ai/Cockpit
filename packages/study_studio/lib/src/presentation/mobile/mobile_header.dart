@@ -1,5 +1,6 @@
 import 'dart:ui' show ImageFilter;
 
+import 'package:cockpit_module/cockpit_module.dart' show HostMenu;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -92,6 +93,9 @@ class SmHeader extends StatelessWidget {
     final c = SmColors.of(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
     const radius = BorderRadius.all(Radius.circular(27));
+    // Study Studio's first page, in the app: the app's sidebar.
+    final host = onBack == null ? HostMenu.maybeOf(context) : null;
+    final menu = host != null && (home || !(GoRouter.maybeOf(context)?.canPop() ?? false)) ? host : null;
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 6, 12, 4),
       child: DecoratedBox(
@@ -124,10 +128,11 @@ class SmHeader extends StatelessWidget {
               child: Row(
                 children: [
                   SmPressable(
-                    semanticLabel: home ? 'Home' : 'Back',
+                    semanticLabel: menu != null ? 'Menu' : home ? 'Home' : 'Back',
                     haptic: SmHaptics.tap,
                     scale: 0.9,
                     onTap:
+                        menu?.open ??
                         onBack ??
                         () => home || !context.canPop()
                             ? context.go('/')
@@ -142,10 +147,12 @@ class SmHeader extends StatelessWidget {
                             : c.raised.withValues(alpha: 0.8),
                       ),
                       child: Icon(
-                        home
+                        menu != null
+                            ? Icons.menu_rounded
+                            : home
                             ? Icons.home_outlined
                             : Icons.arrow_back_ios_new_rounded,
-                        size: home ? 21 : 17,
+                        size: menu != null || home ? 21 : 17,
                         color: c.text,
                       ),
                     ),
@@ -162,6 +169,19 @@ class SmHeader extends StatelessWidget {
                         : const _Wordmark(),
                   ),
                   ?trailing,
+                  // Inner pages keep back on the left; the app's sidebar is here.
+                  if (menu == null && host != null)
+                    SmPressable(
+                      semanticLabel: 'Menu',
+                      haptic: SmHaptics.tap,
+                      scale: 0.9,
+                      onTap: host.open,
+                      child: SizedBox(
+                        width: 40,
+                        height: 42,
+                        child: Icon(Icons.menu_rounded, size: 21, color: c.text),
+                      ),
+                    ),
                   _SettingsButton(credits: credits),
                 ],
               ),

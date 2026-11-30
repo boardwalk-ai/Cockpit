@@ -55,6 +55,7 @@ class ShellModuleEntry {
     required this.description,
     required this.icon,
     this.path,
+    this.alsoPaths = const [],
   });
 
   final String id;
@@ -65,6 +66,17 @@ class ShellModuleEntry {
 
   /// Where the module lives. Null = not out yet ("Soon").
   final String? path;
+
+  /// Other top-level paths that belong to this module (its pages that don't
+  /// live under [path], e.g. a share link). They open in its own tab.
+  final List<String> alsoPaths;
+
+  /// Whether [location] (a path) is one of this module's pages.
+  bool owns(String location) {
+    bool under(String root) => location == root || location.startsWith(root.endsWith('/') ? root : '$root/');
+    final p = path;
+    return (p != null && under(p)) || alsoPaths.any(under);
+  }
 
   bool get available => path != null;
 }

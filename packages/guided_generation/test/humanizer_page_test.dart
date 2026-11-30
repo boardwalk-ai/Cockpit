@@ -107,7 +107,7 @@ void main() {
     final server = GenServer()..humanizeFails = true;
     await _pump(tester, server: server);
     await _tap(tester, find.bySemanticsLabel('Humanize essay'));
-    expect(find.text("StealthGPT couldn't humanize your essay just now. No credits were taken."), findsOneWidget);
+    expect(find.text("StealthGPT couldn't humanize your essay just now. No OctoCredits were taken."), findsOneWidget);
     expect(server.of('/v1/guided/charge'), isEmpty);
     expect(find.text(_essay), findsOneWidget);
   });
@@ -130,7 +130,7 @@ void main() {
   testWidgets('not enough credits says so first', (tester) async {
     final server = await _pump(tester, credits: 30);
     await _tap(tester, find.bySemanticsLabel('Humanize essay'));
-    expect(find.text('Humanizing costs 100 credits, but you only have 30.'), findsOneWidget);
+    expect(find.text('Humanizing costs 100 OctoCredits, but you only have 30.'), findsOneWidget);
     expect(server.of('/v1/guided/humanize'), isEmpty);
   });
 

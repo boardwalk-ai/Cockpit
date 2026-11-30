@@ -1,3 +1,4 @@
+import 'package:cockpit_ui/cockpit_ui.dart' show OctoRed;
 import 'package:flutter/material.dart';
 
 import '../session/timeline.dart';
@@ -929,7 +930,7 @@ class GwChoiceChip extends StatelessWidget {
           color: selected ? const Color(0x33FF343C) : const Color(0x14FFFFFF),
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
-            color: selected ? const Color(0xFFFF5258) : const Color(0x26FFFFFF),
+            color: selected ? OctoRed.inkDark : const Color(0x26FFFFFF),
           ),
         ),
         child: Row(

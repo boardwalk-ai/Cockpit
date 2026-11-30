@@ -7,9 +7,9 @@ import 'package:octo_notes/src/presentation/recommendations/phone_final_notes.da
 
 void main() {
   setUpAll(() async {
-    final font = FontLoader('packages/cockpit_ui/PlusJakartaSans');
+    final font = FontLoader('packages/cockpit_ui/GoogleSans');
     for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
-      font.addFont(rootBundle.load('packages/cockpit_ui/assets/fonts/PlusJakartaSans-$w.ttf'));
+      font.addFont(rootBundle.load('packages/cockpit_ui/assets/fonts/GoogleSans-$w.ttf'));
     }
     await font.load();
   });

@@ -36,7 +36,7 @@ class _JoinRecorderPageState extends ConsumerState<JoinRecorderPage> {
   Future<void> _claim({String? code, String? secret}) async {
     final api = ref.read(octoNotesApiProvider);
     if (api == null) {
-      return _wrong('Joining needs the OctoNotes server. Sign in first.');
+      return _wrong('Joining needs the Notes server. Sign in first.');
     }
     setState(() {
       _busy = true;
@@ -128,7 +128,7 @@ class _JoinRecorderPageState extends ConsumerState<JoinRecorderPage> {
   void _scanned(String raw) {
     final secret = Pairing.secretFromQr(raw);
     if (secret == null) {
-      setState(() => _error = "That QR isn't an OctoNotes pairing code.");
+      setState(() => _error = "That QR isn't an Notes pairing code.");
       return;
     }
     PairHaptics.found();

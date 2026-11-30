@@ -44,4 +44,4 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   # The design-system font (Plus Jakarta Sans) is bundled once in cockpit_ui and
-  # used app-wide as `packages/cockpit_ui/PlusJakartaSans` — nothing to declare here.
+  # used app-wide as `packages/cockpit_ui/GoogleSans` — nothing to declare here.

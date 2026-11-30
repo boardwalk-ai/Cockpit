@@ -145,7 +145,7 @@ class _ShellComposerState extends State<ShellComposer> {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: filled ? c.accent : c.raised,
+              color: filled ? c.accentFill : c.raised,
               shape: BoxShape.circle,
             ),
             child: Icon(icon, color: filled ? c.onAccent : c.hint),
