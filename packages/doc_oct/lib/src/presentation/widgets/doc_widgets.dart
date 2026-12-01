@@ -17,10 +17,10 @@ class Eyebrow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Text(
-      text.toUpperCase(),
+      text,
       style: theme.textTheme.labelSmall?.copyWith(
         color: theme.colorScheme.onSurfaceVariant,
-        letterSpacing: 1.2,
+        letterSpacing: 0,
         fontWeight: FontWeight.w600,
       ),
     );
@@ -185,32 +185,18 @@ class StyleMonogram extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(size * 0.3),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color.lerp(tone, Colors.white, 0.22)!,
-            Color.lerp(tone, Colors.black, 0.2)!,
-          ],
-        ),
+        color: tone,
         border: Border.all(
           color: Colors.white.withValues(alpha: active ? 0.22 : 0.1),
           width: 0.8,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: c.withValues(alpha: active ? 0.45 : 0),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
       ),
       child: Text(
         style.abbr,
         style: TextStyle(
           fontFamily: 'packages/doc_oct/Tinos',
           fontStyle: FontStyle.italic,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
           fontSize: size * 0.62,
           height: 1,
           color: Colors.white.withValues(alpha: active ? 1 : 0.8),

@@ -70,7 +70,7 @@ void main() {
     // The phone's studio page: modes, topics, Continue, Ask AI.
     expect(find.text(studio.title), findsOneWidget);
     expect(find.text('Teach me'), findsOneWidget);
-    expect(find.text('TOPICS'), findsOneWidget);
+    expect(find.text('Topics'), findsOneWidget);
     expect(find.textContaining('Continue · '), findsOneWidget);
     expect(find.bySemanticsLabel('Ask Octo'), findsOneWidget);
     expect(tester.takeException(), isNull);

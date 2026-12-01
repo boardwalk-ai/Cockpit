@@ -551,22 +551,22 @@ const studyAnalyticsMockData = StudyAnalyticsMockData(
     MockMetric(value: '20m', label: 'Other', detail: '3%'),
   ],
   achievements: [
-    MockMetric(value: '14', label: 'Day Streak', detail: 'Keep it up!'),
+    MockMetric(value: '14', label: 'Day Streak', detail: 'Days in a row'),
     MockMetric(
       value: '1,200',
       label: 'Flashcards Reviewed',
-      detail: 'Amazing!',
+      detail: 'All time',
     ),
     MockMetric(
       value: '200',
       label: 'Concepts Mastered',
-      detail: "You're crushing it!",
+      detail: 'All time',
     ),
-    MockMetric(value: '95%', label: 'Quiz Accuracy', detail: 'Excellent!'),
+    MockMetric(value: '95%', label: 'Quiz Accuracy', detail: 'All time'),
     MockMetric(
       value: '25',
       label: 'Scenarios Completed',
-      detail: 'Problem solver!',
+      detail: 'All time',
     ),
   ],
 );

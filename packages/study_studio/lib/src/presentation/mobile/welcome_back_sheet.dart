@@ -1,3 +1,4 @@
+import 'package:cockpit_ui/cockpit_ui.dart' show OctoMotion;
 import 'package:flutter/material.dart';
 
 import '../../domain/entities/studio.dart';
@@ -100,7 +101,7 @@ Future<void> showWelcomeBack(
           fontSize: 26,
           height: 1,
           letterSpacing: -0.9,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w600,
           color: color,
         ),
       );
@@ -143,7 +144,7 @@ Future<void> showWelcomeBack(
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: SmFonts.heading,
-                    fontSize: 12.5,
+                    fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: c.hint,
                   ),
@@ -157,7 +158,7 @@ Future<void> showWelcomeBack(
                   style: t.greeting.copyWith(
                     fontSize: 25,
                     letterSpacing: -0.8,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -217,7 +218,7 @@ Future<void> showWelcomeBack(
                       style: const TextStyle(
                         fontFamily: SmFonts.heading,
                         fontSize: 14,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         color: Colors.white,
                       ),
                     ),
@@ -264,7 +265,7 @@ class _DaysAway extends StatelessWidget {
           duration: smReduceMotion(context)
               ? Duration.zero
               : Duration(milliseconds: 300 + delay * 70),
-          curve: Curves.easeOutBack,
+          curve: OctoMotion.ease,
           builder: (context, v, child) =>
               Transform.scale(scale: v, child: child),
           child: Container(

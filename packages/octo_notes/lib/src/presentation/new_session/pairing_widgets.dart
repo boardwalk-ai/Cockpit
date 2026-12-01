@@ -50,7 +50,7 @@ class PairSegment extends StatelessWidget {
           AnimatedAlign(
             alignment: index == 0 ? Alignment.centerLeft : Alignment.centerRight,
             duration: const Duration(milliseconds: 420),
-            curve: Curves.easeOutBack,
+            curve: OctoMotion.ease,
             child: FractionallySizedBox(
               widthFactor: 0.5,
               heightFactor: 1,
@@ -129,7 +129,7 @@ class _RollingCodeState extends State<RollingCode> with SingleTickerProviderStat
   @override
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.displaySmall?.copyWith(
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
           fontFeatures: const [FontFeature.tabularFigures()],
         );
     final digits = widget.code.split('');
@@ -145,7 +145,7 @@ class _RollingCodeState extends State<RollingCode> with SingleTickerProviderStat
                 for (var i = 0; i < digits.length; i++) ...[
                   if (i == 3) const SizedBox(width: 14),
                   Builder(builder: (context) {
-                    final t = Curves.easeOutBack.transform(
+                    final t = OctoMotion.ease.transform(
                         Interval(i * 0.09, math.min(1, i * 0.09 + 0.45)).transform(_c.value).clamp(0.0, 1.0));
                     return Opacity(
                       opacity: t.clamp(0.0, 1.0),
@@ -341,7 +341,7 @@ class _CheckPainter extends CustomPainter {
     }
 
     // Disc pops in.
-    final s = Curves.easeOutBack.transform(const Interval(0, 0.45).transform(v));
+    final s = OctoMotion.ease.transform(const Interval(0, 0.45).transform(v));
     canvas.drawCircle(c, r * s, Paint()..color = green.withValues(alpha: 0.16));
     canvas.drawCircle(
         c,
@@ -439,10 +439,10 @@ class _Box extends StatelessWidget {
               key: ValueKey('$index$digit'),
               tween: Tween(begin: 0.5, end: 1),
               duration: const Duration(milliseconds: 320),
-              curve: Curves.easeOutBack,
+              curve: OctoMotion.ease,
               builder: (_, s, child) => Transform.scale(scale: s, child: child),
               child: Text(digit!,
-                  style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+                  style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w600)),
             )
           : current && state == CodeBoxesState.typing
               ? const _Caret()

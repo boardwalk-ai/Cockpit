@@ -189,8 +189,8 @@ class _OutlinePanelState extends State<OutlinePanel> {
               : 'Build an outline',
           style: theme.textTheme.labelSmall?.copyWith(
             color: scheme.onSurfaceVariant,
-            letterSpacing: 1.1,
-            fontWeight: FontWeight.w700,
+            letterSpacing: 0,
+            fontWeight: FontWeight.w600,
           ),
         ),
         if (!hasOutlines) ...[
@@ -240,19 +240,19 @@ class _OutlinePanelState extends State<OutlinePanel> {
         children: [
           _Pill(
             icon: Icons.add_rounded,
-            label: 'Build My Way',
+            label: 'Build my way',
             selected: _mode == _Mode.build,
             onTap: idle ? () => _toggle(_Mode.build) : null,
           ),
           _Pill(
-            icon: Icons.auto_awesome_rounded,
-            label: _loading && _mode == null ? 'Generating…' : 'Auto Outline',
+            icon: Icons.format_list_bulleted_rounded,
+            label: _loading && _mode == null ? 'Generating…' : 'Auto outline',
             selected: false,
             onTap: idle ? () => _generate(LilyMode.auto) : null,
           ),
           _Pill(
             icon: Icons.notes_rounded,
-            label: 'One Paragraph',
+            label: 'One paragraph',
             selected: _mode == _Mode.single,
             onTap: idle ? () => _toggle(_Mode.single) : null,
           ),
@@ -318,7 +318,7 @@ class _OutlinePanelState extends State<OutlinePanel> {
             style: FilledButton.styleFrom(
               visualDensity: VisualDensity.compact,
               textStyle: theme.textTheme.labelSmall?.copyWith(
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
             child: Text(_loading ? 'Building…' : 'Build paragraph'),
@@ -350,11 +350,11 @@ class _OutlinePanelState extends State<OutlinePanel> {
   }
 
   Widget _optionLabel(ThemeData theme, ColorScheme scheme, String text) => Text(
-    text.toUpperCase(),
+    text,
     style: theme.textTheme.labelSmall?.copyWith(
       color: scheme.onSurfaceVariant,
-      letterSpacing: 1.1,
-      fontWeight: FontWeight.w700,
+      letterSpacing: 0,
+      fontWeight: FontWeight.w600,
     ),
   );
 }
@@ -432,7 +432,7 @@ class _TopicDialogState extends State<_TopicDialog> {
           listenable: _c,
           builder: (context, _) => FilledButton.icon(
             onPressed: _c.text.trim().isEmpty ? null : _submit,
-            icon: const Icon(Icons.auto_awesome_rounded, size: 16),
+            icon: const Icon(Icons.format_list_bulleted_rounded, size: 16),
             label: const Text('Analyze & Generate'),
           ),
         ),
@@ -542,11 +542,11 @@ class _AnalysisCard extends StatelessWidget {
                 for (var i = 0; i < fields.length; i++) ...[
                   if (i > 0) const SizedBox(height: CockpitSpacing.sm),
                   Text(
-                    fields[i].$1.toUpperCase(),
+                    fields[i].$1,
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: scheme.onSurfaceVariant,
-                      letterSpacing: 1.1,
-                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -603,9 +603,9 @@ class _OutlineCard extends StatelessWidget {
                   outline.type.toUpperCase(),
                   style: TextStyle(
                     color: hue,
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.6,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0,
                   ),
                 ),
               ),
@@ -628,7 +628,7 @@ class _OutlineCard extends StatelessWidget {
           Text(
             outline.title,
             style: theme.textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
           if (outline.description.isNotEmpty) ...[
@@ -678,7 +678,7 @@ class _OutlineCard extends StatelessWidget {
                 visualDensity: VisualDensity.compact,
                 foregroundColor: scheme.primary,
                 textStyle: theme.textTheme.labelSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),

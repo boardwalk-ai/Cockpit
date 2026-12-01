@@ -235,7 +235,7 @@ class _RecallSessionState extends State<_RecallSession> {
   void _nextQuestion() {
     if (_questionIndex + 1 >= _questions.length) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Session complete — great work!')),
+        const SnackBar(content: Text('Session complete')),
       );
       return;
     }
@@ -1450,7 +1450,7 @@ class _FeedbackCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      correct ? 'Correct! 🎉' : 'Not quite',
+                      correct ? 'Correct' : 'Not quite',
                       style: theme.textTheme.titleSmall?.copyWith(
                         color: accent,
                         fontWeight: FontWeight.w800,

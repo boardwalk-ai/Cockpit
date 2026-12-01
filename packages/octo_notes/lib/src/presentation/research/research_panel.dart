@@ -485,7 +485,7 @@ class _EvidenceCard extends StatelessWidget {
                     const SizedBox(height: CockpitSpacing.xs),
                     Text(s.title,
                         style: theme.textTheme.titleSmall
-                            ?.copyWith(fontWeight: FontWeight.w700)),
+                            ?.copyWith(fontWeight: FontWeight.w600)),
                     const SizedBox(height: CockpitSpacing.xxs),
                     // The original source excerpt (never merged with AI text).
                     Text(s.excerpt, style: theme.textTheme.bodySmall),

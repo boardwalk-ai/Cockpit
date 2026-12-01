@@ -30,7 +30,7 @@ void main() {
     await open(tester, server);
 
     expect(find.text('Ask Octo'), findsOneWidget);
-    expect(find.text('TRY ASKING'), findsOneWidget);
+    expect(find.text('Try asking'), findsOneWidget);
 
     // Nothing to send yet.
     await tester.tap(find.byTooltip('Ask'));
@@ -51,7 +51,7 @@ void main() {
       find.text('Tap the Open Editor pill at the top right.'),
       findsOneWidget,
     );
-    expect(find.text('TRY ASKING'), findsNothing);
+    expect(find.text('Try asking'), findsNothing);
   });
 
   testWidgets('a suggestion is asked with one tap', (tester) async {

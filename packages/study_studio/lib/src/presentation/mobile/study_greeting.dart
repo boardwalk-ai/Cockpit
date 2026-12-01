@@ -1,8 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
 
-import 'mobile_style.dart';
 
 /// Study-minded greetings: a few for any time and a few for the time of
 /// day. `{name}` is the user's first name; lines with it are skipped when
@@ -66,78 +64,4 @@ abstract final class StudyGreetings {
 
   /// Fixed for the life of the app.
   static final sessionSeed = DateTime.now().millisecondsSinceEpoch;
-}
-
-/// The greeting, in the accent, with a highlight sweeping across it now and
-/// then (as on GhostWriter's landing).
-class SmGreeting extends StatefulWidget {
-  const SmGreeting({super.key, required this.text});
-
-  final String text;
-
-  @override
-  State<SmGreeting> createState() => _SmGreetingState();
-}
-
-class _SmGreetingState extends State<SmGreeting>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _shine = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 5200),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (smReduceMotion(context)) {
-      _shine.stop();
-    } else if (!_shine.isAnimating) {
-      _shine.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _shine.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = SmColors.of(context);
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final text = Text(
-      widget.text,
-      textAlign: TextAlign.center,
-      style: TextStyle(
-        fontFamily: SmFonts.heading,
-        fontSize: 17,
-        height: 1.3,
-        fontWeight: FontWeight.w600,
-        letterSpacing: -0.2,
-        color: c.accentSoft,
-      ),
-    );
-    return AnimatedBuilder(
-      animation: _shine,
-      child: text,
-      builder: (context, child) {
-        final t = (_shine.value * 4).clamp(0.0, 1.0);
-        final x = -2.5 + 5 * t;
-        return ShaderMask(
-          blendMode: BlendMode.srcIn,
-          shaderCallback: (bounds) => LinearGradient(
-            begin: Alignment(x - 0.7, 0),
-            end: Alignment(x + 0.7, 0),
-            colors: [
-              c.accentSoft,
-              dark ? const Color(0xFFFFD9DA) : const Color(0xFFFF8A8F),
-              c.accentSoft,
-            ],
-          ).createShader(bounds),
-          child: child,
-        );
-      },
-    );
-  }
 }

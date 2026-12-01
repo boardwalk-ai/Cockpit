@@ -430,7 +430,7 @@ class _BuildBannerState extends ConsumerState<_BuildBanner> {
         _timer?.cancel();
         if (s.isDone && mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Your studio is ready ✨')),
+            const SnackBar(content: Text('Your studio is ready')),
           );
         }
         Future.delayed(const Duration(seconds: 3), () {
@@ -802,7 +802,7 @@ class _CompanionCard extends StatelessWidget {
                       Icon(Icons.auto_awesome, size: 15, color: scheme.primary),
                       const SizedBox(width: CockpitSpacing.xs),
                       Text(
-                        'Welcome back 👋',
+                        'Welcome back',
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: scheme.primary,
                           fontWeight: FontWeight.w700,
@@ -903,7 +903,7 @@ class _CompanionCard extends StatelessWidget {
                         Icon(Icons.auto_awesome, size: 16, color: scheme.primary),
                         const SizedBox(width: CockpitSpacing.xs),
                         Text(
-                          'Welcome back 👋',
+                          'Welcome back',
                           style: theme.textTheme.titleSmall?.copyWith(
                             color: scheme.primary,
                             fontWeight: FontWeight.w700,

@@ -74,7 +74,7 @@ void main() {
       lily: lily,
     )));
     await t.pumpAndSettle();
-    await t.tap(find.text('Auto Outline'));
+    await t.tap(find.text('Auto outline'));
     await t.pumpAndSettle();
     expect(lily.lastMode, LilyMode.auto);
     expect(find.text('Generated section'), findsOneWidget);
@@ -92,7 +92,7 @@ void main() {
       lily: lily,
     )));
     await t.pumpAndSettle();
-    await t.tap(find.text('One Paragraph'));
+    await t.tap(find.text('One paragraph'));
     await t.pumpAndSettle();
     expect(find.text('Introduction'), findsWidgets);
     await t.tap(find.text('Conclusion'));
@@ -112,7 +112,7 @@ void main() {
       lily: lily,
     )));
     await t.pumpAndSettle();
-    await t.tap(find.text('Build My Way'));
+    await t.tap(find.text('Build my way'));
     await t.pumpAndSettle();
     await t.enterText(
       find.byType(TextField).last,

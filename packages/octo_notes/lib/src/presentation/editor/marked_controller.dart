@@ -104,7 +104,7 @@ class MarkedController extends TextEditingController {
       spans.add(TextSpan(
         text: body.substring(a, b),
         style: TextStyle(
-          fontWeight: styles.contains(MarkStyle.bold) ? FontWeight.w700 : null,
+          fontWeight: styles.contains(MarkStyle.bold) ? FontWeight.w600 : null,
           fontStyle: styles.contains(MarkStyle.italic) ? FontStyle.italic : null,
           decoration: deco.isEmpty ? null : TextDecoration.combine(deco),
           color: href != null ? link : null,

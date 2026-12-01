@@ -696,9 +696,9 @@ class _Cap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-        text.toUpperCase(),
+        text,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              letterSpacing: 1.6,
+              letterSpacing: 0,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
       );
@@ -844,7 +844,7 @@ class _StepRow extends StatelessWidget {
             width: 18,
             child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 300),
-              transitionBuilder: (c, a) => ScaleTransition(scale: CurvedAnimation(parent: a, curve: Curves.easeOutBack), child: c),
+              transitionBuilder: (c, a) => ScaleTransition(scale: CurvedAnimation(parent: a, curve: OctoMotion.ease), child: c),
               child: state == 2
                   ? Icon(Icons.check_rounded, key: const ValueKey(2), size: 16, color: CockpitColors.brand.success)
                   : state == 1
@@ -952,7 +952,7 @@ class _Timeline extends StatelessWidget {
               if (topics[i].fromMs != null)
                 AnimatedPositioned(
                   duration: const Duration(milliseconds: 300),
-                  curve: Curves.easeOutBack,
+                  curve: OctoMotion.ease,
                   left: x(topics[i].fromMs!),
                   width: math.max(4, x(topics[i].toMs ?? durationMs) - x(topics[i].fromMs!) - 3),
                   top: highlight == i ? 9 : 12,
@@ -974,7 +974,7 @@ class _Timeline extends StatelessWidget {
                 child: TweenAnimationBuilder<double>(
                   tween: Tween(begin: 0, end: 1),
                   duration: Duration(milliseconds: 450 + k * 70),
-                  curve: Curves.easeOutBack,
+                  curve: OctoMotion.ease,
                   builder: (_, t, child) => Opacity(
                     opacity: t.clamp(0.0, 1.0),
                     child: Transform.translate(offset: Offset(0, (1 - t) * -10), child: child),
@@ -1047,7 +1047,7 @@ class _TopicRow extends StatelessWidget {
                       child: AnimatedScale(
                         scale: highlighted ? 1.18 : 1,
                         duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeOutBack,
+                        curve: OctoMotion.ease,
                         alignment: Alignment.topLeft,
                         child: Text('${index + 1}',
                             style: theme.textTheme.headlineMedium?.copyWith(
@@ -1131,7 +1131,7 @@ class _TopicSwitch extends StatelessWidget {
           decoration: BoxDecoration(color: on ? color : scheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(99)),
           child: AnimatedAlign(
             duration: const Duration(milliseconds: 380),
-            curve: Curves.easeOutBack,
+            curve: OctoMotion.ease,
             alignment: on ? Alignment.centerRight : Alignment.centerLeft,
             child: Container(width: 18, height: 18, decoration: const BoxDecoration(color: Color(0xFFECEDED), shape: BoxShape.circle)),
           ),
@@ -1178,7 +1178,7 @@ class _HoldButtonState extends State<_HoldButton> with TickerProviderStateMixin 
     } on Object {
       if (mounted) {
         setState(() => _busy = false);
-        _fill.animateBack(0, duration: const Duration(milliseconds: 400), curve: Curves.easeOutBack);
+        _fill.animateBack(0, duration: const Duration(milliseconds: 400), curve: OctoMotion.ease);
       }
     }
   }
@@ -1196,7 +1196,7 @@ class _HoldButtonState extends State<_HoldButton> with TickerProviderStateMixin 
 
   void _up([_]) {
     if (_busy || _fill.isCompleted) return;
-    _fill.animateBack(0, duration: const Duration(milliseconds: 420), curve: Curves.easeOutBack);
+    _fill.animateBack(0, duration: const Duration(milliseconds: 420), curve: OctoMotion.ease);
   }
 
   @override
@@ -1323,7 +1323,7 @@ class _ActionRowState extends State<_ActionRow> {
               ),
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 250),
-                transitionBuilder: (c, a) => ScaleTransition(scale: CurvedAnimation(parent: a, curve: Curves.easeOutBack), child: c),
+                transitionBuilder: (c, a) => ScaleTransition(scale: CurvedAnimation(parent: a, curve: OctoMotion.ease), child: c),
                 child: switch (_state) {
                   1 => const SizedBox(key: ValueKey(1), width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
                   2 => Icon(Icons.check_rounded, key: const ValueKey(2), color: CockpitColors.brand.success),
@@ -1348,7 +1348,7 @@ class _Rise extends StatelessWidget {
         tween: Tween(begin: 0, end: 1),
         duration: Duration(milliseconds: 500 + delay),
         builder: (_, v, c) {
-          final t = Curves.easeOutBack.transform(((v * (500 + delay) - delay) / 500).clamp(0.0, 1.0));
+          final t = OctoMotion.ease.transform(((v * (500 + delay) - delay) / 500).clamp(0.0, 1.0));
           return Opacity(opacity: t.clamp(0.0, 1.0), child: Transform.translate(offset: Offset(0, (1 - t) * 14), child: c));
         },
         child: child,

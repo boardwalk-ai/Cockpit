@@ -109,7 +109,7 @@ class _GhostWriterMobileAppState extends State<GhostWriterMobileApp>
             folders: session.folders,
             loading: session.loadingLibrary,
             selectedId: session.projectId,
-            sessionName: name ?? 'GUEST',
+            sessionName: name ?? 'Guest',
             photoUrl: widget.photoUrl,
             credits: session.credits ?? 0,
             onNewChat: session.newChat,
@@ -216,7 +216,7 @@ class _Notice extends StatelessWidget {
               'Retry',
               style: TextStyle(
                 color: Colors.white,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),

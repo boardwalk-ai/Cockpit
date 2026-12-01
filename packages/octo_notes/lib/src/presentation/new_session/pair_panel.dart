@@ -128,12 +128,12 @@ class _PairPanelState extends ConsumerState<PairPanel> {
         key: const ValueKey('paired'),
         children: [
           const SuccessCheck(size: 70),
-          Text('Paired', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+          Text('Paired', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600)),
           const SizedBox(height: CockpitSpacing.md),
           TweenAnimationBuilder<double>(
             tween: Tween(begin: 0, end: 1),
             duration: const Duration(milliseconds: 600),
-            curve: Curves.easeOutBack,
+            curve: OctoMotion.ease,
             builder: (_, t, child) =>
                 Opacity(opacity: t.clamp(0.0, 1.0), child: Transform.translate(offset: Offset(0, (1 - t) * 16), child: child)),
             child: Container(
@@ -192,7 +192,7 @@ class _PairPanelState extends ConsumerState<PairPanel> {
             child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 400),
               transitionBuilder: (child, a) => ScaleTransition(
-                scale: CurvedAnimation(parent: a, curve: Curves.easeOutBack),
+                scale: CurvedAnimation(parent: a, curve: OctoMotion.ease),
                 child: FadeTransition(opacity: a, child: child),
               ),
               child: _qr

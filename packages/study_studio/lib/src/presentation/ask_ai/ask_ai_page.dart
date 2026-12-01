@@ -258,7 +258,7 @@ class _WelcomeCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       'I can explain concepts, solve doubts, compare ideas, '
-                      'create examples, and much more!',
+                      'create examples and more.',
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: scheme.onSurfaceVariant,
                         height: 1.4,

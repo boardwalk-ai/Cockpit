@@ -80,43 +80,41 @@ class SmText {
 
   final SmColors c;
 
+  /// A page title: the studio, the day.
   TextStyle get greeting => TextStyle(
     fontFamily: SmFonts.heading,
     fontSize: 24,
     height: 1.2,
-    fontWeight: FontWeight.w700,
-    letterSpacing: -0.4,
+    fontWeight: FontWeight.w500,
     color: c.text,
   );
 
   TextStyle get title => TextStyle(
     fontFamily: SmFonts.heading,
     fontSize: 15,
-    fontWeight: FontWeight.w600,
-    letterSpacing: -0.2,
+    fontWeight: FontWeight.w500,
     color: c.text,
   );
 
   TextStyle get body => TextStyle(
     fontFamily: SmFonts.body,
-    fontSize: 13,
-    height: 1.35,
+    fontSize: 14,
+    height: 1.4,
     color: c.text,
   );
 
   TextStyle get small => TextStyle(
     fontFamily: SmFonts.body,
-    fontSize: 11,
+    fontSize: 12,
     height: 1.35,
     color: c.muted,
   );
 
-  /// CONTINUE, UP NEXT, YOUR STUDIOS.
+  /// Up next, Your studios, Topics: sentence case, quiet.
   TextStyle get section => TextStyle(
     fontFamily: SmFonts.heading,
-    fontSize: 10.5,
-    fontWeight: FontWeight.w700,
-    letterSpacing: 1.1,
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
     color: c.hint,
   );
 }

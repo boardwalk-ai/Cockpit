@@ -3,7 +3,7 @@ import 'dart:math' as math;
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:cockpit_module/cockpit_module.dart' show HostMenuButton;
-import 'package:cockpit_ui/cockpit_ui.dart' show OctoRed;
+import 'package:cockpit_ui/cockpit_ui.dart' show OctoRed, OctoMotion;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
@@ -319,9 +319,9 @@ class _NotebookReaderPageState extends ConsumerState<NotebookReaderPage> with Si
       (TextPainter(text: TextSpan(text: text, style: style), textDirection: TextDirection.ltr)..layout(maxWidth: math.max(40, w))).height;
 
   static TextStyle get _titleStyle => TextStyle(fontFamily: _display, fontSize: 21, fontWeight: FontWeight.w600, height: 1.2, color: _pal.ink);
-  static TextStyle get _headingStyle => TextStyle(fontFamily: _display, fontSize: 15.5, fontWeight: FontWeight.w600, height: 1.35, color: _pal.ink);
+  static TextStyle get _headingStyle => TextStyle(fontFamily: _display, fontSize: 16, fontWeight: FontWeight.w600, height: 1.35, color: _pal.ink);
   static TextStyle get _bodyStyle => TextStyle(fontFamily: _sans, fontSize: 14, height: 1.55, color: _pal.ink);
-  static TextStyle get _quoteStyle => TextStyle(fontFamily: _serif, fontSize: 14.5, fontStyle: FontStyle.italic, height: 1.45, color: _pal.quote);
+  static TextStyle get _quoteStyle => TextStyle(fontFamily: _serif, fontSize: 15, fontStyle: FontStyle.italic, height: 1.45, color: _pal.quote);
   static TextStyle get _penStyle => TextStyle(fontFamily: _hand, fontSize: 21, fontWeight: FontWeight.w500, height: 1.2, color: _pal.pencil);
 
   // ── Navigation ───────────────────────────────────────────────────────────
@@ -669,7 +669,7 @@ class _TopBar extends StatelessWidget {
                 color: _pal.ink,
                 icon: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 420),
-                  transitionBuilder: (c, a) => ScaleTransition(scale: CurvedAnimation(parent: a, curve: Curves.easeOutBack), child: c),
+                  transitionBuilder: (c, a) => ScaleTransition(scale: CurvedAnimation(parent: a, curve: OctoMotion.ease), child: c),
                   child: Icon(
                     onDeckDone ? Icons.library_add_check_rounded : Icons.library_add_outlined,
                     key: ValueKey(onDeckDone),
@@ -741,7 +741,7 @@ class _ViewSwitch extends StatelessWidget {
                 children: [
                   AnimatedPositioned(
                     duration: const Duration(milliseconds: 420),
-                    curve: Curves.easeOutBack,
+                    curve: OctoMotion.ease,
                     left: w * view.index,
                     top: 0,
                     bottom: 0,
@@ -922,7 +922,7 @@ class _MiniPlayerState extends State<_MiniPlayer> with SingleTickerProviderState
                       Text(widget.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontFamily: _display, fontSize: 13.5, fontWeight: FontWeight.w500, color: Colors.white)),
+                          style: const TextStyle(fontFamily: _display, fontSize: 14, fontWeight: FontWeight.w500, color: Colors.white)),
                       Text(widget.subtitle,
                           maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: _sans, fontSize: 11, color: muted)),
                     ],
@@ -975,10 +975,10 @@ class _MiniPlayerState extends State<_MiniPlayer> with SingleTickerProviderState
             const SizedBox(height: 3),
             Row(
               children: [
-                Text(_t(at), style: const TextStyle(fontFamily: _sans, fontSize: 10.5, color: muted, fontFeatures: [FontFeature.tabularFigures()])),
+                Text(_t(at), style: const TextStyle(fontFamily: _sans, fontSize: 11, color: muted, fontFeatures: [FontFeature.tabularFigures()])),
                 const Spacer(),
                 Text('−${_t(widget.length - at)}',
-                    style: const TextStyle(fontFamily: _sans, fontSize: 10.5, color: muted, fontFeatures: [FontFeature.tabularFigures()])),
+                    style: const TextStyle(fontFamily: _sans, fontSize: 11, color: muted, fontFeatures: [FontFeature.tabularFigures()])),
               ],
             ),
             AnimatedSize(
@@ -1010,7 +1010,7 @@ class _MiniPlayerState extends State<_MiniPlayer> with SingleTickerProviderState
                                   child: Text('${s == s.roundToDouble() ? s.toInt() : s}×',
                                       style: TextStyle(
                                         fontFamily: _sans,
-                                        fontSize: 11.5,
+                                        fontSize: 12,
                                         fontWeight: FontWeight.w600,
                                         color: widget.speed == s ? const Color(0xFF2A1C00) : const Color(0xFFCFCAC0),
                                       )),
@@ -1024,7 +1024,7 @@ class _MiniPlayerState extends State<_MiniPlayer> with SingleTickerProviderState
                               opacity: widget.follow ? 1 : .4,
                               child: const Column(mainAxisSize: MainAxisSize.min, children: [
                                 Icon(Icons.auto_stories_rounded, size: 18, color: _gold),
-                                Text('Follow', style: TextStyle(fontFamily: _sans, fontSize: 10.5, color: _gold)),
+                                Text('Follow', style: TextStyle(fontFamily: _sans, fontSize: 11, color: _gold)),
                               ]),
                             ),
                           ),
@@ -2068,7 +2068,7 @@ class _CoverIntro extends StatelessWidget {
               bottom: 22,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 if (cover.code != null)
-                  Text(cover.code!, style: TextStyle(fontFamily: _sans, fontSize: 11, letterSpacing: 1.4, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: .8))),
+                  Text(cover.code!, style: TextStyle(fontFamily: _sans, fontSize: 11, letterSpacing: 0, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: .8))),
                 Text(cover.name, maxLines: 3, style: const TextStyle(fontFamily: _display, fontSize: 24, height: 1.1, fontWeight: FontWeight.w600, color: Colors.white)),
               ]),
             ),

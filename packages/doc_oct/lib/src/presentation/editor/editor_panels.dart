@@ -81,11 +81,11 @@ class SidePanel extends StatelessWidget {
       splashRadius: 16,
     );
     final label = Text(
-      title.toUpperCase(),
+      title,
       style: Theme.of(context).textTheme.labelSmall?.copyWith(
             color: scheme.onSurfaceVariant,
-            letterSpacing: 1.4,
-            fontWeight: FontWeight.w700,
+            letterSpacing: 0,
+            fontWeight: FontWeight.w600,
           ),
     );
     return Padding(

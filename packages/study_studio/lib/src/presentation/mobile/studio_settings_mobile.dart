@@ -160,7 +160,7 @@ class _StudioSettingsMobileState extends State<StudioSettingsMobile> {
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: EdgeInsets.fromLTRB(22, top, 22, 40),
             children: [
-              appear(section('NAME')),
+              appear(section('Name')),
               appear(
                 Container(
                   padding: const EdgeInsets.fromLTRB(18, 2, 8, 2),
@@ -182,7 +182,7 @@ class _StudioSettingsMobileState extends State<StudioSettingsMobile> {
                           cursorRadius: const Radius.circular(2),
                           style: t.title.copyWith(
                             fontSize: 19,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w600,
                             letterSpacing: -0.4,
                           ),
                           decoration: const InputDecoration(
@@ -244,7 +244,7 @@ class _StudioSettingsMobileState extends State<StudioSettingsMobile> {
                           text: '$n',
                           style: TextStyle(
                             fontFamily: SmFonts.heading,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w600,
                             color: c.text,
                           ),
                         ),
@@ -253,7 +253,7 @@ class _StudioSettingsMobileState extends State<StudioSettingsMobile> {
                     ],
                   ),
                   textAlign: TextAlign.center,
-                  style: t.small.copyWith(fontSize: 12.5, color: c.hint),
+                  style: t.small.copyWith(fontSize: 13, color: c.hint),
                 ),
               ),
               appear(
@@ -298,7 +298,7 @@ class _StudioSettingsMobileState extends State<StudioSettingsMobile> {
                           const SizedBox(width: 6),
                           Text(
                             'Add files',
-                            style: t.body.copyWith(fontSize: 13.5),
+                            style: t.body.copyWith(fontSize: 14),
                           ),
                         ],
                       ),
@@ -324,13 +324,7 @@ class _StudioSettingsMobileState extends State<StudioSettingsMobile> {
                                 decoration: BoxDecoration(
                                   color: c.accent,
                                   borderRadius: BorderRadius.circular(999),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: c.accent.withValues(alpha: 0.3),
-                                      blurRadius: 18,
-                                      offset: const Offset(0, 6),
-                                    ),
-                                  ],
+                                  // No glow: depth comes from the surface.
                                 ),
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 20,
@@ -358,7 +352,7 @@ class _StudioSettingsMobileState extends State<StudioSettingsMobile> {
                                           style: const TextStyle(
                                             fontFamily: SmFonts.heading,
                                             fontSize: 12,
-                                            fontWeight: FontWeight.w800,
+                                            fontWeight: FontWeight.w600,
                                             color: Colors.white,
                                           ),
                                         ),
@@ -370,7 +364,7 @@ class _StudioSettingsMobileState extends State<StudioSettingsMobile> {
                                         style: TextStyle(
                                           fontFamily: SmFonts.heading,
                                           fontSize: 14,
-                                          fontWeight: FontWeight.w800,
+                                          fontWeight: FontWeight.w600,
                                           color: Colors.white,
                                         ),
                                       ),
@@ -389,7 +383,7 @@ class _StudioSettingsMobileState extends State<StudioSettingsMobile> {
                       )
                     : const SizedBox(width: double.infinity),
               ),
-              appear(section('EXPORT')),
+              appear(section('Export')),
               appear(
                 _ExportRow(
                   tag: 'PDF',
@@ -401,7 +395,7 @@ class _StudioSettingsMobileState extends State<StudioSettingsMobile> {
               ),
               appear(
                 _ExportRow(
-                  tag: 'ANKI',
+                  tag: 'Anki',
                   title: 'Flashcards',
                   note: '${s.flashcardCount} cards, tagged by topic',
                   busy: _exporting == 'cards',
@@ -411,7 +405,7 @@ class _StudioSettingsMobileState extends State<StudioSettingsMobile> {
                 ),
               ),
               if (widget.share != null) ...[
-                appear(section('SHARE')),
+                appear(section('Share')),
                 appear(widget.share!),
               ],
               const SizedBox(height: 34),
@@ -427,8 +421,8 @@ class _StudioSettingsMobileState extends State<StudioSettingsMobile> {
                         'Delete studio',
                         style: TextStyle(
                           fontFamily: SmFonts.heading,
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
                           color: c.accentSoft,
                         ),
                       ),
@@ -469,7 +463,7 @@ class _FileRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(name, style: t.body.copyWith(fontSize: 14)),
-                Text(note, style: t.small.copyWith(fontSize: 11.5)),
+                Text(note, style: t.small.copyWith(fontSize: 12)),
               ],
             ),
           ),
@@ -543,8 +537,8 @@ class _NewFileRow extends StatelessWidget {
                           style: TextStyle(
                             fontFamily: SmFonts.heading,
                             fontSize: 8,
-                            letterSpacing: 0.8,
-                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0,
+                            fontWeight: FontWeight.w600,
                             color: Colors.white,
                           ),
                         ),
@@ -554,7 +548,7 @@ class _NewFileRow extends StatelessWidget {
                   Text(
                     '${kb < 1024 ? '${kb.round()} KB' : '${(kb / 1024).toStringAsFixed(1)} MB'}'
                     ' · waiting to be added',
-                    style: t.small.copyWith(fontSize: 11.5),
+                    style: t.small.copyWith(fontSize: 12),
                   ),
                 ],
               ),
@@ -613,7 +607,7 @@ class _ExportRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title, style: t.body.copyWith(fontSize: 14)),
-                    Text(note, style: t.small.copyWith(fontSize: 11.5)),
+                    Text(note, style: t.small.copyWith(fontSize: 12)),
                   ],
                 ),
               ),
@@ -628,8 +622,8 @@ class _ExportRow extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: SmFonts.heading,
                     fontSize: 9,
-                    letterSpacing: 1,
-                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0,
+                    fontWeight: FontWeight.w600,
                     color: c.muted,
                   ),
                 ),
@@ -700,9 +694,9 @@ class SmPaper extends StatelessWidget {
             label,
             style: TextStyle(
               fontFamily: SmFonts.heading,
-              fontSize: 7.5,
+              fontSize: 8,
               letterSpacing: 0.4,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
               color: fresh ? c.accentSoft : color,
             ),
           ),

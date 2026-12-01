@@ -156,7 +156,7 @@ class _SourceModalState extends State<SourceModal> {
               Text(
                 title,
                 style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               if (domain.isNotEmpty)

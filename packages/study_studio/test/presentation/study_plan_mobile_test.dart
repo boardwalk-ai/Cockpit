@@ -170,7 +170,7 @@ void main() {
     expect(find.text('Start a streak'), findsOne);
     expect(find.text('30 min/day'), findsOne);
     expect(find.text('Review 16 due cards'), findsOne);
-    expect(find.text('COMING UP'), findsOne);
+    expect(find.text('Coming up'), findsOne);
 
     await tester.tap(find.bySemanticsLabel('Mark done').first);
     await tester.pumpAndSettle();

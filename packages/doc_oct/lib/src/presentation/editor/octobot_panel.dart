@@ -47,7 +47,7 @@ class OctoBotLauncher extends StatelessWidget {
                   style: TextStyle(
                       color: Colors.white,
                       fontSize: 12,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: 0.4)),
             ],
           ),
@@ -197,7 +197,7 @@ class _OctoWindowState extends State<_OctoWindow> {
           const SizedBox(width: 8),
           Text('Octo',
               style: theme.textTheme.titleSmall
-                  ?.copyWith(fontWeight: FontWeight.w800)),
+                  ?.copyWith(fontWeight: FontWeight.w600)),
           const Spacer(),
           IconButton(
             onPressed: () => Navigator.of(context).pop(),
@@ -374,7 +374,7 @@ class _OctoWindowState extends State<_OctoWindow> {
                         child: Text(m.$2,
                             style: TextStyle(
                                 fontSize: 11,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                                 color: _mode == m.$1
                                     ? Colors.white
                                     : scheme.onSurfaceVariant)),

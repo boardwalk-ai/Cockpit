@@ -61,9 +61,9 @@ void main() {
 
   testWidgets('no backend: start and join, and honest empty lines, no samples', (tester) async {
     await _pump(tester, null);
-    expect(find.text('New Session'), findsOneWidget);
+    expect(find.text('New session'), findsOneWidget);
     expect(find.text('Join as recorder'), findsOneWidget);
-    expect(find.text('LIVE'), findsNothing);
+    expect(find.text('Live'), findsNothing);
     expect(find.text('Your courses show up here as notebooks.'), findsOneWidget);
     expect(find.textContaining('Macroeconomics'), findsNothing);
     expect(find.byType(OctoThemeSwitcher), findsNothing, reason: 'the phone follows the app theme');
@@ -86,7 +86,7 @@ void main() {
         recent: [_s('3', 'The Silk Road', 'finalized')],
       ),
     );
-    expect(find.text('LIVE'), findsOneWidget);
+    expect(find.text('Live'), findsOneWidget);
     expect(find.text('Cellular respiration'), findsOneWidget);
     expect(find.textContaining('03:0'), findsOneWidget, reason: 'clock since the start');
     expect(find.text('Integration by parts'), findsOneWidget);

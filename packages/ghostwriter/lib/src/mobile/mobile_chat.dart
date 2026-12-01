@@ -383,7 +383,7 @@ class _ThreadStrip extends StatelessWidget {
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 14,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           letterSpacing: -0.2,
                         ),
                       ),
@@ -442,7 +442,7 @@ class _Chip extends StatelessWidget {
             label,
             style: const TextStyle(
               color: Color(0xFFD7D7D9),
-              fontSize: 11.5,
+              fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -452,8 +452,8 @@ class _Chip extends StatelessWidget {
   }
 }
 
-/// The run's state, with a dot that pulses while something is going on.
-class _StatusChip extends StatefulWidget {
+/// The run's state, with a still dot in its colour.
+class _StatusChip extends StatelessWidget {
   const _StatusChip({
     required this.label,
     required this.color,
@@ -462,50 +462,12 @@ class _StatusChip extends StatefulWidget {
 
   final String label;
   final Color color;
+
+  /// Kept for callers; the dot no longer pulses.
   final bool pulse;
 
   @override
-  State<_StatusChip> createState() => _StatusChipState();
-}
-
-class _StatusChipState extends State<_StatusChip>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _pulse = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1100),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _sync();
-  }
-
-  @override
-  void didUpdateWidget(_StatusChip oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _sync();
-  }
-
-  void _sync() {
-    final animate = widget.pulse && !MediaQuery.disableAnimationsOf(context);
-    if (animate && !_pulse.isAnimating) {
-      _pulse.repeat(reverse: true);
-    } else if (!animate) {
-      _pulse.stop();
-    }
-  }
-
-  @override
-  void dispose() {
-    _pulse.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final color = widget.color;
-
     return AnimatedContainer(
       duration: const Duration(milliseconds: 400),
       padding: const EdgeInsets.symmetric(horizontal: 11),
@@ -517,34 +479,18 @@ class _StatusChipState extends State<_StatusChip>
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          AnimatedBuilder(
-            animation: _pulse,
-            builder: (context, _) {
-              final glow = widget.pulse ? _pulse.value : 0.0;
-              return Container(
-                width: 7,
-                height: 7,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: color,
-                  boxShadow: [
-                    BoxShadow(
-                      color: color.withValues(alpha: 0.7 * glow),
-                      blurRadius: 8 * glow,
-                      spreadRadius: 2 * glow,
-                    ),
-                  ],
-                ),
-              );
-            },
+          Container(
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: color),
           ),
           const SizedBox(width: 7),
           Text(
-            widget.label,
+            label,
             style: TextStyle(
               color: color,
-              fontSize: 11.5,
-              fontWeight: FontWeight.w700,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
@@ -581,7 +527,7 @@ class _ReconnectingBadge extends StatelessWidget {
             'Reconnecting…',
             style: TextStyle(
               color: GwColors.muted,
-              fontSize: 11.5,
+              fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -678,24 +624,13 @@ class _UserBubble extends StatelessWidget {
             margin: const EdgeInsets.only(bottom: 12),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
             decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFFFF4A4F), Color(0xFFD9202A)],
-              ),
+              color: GwColors.chip,
               borderRadius: BorderRadius.only(
                 topLeft: Radius.circular(20),
                 topRight: Radius.circular(20),
                 bottomLeft: Radius.circular(20),
                 bottomRight: Radius.circular(6),
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: Color(0x33FF343C),
-                  blurRadius: 16,
-                  offset: Offset(0, 6),
-                ),
-              ],
             ),
             child: Text(
               text,
@@ -892,7 +827,7 @@ class _ErrorCard extends StatelessWidget {
               message,
               style: kGwBody.copyWith(
                 color: const Color(0xFFFF9A9E),
-                fontSize: 11.5,
+                fontSize: 12,
                 height: 1.4,
               ),
             ),
@@ -917,7 +852,7 @@ class _ErrorCard extends StatelessWidget {
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 11,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],

@@ -65,7 +65,7 @@ void main() {
     final first = studio.topics.expand((t) => t.flashcards).first;
     expect(find.text(first.front), findsOneWidget);
     expect(find.textContaining('1/'), findsOneWidget);
-    expect(find.text('Tap the card to see the answer'), findsOneWidget);
+    expect(find.text('tap to flip'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

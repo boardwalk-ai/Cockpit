@@ -35,7 +35,7 @@ class _GhostWriterPageState extends State<GhostWriterPage> {
   List<Map<String, dynamic>> _threads = [];
   List<Map<String, dynamic>> _folders = [];
 
-  String _sessionName = 'GUEST';
+  String _sessionName = 'Guest';
   int _credits = 0;
   bool _workspaceLoading = true;
   bool _saving = false;
@@ -70,7 +70,7 @@ class _GhostWriterPageState extends State<GhostWriterPage> {
       final rawFolders = data['folders'];
 
       setState(() {
-        _sessionName = data['sessionName']?.toString() ?? 'GUEST';
+        _sessionName = data['sessionName']?.toString() ?? 'Guest';
         _credits = data['credits'] is int
             ? data['credits'] as int
             : int.tryParse(data['credits']?.toString() ?? '') ?? 0;
@@ -611,23 +611,6 @@ class _GhostWriterPageState extends State<GhostWriterPage> {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              Positioned(
-                top: 30,
-                child: Container(
-                  width: 1050,
-                  height: 650,
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      colors: [
-                        const Color(0xFFFF2F38).withValues(alpha: 0.34),
-                        const Color(0xFFB71922).withValues(alpha: 0.18),
-                        Colors.transparent,
-                      ],
-                      stops: const [0.0, 0.45, 1.0],
-                    ),
-                  ),
-                ),
-              ),
               Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 920),
@@ -690,15 +673,6 @@ class _GhostWriterPageState extends State<GhostWriterPage> {
                             color: const Color(0xFF282629),
                             width: 1,
                           ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(
-                                0xFFFF3038,
-                              ).withValues(alpha: 0.055),
-                              blurRadius: 65,
-                              offset: const Offset(32, 30),
-                            ),
-                          ],
                         ),
                         padding: const EdgeInsets.fromLTRB(20, 20, 18, 16),
                         child: Column(
@@ -813,7 +787,7 @@ class _GhostWriterPageState extends State<GhostWriterPage> {
                                             style: TextStyle(
                                               color: Colors.white,
                                               fontSize: 13,
-                                              fontWeight: FontWeight.w700,
+                                              fontWeight: FontWeight.w600,
                                             ),
                                           ),
                                         ],
@@ -859,17 +833,8 @@ class _GhostWriterPageState extends State<GhostWriterPage> {
                                       horizontal: 22,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: OctoRed.inkDark,
+                                      color: OctoRed.fill,
                                       borderRadius: BorderRadius.circular(999),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: const Color(
-                                            0xFFFF343C,
-                                          ).withValues(alpha: 0.24),
-                                          blurRadius: 24,
-                                          spreadRadius: 1,
-                                        ),
-                                      ],
                                     ),
                                     child: const Row(
                                       mainAxisSize: MainAxisSize.min,
@@ -879,7 +844,7 @@ class _GhostWriterPageState extends State<GhostWriterPage> {
                                           style: TextStyle(
                                             color: Colors.white,
                                             fontSize: 14,
-                                            fontWeight: FontWeight.w700,
+                                            fontWeight: FontWeight.w600,
                                           ),
                                         ),
                                         SizedBox(width: 12),
@@ -945,7 +910,7 @@ class _GhostWriterPageState extends State<GhostWriterPage> {
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 14,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     SizedBox(height: 3),
@@ -1063,11 +1028,11 @@ class _GhostWriterPageState extends State<GhostWriterPage> {
           const SizedBox(height: 20),
 
           const Text(
-            'FOLDERS',
+            'Folders',
             style: TextStyle(
               color: Color(0xFF5E6065),
               fontSize: 10,
-              letterSpacing: 2.2,
+              letterSpacing: 0,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -1126,11 +1091,11 @@ class _GhostWriterPageState extends State<GhostWriterPage> {
           const SizedBox(height: 18),
 
           const Text(
-            'THREADS',
+            'Threads',
             style: TextStyle(
               color: Color(0xFF5E6065),
               fontSize: 10,
-              letterSpacing: 2.2,
+              letterSpacing: 0,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -1338,7 +1303,7 @@ class _GhostWriterPageState extends State<GhostWriterPage> {
                             style: TextStyle(
                               color: Color(0xFFFF777D),
                               fontSize: 11,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -1443,7 +1408,7 @@ class _GhostWriterPageState extends State<GhostWriterPage> {
                         'Proceed to Editor',
                         style: TextStyle(
                           color: Colors.white,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       SizedBox(height: 4),
@@ -1460,12 +1425,12 @@ class _GhostWriterPageState extends State<GhostWriterPage> {
           ),
           const SizedBox(height: 20),
           const Text(
-            'FINAL ESSAY',
+            'Final essay',
             style: TextStyle(
               color: Color(0xFF5E6065),
               fontSize: 10,
-              letterSpacing: 2.0,
-              fontWeight: FontWeight.w700,
+              letterSpacing: 0,
+              fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 12),
@@ -1491,12 +1456,12 @@ class _GhostWriterPageState extends State<GhostWriterPage> {
           if (bibliography.isNotEmpty) ...[
             const SizedBox(height: 24),
             const Text(
-              'REFERENCES',
+              'References',
               style: TextStyle(
                 color: Color(0xFF5E6065),
                 fontSize: 10,
-                letterSpacing: 2.0,
-                fontWeight: FontWeight.w700,
+                letterSpacing: 0,
+                fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 12),
@@ -1558,24 +1523,24 @@ class _GhostWriterPageState extends State<GhostWriterPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'ESSAY INFORMATION',
+          'Essay information',
           style: TextStyle(
             color: Color(0xFF5E6065),
             fontSize: 10,
-            letterSpacing: 2.0,
-            fontWeight: FontWeight.w700,
+            letterSpacing: 0,
+            fontWeight: FontWeight.w600,
           ),
         ),
         const SizedBox(height: 26),
-        _InfoBlock(label: 'TOPIC', value: topic),
+        _InfoBlock(label: 'Topic', value: topic),
         _InfoBlock(
-          label: 'STATUS',
+          label: 'Status',
           value: _stage == GhostWriterStage.finished
               ? 'Finished'
               : 'Generating',
         ),
-        _InfoBlock(label: 'CITATION', value: citationStyle),
-        _InfoBlock(label: 'WORD COUNT', value: wordCount),
+        _InfoBlock(label: 'Citation', value: citationStyle),
+        _InfoBlock(label: 'Word count', value: wordCount),
       ],
     );
   }
@@ -1607,12 +1572,12 @@ class _GhostWriterPageState extends State<GhostWriterPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'SOURCES',
+            'Sources',
             style: TextStyle(
               color: Color(0xFF5E6065),
               fontSize: 10,
-              letterSpacing: 2.0,
-              fontWeight: FontWeight.w700,
+              letterSpacing: 0,
+              fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 24),
@@ -1673,12 +1638,12 @@ class _GhostWriterPageState extends State<GhostWriterPage> {
           if (bibliography.isNotEmpty) ...[
             const SizedBox(height: 24),
             const Text(
-              'REFERENCE LIST',
+              'Reference list',
               style: TextStyle(
                 color: Color(0xFF5E6065),
                 fontSize: 10,
-                letterSpacing: 2.0,
-                fontWeight: FontWeight.w700,
+                letterSpacing: 0,
+                fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 12),
@@ -1783,7 +1748,7 @@ class _GhostWriterTopBar extends StatelessWidget {
       children: [
         Flexible(
           child: _TopChip(
-            label: sessionName.toUpperCase(),
+            label: sessionName,
             dotColor: const Color(0xFFA7D6FF),
           ),
         ),
@@ -1814,7 +1779,7 @@ class _GhostWriterTopBar extends StatelessWidget {
         const Icon(Icons.notifications_none_rounded, color: Colors.white60),
         const SizedBox(width: 20),
         _TopChip(
-          label: sessionName.toUpperCase(),
+          label: sessionName,
           dotColor: const Color(0xFFA7D6FF),
         ),
         const SizedBox(width: 10),
@@ -1886,8 +1851,8 @@ class _WorkspaceHeader extends StatelessWidget {
                         style: TextStyle(
                           color: Color(0xFFFF555A),
                           fontSize: 10,
-                          letterSpacing: 1,
-                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -1897,7 +1862,7 @@ class _WorkspaceHeader extends StatelessWidget {
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 21,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -1914,7 +1879,7 @@ class _WorkspaceHeader extends StatelessWidget {
               Wrap(
                 spacing: 8,
                 children: [
-                  const _TopChip(label: 'GHOSTWRITER'),
+                  const _TopChip(label: 'Essays'),
                   _TopChip(label: citationStyle.toUpperCase()),
                   _TopChip(label: '${wordCount.toString()} WORDS'),
                 ],
@@ -1951,7 +1916,7 @@ class _InfoBlock extends StatelessWidget {
             style: const TextStyle(
               color: Color(0xFF5E6065),
               fontSize: 10,
-              letterSpacing: 1.3,
+              letterSpacing: 0,
             ),
           ),
           const SizedBox(height: 6),
@@ -2006,8 +1971,8 @@ class _TopChip extends StatelessWidget {
               style: const TextStyle(
                 color: Colors.white60,
                 fontSize: 10,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0,
               ),
             ),
           ),

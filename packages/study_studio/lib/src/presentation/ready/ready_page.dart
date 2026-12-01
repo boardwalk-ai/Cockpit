@@ -145,7 +145,7 @@ class _SuccessHeader extends StatelessWidget {
               Icon(Icons.check_circle, size: 16, color: scheme.tertiary),
               const SizedBox(width: CockpitSpacing.xs),
               Text(
-                'Build Complete!',
+                'Build complete',
                 style: theme.textTheme.labelMedium?.copyWith(
                   color: scheme.tertiary,
                   fontWeight: FontWeight.w700,
@@ -163,7 +163,7 @@ class _SuccessHeader extends StatelessWidget {
             const SizedBox(width: CockpitSpacing.sm),
             Flexible(
               child: Text(
-                'Your Study Studio is Ready!',
+                'Your studio is ready',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.headlineMedium?.copyWith(
                   fontWeight: FontWeight.w800,
@@ -568,7 +568,7 @@ class _AiSummaryCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     'AI Tutor is ready to help you learn, practice, '
-                    'and master these topics!',
+                    'and master these topics.',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: scheme.primary,
                       fontWeight: FontWeight.w600,

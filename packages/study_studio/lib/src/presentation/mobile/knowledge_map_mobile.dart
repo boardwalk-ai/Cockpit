@@ -525,7 +525,7 @@ class _KnowledgeMapMobileState extends State<KnowledgeMapMobile>
                                 '${(_scale * 100).round()}%',
                                 style: t.small.copyWith(
                                   fontFamily: SmFonts.heading,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w600,
                                   fontSize: 11,
                                   color: c.hint,
                                 ),
@@ -714,7 +714,7 @@ class _MapPainter extends CustomPainter {
           text: t.mastery > 0 ? '${(t.mastery * 100).round()}%' : 'new',
           style: TextStyle(
             fontFamily: SmFonts.heading,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
             fontSize: 11,
             color: c.text.withValues(alpha: alpha),
           ),
@@ -727,7 +727,7 @@ class _MapPainter extends CustomPainter {
           text: t.title,
           style: TextStyle(
             fontFamily: SmFonts.body,
-            fontSize: 11.5,
+            fontSize: 12,
             height: 1.25,
             color: (t.id == selected ? c.text : c.muted).withValues(
               alpha: alpha,
@@ -787,7 +787,7 @@ class _Insight extends StatelessWidget {
           Expanded(
             child: Text(
               'Working out how your topics connect…',
-              style: t.small.copyWith(fontSize: 12.5, color: c.text),
+              style: t.small.copyWith(fontSize: 13, color: c.text),
             ),
           ),
         ],
@@ -799,8 +799,8 @@ class _Insight extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '⚠ WEAK FOUNDATION',
-            style: t.section.copyWith(fontSize: 10.5, color: _gold),
+            'Weak foundation',
+            style: t.section.copyWith(fontSize: 11, color: _gold),
           ),
           const SizedBox(height: 3),
           Text.rich(
@@ -819,7 +819,7 @@ class _Insight extends StatelessWidget {
               ],
             ),
             style: t.small.copyWith(
-              fontSize: 12.5,
+              fontSize: 13,
               height: 1.45,
               color: dark ? const Color(0xFFFFE7A8) : const Color(0xFF4F3500),
             ),
@@ -833,7 +833,7 @@ class _Insight extends StatelessWidget {
         b == null
             ? '$topics topics, studied in order'
             : '$topics topics · $links links · ${b.title} ties the most together',
-        style: t.small.copyWith(fontSize: 12.5, color: c.text),
+        style: t.small.copyWith(fontSize: 13, color: c.text),
       );
     }
     return SmPressable(
@@ -910,7 +910,7 @@ class _Legend extends StatelessWidget {
           decoration: BoxDecoration(color: colour, shape: BoxShape.circle),
         ),
         const SizedBox(width: 4),
-        Text(label, style: t.small.copyWith(fontSize: 10.5)),
+        Text(label, style: t.small.copyWith(fontSize: 11)),
       ],
     );
     return IgnorePointer(
@@ -960,7 +960,7 @@ class _TopicSheet extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 12),
-        Text(title, style: t.section.copyWith(fontSize: 10.5)),
+        Text(title, style: t.section.copyWith(fontSize: 11)),
         const SizedBox(height: 6),
         if (ids.isEmpty)
           Text('None', style: t.small.copyWith(fontSize: 12, color: c.hint))
@@ -1061,8 +1061,8 @@ class _TopicSheet extends StatelessWidget {
                             '$pct%',
                             style: TextStyle(
                               fontFamily: SmFonts.heading,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13,
                               color: c.text,
                             ),
                           ),
@@ -1097,9 +1097,9 @@ class _TopicSheet extends StatelessWidget {
                   ),
                 ],
               ),
-              group('BUILDS ON', Icons.north_rounded, map.buildsOn(topic.id)),
-              group('LEADS TO', Icons.south_rounded, map.leadsTo(topic.id)),
-              group('RELATED', Icons.swap_horiz_rounded, map.related(topic.id)),
+              group('Builds on', Icons.north_rounded, map.buildsOn(topic.id)),
+              group('Leads to', Icons.south_rounded, map.leadsTo(topic.id)),
+              group('Related', Icons.swap_horiz_rounded, map.related(topic.id)),
               const SizedBox(height: 16),
               SmPressable(
                 semanticLabel: 'Explore concepts',
@@ -1120,7 +1120,7 @@ class _TopicSheet extends StatelessWidget {
                         'Explore concepts',
                         style: TextStyle(
                           fontFamily: SmFonts.heading,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           fontSize: 14,
                           color: c.background,
                         ),
@@ -1156,7 +1156,7 @@ class _TopicSheet extends StatelessWidget {
                               'Start lesson',
                               style: TextStyle(
                                 fontFamily: SmFonts.heading,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                                 fontSize: 14,
                                 color: Colors.white,
                               ),

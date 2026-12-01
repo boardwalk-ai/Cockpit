@@ -137,7 +137,7 @@ class _OctoSheetState extends State<_OctoSheet> {
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 15,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               letterSpacing: -0.3,
                             ),
                           ),
@@ -147,7 +147,7 @@ class _OctoSheetState extends State<_OctoSheet> {
                               color: GwColors.muted,
                               fontFamily: GwFonts.secondary,
                               fontFamilyFallback: GwFonts.secondaryFallback,
-                              fontSize: 11.5,
+                              fontSize: 12,
                             ),
                           ),
                         ],
@@ -255,7 +255,7 @@ class _Suggestions extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('TRY ASKING', style: kGwLabel),
+          const Text('Try asking', style: kGwLabel),
           const SizedBox(height: 10),
           Wrap(
             spacing: 8,
@@ -278,7 +278,7 @@ class _Suggestions extends StatelessWidget {
                     ),
                     child: Text(
                       item,
-                      style: kGwBody.copyWith(fontSize: 11.5, height: 1.2),
+                      style: kGwBody.copyWith(fontSize: 12, height: 1.2),
                     ),
                   ),
                 ),
@@ -320,7 +320,7 @@ class _Exchange extends StatelessWidget {
               color: const Color(0x1AFFFFFF),
               borderRadius: BorderRadius.circular(18),
             ),
-            child: Text(question, style: kGwBody.copyWith(fontSize: 12.5)),
+            child: Text(question, style: kGwBody.copyWith(fontSize: 13)),
           ),
         ),
         const SizedBox(height: 12),

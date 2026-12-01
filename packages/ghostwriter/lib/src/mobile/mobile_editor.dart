@@ -253,7 +253,7 @@ class _GwEditorPageState extends State<GwEditorPage>
                   color: _Paper.ink,
                   fontSize: 23,
                   height: 1.25,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(height: 8),
@@ -288,12 +288,12 @@ class _GwEditorPageState extends State<GwEditorPage>
                     paragraph: _block(paper, after: 14),
                     placeHolder: _block(paper.copyWith(color: _Paper.faint)),
                     h1: _block(
-                      paper.copyWith(fontSize: 22, fontWeight: FontWeight.w700),
+                      paper.copyWith(fontSize: 22, fontWeight: FontWeight.w600),
                       before: 8,
                       after: 10,
                     ),
                     h2: _block(
-                      paper.copyWith(fontSize: 18, fontWeight: FontWeight.w700),
+                      paper.copyWith(fontSize: 18, fontWeight: FontWeight.w600),
                       before: 6,
                       after: 8,
                     ),
@@ -302,12 +302,12 @@ class _GwEditorPageState extends State<GwEditorPage>
               ),
               const SizedBox(height: 26),
               const Text(
-                'REFERENCES',
+                'References',
                 style: TextStyle(
                   color: _Paper.muted,
                   fontSize: 10,
-                  letterSpacing: 1.6,
-                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(height: 8),
@@ -316,7 +316,7 @@ class _GwEditorPageState extends State<GwEditorPage>
                 enabled: editable,
                 hint: 'No references yet.',
                 maxLines: null,
-                style: paper.copyWith(fontSize: 12.5, height: 1.6),
+                style: paper.copyWith(fontSize: 13, height: 1.6),
               ),
             ],
           ),
@@ -530,7 +530,7 @@ class _Bar extends StatelessWidget {
               style: TextStyle(
                 color: _Paper.ink,
                 fontSize: 14,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -546,8 +546,8 @@ class _Bar extends StatelessWidget {
               label,
               style: TextStyle(
                 color: color,
-                fontSize: 11.5,
-                fontWeight: FontWeight.w700,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
@@ -635,7 +635,7 @@ class _Notices extends StatelessWidget {
                       action,
                       style: const TextStyle(
                         color: _Paper.ink,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -667,7 +667,7 @@ class _LockedFooter extends StatelessWidget {
           Expanded(
             child: Text(
               'Read-only while Octo writes',
-              style: TextStyle(color: _Paper.muted, fontSize: 11.5),
+              style: TextStyle(color: _Paper.muted, fontSize: 12),
             ),
           ),
         ],
@@ -921,7 +921,7 @@ class _HistorySheetState extends State<_HistorySheet> {
                 style: TextStyle(
                   color: _Paper.ink,
                   fontSize: 18,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(height: 4),
@@ -970,8 +970,8 @@ class _HistorySheetState extends State<_HistorySheet> {
                                 reasonLabel(v['reason']?.toString() ?? ''),
                                 style: const TextStyle(
                                   color: _Paper.ink,
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                               const SizedBox(height: 2),
@@ -980,7 +980,7 @@ class _HistorySheetState extends State<_HistorySheet> {
                                 '${v['wordCount'] ?? 0} words',
                                 style: const TextStyle(
                                   color: _Paper.muted,
-                                  fontSize: 11.5,
+                                  fontSize: 12,
                                 ),
                               ),
                               if ((v['preview']?.toString() ?? '').isNotEmpty)
@@ -993,7 +993,7 @@ class _HistorySheetState extends State<_HistorySheet> {
                                     style: const TextStyle(
                                       color: _Paper.muted,
                                       fontFamily: _Paper.serif,
-                                      fontSize: 11.5,
+                                      fontSize: 12,
                                     ),
                                   ),
                                 ),

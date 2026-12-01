@@ -59,8 +59,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(find.text('The Shelf'), findsOneWidget);
-    expect(find.text('OCTONOTES'), findsOneWidget);
-    expect(find.text('YOUR FILE'), findsOneWidget);
+    expect(find.text('Notebook'), findsOneWidget);
+    expect(find.text('Your file'), findsOneWidget);
 
     // Only the studios (further along the shelf otherwise).
     await tester.ensureVisible(find.text('Study Studio'));
@@ -68,7 +68,7 @@ void main() {
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.text('STUDY STUDIO'), findsOneWidget);
+    expect(find.text('Studio'), findsOneWidget);
     expect(find.text('Add a file'), findsWidgets);
 
     // Only the files.
@@ -77,8 +77,8 @@ void main() {
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.text('OCTONOTES'), findsNothing);
-    expect(find.text('YOUR FILE'), findsOneWidget);
+    expect(find.text('Notebook'), findsNothing);
+    expect(find.text('Your file'), findsOneWidget);
 
     // Back to all: the notebook in front opens the same reader.
     await tester.ensureVisible(find.text('All'));
@@ -86,7 +86,7 @@ void main() {
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    await tester.tap(find.text('OCTONOTES'));
+    await tester.tap(find.text('Notebook'));
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
@@ -119,7 +119,7 @@ void main() {
     // Only the app's studio, not the notes server's list.
     expect(find.text('Cell Biology'), findsWidgets);
     expect(find.text('Organic Chemistry'), findsNothing);
-    await tester.tap(find.text('STUDY STUDIO'));
+    await tester.tap(find.text('Studio'));
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }

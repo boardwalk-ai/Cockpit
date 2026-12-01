@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:cockpit_ui/cockpit_ui.dart' show OctoMotion;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -214,22 +215,7 @@ class _FlashcardsMobileState extends State<FlashcardsMobile>
                 final shown = _flip.value > 0.5;
                 return Stack(
                   children: [
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      top: 34,
-                      child: AnimatedOpacity(
-                        duration: const Duration(milliseconds: 200),
-                        opacity: shown ? 0 : 1,
-                        child: Text(
-                          'Tap the card to see the answer',
-                          textAlign: TextAlign.center,
-                          style: SmText.of(
-                            context,
-                          ).small.copyWith(fontSize: 12.5, color: c.hint),
-                        ),
-                      ),
-                    ),
+                    // The card says "tap to flip"; no second hint above it.
                     AnimatedPositioned(
                       duration: const Duration(milliseconds: 300),
                       curve: Curves.easeOutCubic,
@@ -397,12 +383,12 @@ class _FlipCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = SmColors.of(context);
     final t = SmText.of(context);
-    final eased = Curves.easeInOutBack.transform(turn.clamp(0, 1));
+    final eased = OctoMotion.ease.transform(turn.clamp(0, 1));
     final angle = eased * math.pi;
     final back = angle > math.pi / 2;
     final face = back
         ? _Face(
-            label: 'ANSWER',
+            label: 'Answer',
             text: card.back,
             foot: card.front,
             bg: c.text,
@@ -411,7 +397,7 @@ class _FlipCard extends StatelessWidget {
             weight: 500,
           )
         : _Face(
-            label: topic.toUpperCase(),
+            label: topic,
             text: card.front,
             foot: null,
             bg: c.raised,
@@ -440,11 +426,11 @@ class _FlipCard extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  swipe > 0 ? 'GOOD' : 'AGAIN',
+                  swipe > 0 ? 'Good' : 'Again',
                   style: t.small.copyWith(
                     fontFamily: SmFonts.heading,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1.2,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0,
                     color: swipe > 0 ? _green : _grades[0].$2,
                   ),
                 ),
@@ -502,13 +488,7 @@ class _Face extends StatelessWidget {
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.18),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
-          ),
-        ],
+        // No glow: depth comes from the surface.
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -520,8 +500,8 @@ class _Face extends StatelessWidget {
             style: TextStyle(
               fontFamily: SmFonts.heading,
               fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.3,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0,
               color: accent,
             ),
           ),
@@ -613,15 +593,15 @@ class _Ratings extends StatelessWidget {
                       label,
                       style: TextStyle(
                         fontFamily: SmFonts.heading,
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
                         color: color,
                       ),
                     ),
                     const SizedBox(height: 1),
                     Text(
                       CardSchedule.wait(card, g, now),
-                      style: t.small.copyWith(fontSize: 10.5),
+                      style: t.small.copyWith(fontSize: 11),
                     ),
                   ],
                 ),
@@ -692,7 +672,7 @@ class _TopBar extends StatelessWidget {
             total == 0 ? '' : '${math.min(done + 1, total)}/$total',
             style: t.small.copyWith(
               fontFamily: SmFonts.heading,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               fontSize: 12,
             ),
           ),
@@ -725,7 +705,7 @@ class _Tally extends StatelessWidget {
             key: ValueKey(n),
             style: TextStyle(
               fontFamily: SmFonts.heading,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
               fontSize: 13,
               color: color,
             ),
@@ -805,7 +785,7 @@ class _Done extends StatelessWidget {
               style: TextStyle(
                 fontFamily: SmFonts.heading,
                 fontSize: 26,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
                 color: color,
               ),
             ),
@@ -837,7 +817,7 @@ class _Done extends StatelessWidget {
                 Icon(Icons.event_outlined, size: 15, color: c.muted),
                 const SizedBox(width: 6),
                 Flexible(
-                  child: Text(next, style: t.small.copyWith(fontSize: 12.5)),
+                  child: Text(next, style: t.small.copyWith(fontSize: 13)),
                 ),
               ],
             ),
@@ -982,7 +962,7 @@ class _EndPage extends StatelessWidget {
                             style: const TextStyle(
                               fontFamily: SmFonts.heading,
                               fontSize: 14,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               color: Colors.white,
                             ),
                           ),

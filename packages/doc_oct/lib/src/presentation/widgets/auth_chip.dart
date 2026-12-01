@@ -46,17 +46,17 @@ class AuthChip extends ConsumerWidget {
                   style: TextStyle(
                     color: scheme.primary,
                     fontSize: 12,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(width: 4),
                 Text(
-                  'CREDITS',
+                  'Credits',
                   style: TextStyle(
                     color: scheme.primary.withValues(alpha: 0.7),
-                    fontSize: 8.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.5,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0,
                   ),
                 ),
               ],
@@ -89,7 +89,7 @@ class AuthChip extends ConsumerWidget {
               style: TextStyle(
                 color: scheme.primary,
                 fontSize: 12,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),

@@ -731,11 +731,11 @@ class _EditorPageState extends State<EditorPage> {
               child: Row(
                 children: [
                   Text(
-                    'STYLE',
+                    'Style',
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: scheme.onSurfaceVariant,
-                      letterSpacing: 1.6,
-                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(width: CockpitSpacing.md),

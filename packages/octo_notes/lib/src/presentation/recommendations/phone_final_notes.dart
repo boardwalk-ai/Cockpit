@@ -369,7 +369,7 @@ class _PhoneFinalNotesState extends ConsumerState<PhoneFinalNotes> {
               child: AnimatedSlide(
                 offset: _playing == null ? const Offset(0, 1.6) : Offset.zero,
                 duration: const Duration(milliseconds: 450),
-                curve: Curves.easeOutBack,
+                curve: OctoMotion.ease,
                 child: _Player(
                   quote: _playing?['text'] as String? ?? '',
                   at: _player == null ? Duration(milliseconds: _startMs) : _pos,
@@ -481,12 +481,12 @@ class _TopicCapsule extends StatelessWidget {
           ),
           child: AnimatedSize(
             duration: const Duration(milliseconds: 420),
-            curve: Curves.easeOutBack,
+            curve: OctoMotion.ease,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (number != null)
-                  Text(number, style: theme.textTheme.labelLarge?.copyWith(color: fg, fontWeight: FontWeight.w700))
+                  Text(number, style: theme.textTheme.labelLarge?.copyWith(color: fg, fontWeight: FontWeight.w600))
                 else
                   Icon(Icons.auto_awesome_rounded, size: 15, color: fg),
                 if (on) ...[
@@ -573,7 +573,7 @@ class _Block extends StatelessWidget {
                 children: [
                   Icon(icon, size: 13, color: c),
                   const SizedBox(width: 6),
-                  Text(label.toUpperCase(), style: theme.textTheme.labelSmall?.copyWith(color: c, letterSpacing: 1.5)),
+                  Text(label, style: theme.textTheme.labelSmall?.copyWith(color: c, letterSpacing: 0)),
                 ],
               ),
               const SizedBox(height: 4),
@@ -644,7 +644,7 @@ class _Block extends StatelessWidget {
               ? Text(text, style: body)
               : Text.rich(
                   TextSpan(children: [
-                    TextSpan(text: term, style: const TextStyle(fontWeight: FontWeight.w700)),
+                    TextSpan(text: term, style: const TextStyle(fontWeight: FontWeight.w600)),
                     TextSpan(text: text.substring(i)),
                   ]),
                   style: body,
@@ -676,7 +676,7 @@ class _Block extends StatelessWidget {
               if (ai)
                 TextSpan(
                   text: 'AI  ',
-                  style: theme.textTheme.labelSmall?.copyWith(color: scheme.primary, fontWeight: FontWeight.w800, letterSpacing: 0.6),
+                  style: theme.textTheme.labelSmall?.copyWith(color: scheme.primary, fontWeight: FontWeight.w600, letterSpacing: 0),
                 ),
               TextSpan(text: text),
             ]),
@@ -745,7 +745,7 @@ class _StudySectionState extends State<_StudySection> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('STUDY STUDIO', style: theme.textTheme.labelSmall?.copyWith(letterSpacing: 1.6, color: scheme.onSurfaceVariant)),
+          Text('Study Studio', style: theme.textTheme.labelSmall?.copyWith(letterSpacing: 0, color: scheme.onSurfaceVariant)),
           const SizedBox(height: 4),
           Text('Study from this note', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.3)),
           const SizedBox(height: 8),
@@ -775,7 +775,7 @@ class _StudySectionState extends State<_StudySection> {
                     AnimatedScale(
                       scale: _pulse == i ? 1.35 : 1,
                       duration: const Duration(milliseconds: 160),
-                      curve: Curves.easeOutBack,
+                      curve: OctoMotion.ease,
                       child: Icon(rows[i].$1, size: 19, color: rows[i].$2),
                     ),
                     const SizedBox(width: 12),

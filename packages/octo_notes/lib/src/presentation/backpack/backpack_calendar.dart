@@ -373,7 +373,7 @@ class _MonthGrid extends StatelessWidget {
                                   child: Text(
                                     '${date.day}',
                                     style: theme.textTheme.titleSmall?.copyWith(
-                                      fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
+                                      fontWeight: isToday ? FontWeight.w600 : FontWeight.w500,
                                       color: isToday
                                           ? Colors.white
                                           : inMonth

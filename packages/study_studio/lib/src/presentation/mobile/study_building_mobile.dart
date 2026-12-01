@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cockpit_ui/cockpit_ui.dart' show OctoMotion;
 import 'package:flutter/material.dart';
 
 import 'mobile_header.dart';
@@ -188,7 +189,7 @@ class _Progress extends StatelessWidget {
                   fontFamily: SmFonts.heading,
                   fontSize: 58,
                   height: 1.05,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   letterSpacing: -1.5,
                   color: c.text,
                   fontFeatures: const [FontFeature.tabularFigures()],
@@ -231,11 +232,7 @@ class _Progress extends StatelessWidget {
                         child: DecoratedBox(
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(9),
-                            gradient: LinearGradient(
-                              colors: run.isDone
-                                  ? const [Color(0xFF30A46C), Color(0xFF46C08A)]
-                                  : [c.accent, const Color(0xFFFF7A7F)],
-                            ),
+                            color: run.isDone ? const Color(0xFF30A46C) : c.accent,
                           ),
                         ),
                       ),
@@ -389,7 +386,7 @@ class _FileRow extends StatelessWidget {
                 const SizedBox(width: 8),
                 AnimatedSwitcher(
                   duration: const Duration(milliseconds: 300),
-                  switchInCurve: Curves.easeOutBack,
+                  switchInCurve: OctoMotion.ease,
                   transitionBuilder: (child, a) => FadeTransition(
                     opacity: a,
                     child: ScaleTransition(scale: a, child: child),
@@ -520,13 +517,7 @@ class _Actions extends StatelessWidget {
                 ? c.accent
                 : c.raised,
             borderRadius: BorderRadius.circular(999),
-            boxShadow: [
-              BoxShadow(
-                color: c.accent.withValues(alpha: filled && !locked ? 0.35 : 0),
-                blurRadius: 18,
-                offset: const Offset(0, 6),
-              ),
-            ],
+            // No glow: depth comes from the surface.
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -549,7 +540,7 @@ class _Actions extends StatelessWidget {
                   color: color,
                   fontSize: 14,
                   fontFamily: SmFonts.heading,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],

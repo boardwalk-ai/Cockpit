@@ -1,7 +1,6 @@
 part of 'octo_notes_home_page.dart';
 
 const _red = OctoRed.fill;
-const _gold = Color(0xFFE8B84B);
 
 /// Courses for the home shelf; empty without a backend.
 final _homeBooksProvider = FutureProvider<List<Notebook>>((ref) async {
@@ -163,7 +162,7 @@ class _PhoneTop extends StatelessWidget {
             child: Text('Notes',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.5)),
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.5)),
           ),
           const _CreditsPill(),
           const SizedBox(width: CockpitSpacing.md),
@@ -173,54 +172,6 @@ class _PhoneTop extends StatelessWidget {
 }
 
 /// A red-gold ring that slowly turns around the avatar.
-class _SpinRing extends StatefulWidget {
-  const _SpinRing({required this.child});
-  final Widget child;
-
-  @override
-  State<_SpinRing> createState() => _SpinRingState();
-}
-
-class _SpinRingState extends State<_SpinRing> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: const Duration(seconds: 6))..repeat();
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => CustomPaint(
-        painter: _RingPainter(_c),
-        child: Padding(padding: const EdgeInsets.all(3), child: widget.child),
-      );
-}
-
-class _RingPainter extends CustomPainter {
-  _RingPainter(this.t) : super(repaint: t);
-  final Animation<double> t;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final r = Offset.zero & size;
-    canvas.drawOval(
-      r.deflate(1),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2
-        ..shader = SweepGradient(
-          colors: const [_red, _gold, Color(0x00E8B84B), _red],
-          stops: const [0, 0.35, 0.7, 1],
-          transform: GradientRotation(t.value * 2 * math.pi),
-        ).createShader(r),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_RingPainter old) => false;
-}
-
 // ---------------------------------------------------------------------------
 // Live card
 // ---------------------------------------------------------------------------
@@ -331,26 +282,26 @@ class _LiveCardState extends ConsumerState<_LiveCard> with SingleTickerProviderS
           final t = _c.value * 60; // seconds
           final wave = CustomPaint(painter: _WavePainter(t, paused: _paused, real: _bars.isEmpty ? null : _bars));
           if (widget.slim) {
-            return CustomPaint(
-              painter: _EdgeLight(t, scheme.surface),
+            return DecoratedBox(
+              decoration: _liveCard(scheme),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 14),
                 child: Column(
                   children: [
                     Row(
                       children: [
-                        LiveDot(label: _paused ? 'PAUSED' : 'LIVE'),
+                        LiveDot(label: _paused ? 'Paused' : 'Live'),
                         const SizedBox(width: CockpitSpacing.md),
                         Expanded(
                           child: Text(widget.session.title,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                              style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
                         ),
                         const SizedBox(width: CockpitSpacing.md),
                         Text(_clock(_elapsed),
                             style: theme.textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                               fontFeatures: const [FontFeature.tabularFigures()],
                             )),
                         _LectureActions(onStop: widget.onStop, onDelete: widget.onDelete),
@@ -363,8 +314,8 @@ class _LiveCardState extends ConsumerState<_LiveCard> with SingleTickerProviderS
               ),
             );
           }
-          return CustomPaint(
-            painter: _EdgeLight(t, scheme.surface),
+          return DecoratedBox(
+            decoration: _liveCard(scheme),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
               child: Column(
@@ -372,19 +323,19 @@ class _LiveCardState extends ConsumerState<_LiveCard> with SingleTickerProviderS
                 children: [
                   Row(
                     children: [
-                      LiveDot(label: _paused ? 'PAUSED' : 'LIVE'),
+                      LiveDot(label: _paused ? 'Paused' : 'Live'),
                       const Spacer(),
                       _LectureActions(onStop: widget.onStop, onDelete: widget.onDelete),
                       Text(_clock(_elapsed),
                           style: theme.textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w600,
                             fontFeatures: const [FontFeature.tabularFigures()],
                           )),
                     ],
                   ),
                   const SizedBox(height: CockpitSpacing.md),
                   Text(widget.session.title,
-                      maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                      maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
                   const SizedBox(height: CockpitSpacing.lg),
                   SizedBox(
                     height: 56,
@@ -410,7 +361,7 @@ class _LiveCardState extends ConsumerState<_LiveCard> with SingleTickerProviderS
                               maxLines: 1,
                               overflow: TextOverflow.fade,
                               softWrap: false,
-                              style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant, fontStyle: FontStyle.italic)),
+                              style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
                         ),
                       ),
                       Icon(Icons.arrow_forward_rounded, size: 18, color: scheme.onSurfaceVariant),
@@ -426,61 +377,14 @@ class _LiveCardState extends ConsumerState<_LiveCard> with SingleTickerProviderS
   }
 }
 
-/// A faint red wash and a light running round the rounded edge.
-class _EdgeLight extends CustomPainter {
-  _EdgeLight(this.t, this.surface);
-  final double t;
-  final Color surface;
+BoxDecoration _liveCard(ColorScheme scheme) => BoxDecoration(
+      color: scheme.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(24),
+      border: Border.all(color: scheme.outlineVariant),
+    );
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final rr = RRect.fromRectAndRadius(rect.deflate(1), const Radius.circular(24));
-    canvas.drawRRect(
-      rr,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [_red.withValues(alpha: 0.10), _gold.withValues(alpha: 0.05)],
-        ).createShader(rect),
-    );
-    final sweep = SweepGradient(
-      colors: const [Color(0x00E11D2E), _red, _gold, Color(0x00E8B84B), Color(0x00E11D2E)],
-      stops: const [0, 0.12, 0.22, 0.34, 1],
-      transform: GradientRotation(t * 1.1),
-    ).createShader(rect);
-    // The glow under the line, then the line.
-    canvas.drawRRect(
-      rr,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 6
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6)
-        ..shader = sweep,
-    );
-    canvas.drawRRect(
-      rr,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5
-        ..shader = sweep,
-    );
-    canvas.drawRRect(
-      rr,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..color = _red.withValues(alpha: 0.14),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_EdgeLight old) => old.t != t || old.surface != surface;
-}
-
-/// Bars mirrored about the middle, red to gold, flowing left; the newest
-/// bar on the right carries a glowing head.
+/// Bars mirrored about the middle, in the red ink, flowing left; the newest
+/// bar on the right carries a small head.
 /// [real] holds the recording phone's levels (newest last); until any arrive
 /// the bars move on their own.
 class _WavePainter extends CustomPainter {
@@ -510,8 +414,7 @@ class _WavePainter extends CustomPainter {
     final n = (size.width / step).floor();
     final mid = size.height / 2;
     final flow = paused ? 0.0 : t * 9;
-    final shader = const LinearGradient(colors: [_red, _gold]).createShader(Offset.zero & size);
-    final p = Paint()..shader = shader;
+    final p = Paint();
     var headH = 0.0;
     for (var i = 0; i < n; i++) {
       final r = real;
@@ -521,8 +424,7 @@ class _WavePainter extends CustomPainter {
       final fade = (i / n).clamp(0.0, 1.0);
       final h = math.max(2.0, a * (size.height - 6));
       final x = i * step;
-      // The paint's alpha scales the gradient.
-      p.color = Colors.black.withValues(alpha: 0.25 + 0.75 * fade);
+      p.color = _red.withValues(alpha: 0.25 + 0.75 * fade);
       canvas.drawRRect(
         RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(x + bar / 2, mid), width: bar, height: h), const Radius.circular(2)),
         p,
@@ -531,7 +433,6 @@ class _WavePainter extends CustomPainter {
     }
     if (paused) return;
     final head = Offset((n - 1) * step + bar / 2, mid - headH / 2);
-    canvas.drawCircle(head, 7, Paint()..color = _gold.withValues(alpha: 0.55)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6));
     canvas.drawCircle(head, 2.6, Paint()..color = Colors.white);
   }
 
@@ -543,7 +444,7 @@ class _WavePainter extends CustomPainter {
 // Start / join
 // ---------------------------------------------------------------------------
 
-/// A glossy record button breathing three rings, with a shine across the title.
+/// The record button: a flat red circle that presses in.
 class _RecordHero extends StatefulWidget {
   const _RecordHero({required this.onTap});
   final VoidCallback onTap;
@@ -552,15 +453,8 @@ class _RecordHero extends StatefulWidget {
   State<_RecordHero> createState() => _RecordHeroState();
 }
 
-class _RecordHeroState extends State<_RecordHero> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 3200))..repeat();
+class _RecordHeroState extends State<_RecordHero> {
   bool _down = false;
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -581,57 +475,22 @@ class _RecordHeroState extends State<_RecordHero> with SingleTickerProviderState
             SizedBox(
               width: 104,
               height: 104,
-              child: AnimatedBuilder(
-                animation: _c,
-                builder: (_, _) => CustomPaint(
-                  painter: _Breath(_c.value, grow: _down ? 1.12 : 1),
-                  child: Center(
-                    child: Container(
-                      width: 60,
-                      height: 60,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: const RadialGradient(
-                          center: Alignment(-0.4, -0.5),
-                          radius: 1.1,
-                          colors: [Color(0xFFFF6B5E), _red, Color(0xFF8E0C18)],
-                          stops: [0, 0.5, 1],
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: _red.withValues(alpha: 0.45 + 0.15 * math.sin(_c.value * 2 * math.pi)),
-                            blurRadius: 22,
-                            offset: const Offset(0, 8),
-                          ),
-                        ],
-                      ),
-                      child: const Icon(Icons.mic_rounded, color: Colors.white, size: 28),
-                    ),
-                  ),
+              child: Center(
+                child: Container(
+                  width: 60,
+                  height: 60,
+                  decoration: const BoxDecoration(shape: BoxShape.circle, color: _red),
+                  child: const Icon(Icons.mic_rounded, color: Colors.white, size: 28),
                 ),
-              ),
+              )
             ),
             const SizedBox(width: CockpitSpacing.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  AnimatedBuilder(
-                    animation: _c,
-                    builder: (_, child) => ShaderMask(
-                      blendMode: BlendMode.srcATop,
-                      shaderCallback: (r) {
-                        final x = -1.5 + 4 * _c.value;
-                        return LinearGradient(
-                          begin: Alignment(x - 0.6, 0),
-                          end: Alignment(x + 0.6, 0),
-                          colors: [Colors.transparent, _gold.withValues(alpha: 0.9), Colors.transparent],
-                        ).createShader(r);
-                      },
-                      child: child,
-                    ),
-                    child: Text('New Session', style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
-                  ),
+                  Text('New session', style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w500)),
+
                   const SizedBox(height: CockpitSpacing.xxs),
                   Text('Record a lecture with this phone',
                       style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
@@ -646,33 +505,7 @@ class _RecordHeroState extends State<_RecordHero> with SingleTickerProviderState
   }
 }
 
-class _Breath extends CustomPainter {
-  _Breath(this.t, {required this.grow});
-  final double t;
-  final double grow;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = size.center(Offset.zero);
-    for (var k = 0; k < 3; k++) {
-      final p = (t + k / 3) % 1;
-      final r = (30 + p * 22) * grow;
-      canvas.drawCircle(
-        c,
-        r,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.5
-          ..color = _red.withValues(alpha: (1 - p) * 0.45),
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_Breath old) => old.t != t || old.grow != grow;
-}
-
-/// A slim row: a QR with a gold line scanning over it.
+/// A slim row: join another device's session as its recorder.
 class _JoinRow extends StatefulWidget {
   const _JoinRow({required this.onTap});
   final VoidCallback onTap;
@@ -681,14 +514,7 @@ class _JoinRow extends StatefulWidget {
   State<_JoinRow> createState() => _JoinRowState();
 }
 
-class _JoinRowState extends State<_JoinRow> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1800))..repeat(reverse: true);
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
+class _JoinRowState extends State<_JoinRow> {
 
   @override
   Widget build(BuildContext context) {
@@ -704,30 +530,7 @@ class _JoinRowState extends State<_JoinRow> with SingleTickerProviderStateMixin 
             SizedBox(
               width: 104,
               child: Center(
-                child: SizedBox(
-                  width: 40,
-                  height: 40,
-                  child: Stack(
-                    children: [
-                      Icon(Icons.qr_code_2_rounded, size: 40, color: scheme.onSurface.withValues(alpha: 0.75)),
-                      AnimatedBuilder(
-                        animation: _c,
-                        builder: (_, _) => Positioned(
-                          left: 0,
-                          right: 0,
-                          top: 3 + 32 * Curves.easeInOut.transform(_c.value),
-                          child: Container(
-                            height: 2,
-                            decoration: BoxDecoration(
-                              color: _gold,
-                              boxShadow: [BoxShadow(color: _gold.withValues(alpha: 0.8), blurRadius: 8)],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                child: Icon(Icons.qr_code_2_rounded, size: 40, color: scheme.onSurface.withValues(alpha: 0.75)),
               ),
             ),
             const SizedBox(width: CockpitSpacing.md),
@@ -735,7 +538,7 @@ class _JoinRowState extends State<_JoinRow> with SingleTickerProviderStateMixin 
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Join as recorder', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                  Text('Join as recorder', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
                   Text("Record for your other device's session",
                       style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
                 ],
@@ -771,7 +574,7 @@ class _ReadyRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: CockpitSpacing.md),
         child: Row(
           children: [
-            const Icon(Icons.auto_awesome_rounded, color: _gold, size: 22),
+            Icon(Icons.task_alt_rounded, color: theme.colorScheme.onSurfaceVariant, size: 22),
             const SizedBox(width: CockpitSpacing.lg),
             Expanded(
               child: Column(
@@ -779,7 +582,7 @@ class _ReadyRow extends StatelessWidget {
                 children: [
                   Text(session.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleSmall),
                   Text('Ready to finalize${_minutes(session.durationMs)}',
-                      style: theme.textTheme.bodySmall?.copyWith(color: _gold, fontWeight: FontWeight.w600)),
+                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                 ],
               ),
             ),
@@ -1055,13 +858,13 @@ class _TiltNotebookState extends State<_TiltNotebook> with SingleTickerProviderS
                     children: [
                       if (b.code != null)
                         Text(b.code!,
-                            style: theme.textTheme.labelSmall?.copyWith(color: Colors.white.withValues(alpha: 0.8), letterSpacing: 1, fontWeight: FontWeight.w700)),
+                            style: theme.textTheme.labelSmall?.copyWith(color: Colors.white.withValues(alpha: 0.8), letterSpacing: 0, fontWeight: FontWeight.w600)),
                       Text(b.name,
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleSmall?.copyWith(
                             color: Colors.white,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w600,
                             height: 1.15,
                             shadows: [Shadow(color: Colors.black.withValues(alpha: 0.35 * _z), blurRadius: 6, offset: Offset(_x * -3 * _z, 3 * _z))],
                           )),

@@ -511,7 +511,7 @@ class _SegmentTile extends StatelessWidget {
                   child: Text(s.start,
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: selected ? scheme.primary : scheme.onSurfaceVariant,
-                        fontWeight: selected ? FontWeight.w700 : null,
+                        fontWeight: selected ? FontWeight.w600 : null,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       )),
                 ),

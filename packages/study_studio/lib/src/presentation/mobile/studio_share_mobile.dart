@@ -149,7 +149,7 @@ class _StudioShareRowState extends ConsumerState<StudioShareRow> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('Share link', style: t.body.copyWith(fontSize: 14)),
-                      Text(note, style: t.small.copyWith(fontSize: 11.5)),
+                      Text(note, style: t.small.copyWith(fontSize: 12)),
                     ],
                   ),
                 ),
@@ -195,7 +195,7 @@ class _StudioShareRowState extends ConsumerState<StudioShareRow> {
                     'Stop sharing',
                     style: t.small.copyWith(
                       fontSize: 12,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       color: c.muted,
                     ),
                   ),
@@ -448,7 +448,7 @@ class _Button extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: SmFonts.heading,
                   fontSize: 15,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   color: primary ? Colors.white : c.text,
                 ),
               ),

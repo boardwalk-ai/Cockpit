@@ -290,7 +290,7 @@ class _Path extends StatelessWidget {
             ),
             Text(
               '$learned of $total learned',
-              style: t.small.copyWith(fontSize: 12.5),
+              style: t.small.copyWith(fontSize: 13),
             ),
           ],
         ),
@@ -407,7 +407,7 @@ class _FilterChip extends StatelessWidget {
         child: Text(
           count == null ? label : '$label  $count',
           style: t.small.copyWith(
-            fontSize: 12.5,
+            fontSize: 13,
             color: on ? c.background : c.muted,
             fontWeight: on ? FontWeight.w600 : FontWeight.w400,
           ),

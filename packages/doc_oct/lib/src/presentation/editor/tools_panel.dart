@@ -165,7 +165,7 @@ class _ToolsPanelState extends State<ToolsPanel> {
                           color: _tab == t
                               ? scheme.onSurface
                               : scheme.onSurfaceVariant,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           letterSpacing: 0.3,
                         ),
                       ),
@@ -173,7 +173,7 @@ class _ToolsPanelState extends State<ToolsPanel> {
                       // The active-tab underline grows in / shrinks out.
                       AnimatedContainer(
                         duration: const Duration(milliseconds: 320),
-                        curve: Curves.easeOutBack,
+                        curve: OctoMotion.ease,
                         height: 2,
                         width: _tab == t ? 22 : 0,
                         decoration: BoxDecoration(
@@ -398,7 +398,7 @@ class _ToolsPanelState extends State<ToolsPanel> {
                 'Auto Humanize',
                 style: TextStyle(
                   fontSize: 11,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   color: on
                       ? teal
                       : Theme.of(context).colorScheme.onSurfaceVariant,
@@ -763,7 +763,7 @@ class _ToolsPanelState extends State<ToolsPanel> {
                     Text(
                       _dict!.word,
                       style: theme.textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     if (_dict!.phonetic != null)

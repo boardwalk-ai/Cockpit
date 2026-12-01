@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:cockpit_ui/cockpit_ui.dart' show OctoMotion;
 import 'package:flutter/material.dart';
 
 import '../../domain/activity.dart';
@@ -281,7 +282,7 @@ class MasteryReportMobile extends StatelessWidget {
                                   child: Text(
                                     'Full plan ›',
                                     style: t.small.copyWith(
-                                      fontSize: 12.5,
+                                      fontSize: 13,
                                       color: c.accentSoft,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -304,7 +305,7 @@ class MasteryReportMobile extends StatelessWidget {
                             ),
                     ),
                   ],
-                  appear(section('THIS WEEK')),
+                  appear(section('This week')),
                   appear(
                     _ThisWeek(
                       week: activity == null
@@ -315,7 +316,7 @@ class MasteryReportMobile extends StatelessWidget {
                     ),
                   ),
                   if (report.fading.isNotEmpty) ...[
-                    appear(section('FADING')),
+                    appear(section('Fading')),
                     appear(
                       _Fading(
                         topics: report.fading.take(3).toList(),
@@ -325,13 +326,13 @@ class MasteryReportMobile extends StatelessWidget {
                     ),
                   ],
                   if (studio.flashcardCount > 0) ...[
-                    appear(section('CARDS COMING UP')),
+                    appear(section('Cards coming up')),
                     appear(
                       _Upcoming(counts: report.upcoming(), now: report.now),
                     ),
                   ],
                   if (report.learned.isNotEmpty) ...[
-                    appear(section('STRONGEST')),
+                    appear(section('Strongest')),
                     appear(
                       Wrap(
                         spacing: 6,
@@ -343,7 +344,7 @@ class MasteryReportMobile extends StatelessWidget {
                             _Pill(
                               child: Text(
                                 '+${report.learned.length - 6} more',
-                                style: t.small.copyWith(fontSize: 12.5),
+                                style: t.small.copyWith(fontSize: 13),
                               ),
                             ),
                         ],
@@ -351,7 +352,7 @@ class MasteryReportMobile extends StatelessWidget {
                     ),
                   ],
                   if (studio.topics.isNotEmpty) ...[
-                    appear(section('ALL TOPICS')),
+                    appear(section('All topics')),
                     appear(_AllTopics(topics: studio.topics, onTap: onTopic)),
                   ],
                 ],
@@ -393,7 +394,7 @@ class _Hero extends StatelessWidget {
     final tone = _tone(c, m);
     final due = report.dueNow;
     Widget count(String text) =>
-        _Pill(child: Text(text, style: t.body.copyWith(fontSize: 12.5)));
+        _Pill(child: Text(text, style: t.body.copyWith(fontSize: 13)));
     return Column(
       children: [
         const SizedBox(height: 8),
@@ -420,7 +421,7 @@ class _Hero extends StatelessWidget {
               Text(
                 report.readiness,
                 style: t.body.copyWith(
-                  fontSize: 12.5,
+                  fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: tone,
                 ),
@@ -502,7 +503,7 @@ class _Path extends StatelessWidget {
         Text(
           '~$left min of study to go'
           '${more > 0 ? ' · $more more topic${more == 1 ? '' : 's'} after these' : ''}',
-          style: t.small.copyWith(fontSize: 12.5),
+          style: t.small.copyWith(fontSize: 13),
         ),
         const SizedBox(height: 12),
         for (final (i, s) in stops.indexed)
@@ -602,7 +603,7 @@ class _Stop extends StatelessWidget {
                     Text(
                       title,
                       style: t.small.copyWith(
-                        fontSize: 11.5,
+                        fontSize: 12,
                         color: first ? c.accentSoft : c.hint,
                         fontWeight: FontWeight.w600,
                       ),
@@ -615,7 +616,7 @@ class _Stop extends StatelessWidget {
                             topic.title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: t.title.copyWith(fontSize: 14.5),
+                            style: t.title.copyWith(fontSize: 15),
                           ),
                         ),
                         Text(
@@ -717,7 +718,7 @@ class _AllClear extends StatelessWidget {
                 ? 'Every topic is at 80% or more.'
                 : 'Every topic is at 80% or more. Review your cards to keep '
                       'it there.',
-            style: t.body.copyWith(fontSize: 13.5),
+            style: t.body.copyWith(fontSize: 14),
           ),
         ),
       ],
@@ -759,7 +760,7 @@ class _UpcomingState extends State<_Upcoming> {
           child: Text(
             n == 0 ? '$day: nothing due' : '$day: $n card${n == 1 ? '' : 's'}',
             key: ValueKey(_picked),
-            style: t.small.copyWith(fontSize: 12.5, color: c.text),
+            style: t.small.copyWith(fontSize: 13, color: c.text),
           ),
         ),
         const SizedBox(height: 10),
@@ -846,7 +847,7 @@ class _Strong extends StatelessWidget {
                 topic.title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: t.body.copyWith(fontSize: 12.5),
+                style: t.body.copyWith(fontSize: 13),
               ),
             ),
             const SizedBox(width: 6),
@@ -891,7 +892,7 @@ class _AllTopics extends StatelessWidget {
                           topic.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: t.body.copyWith(fontSize: 13.5),
+                          style: t.body.copyWith(fontSize: 14),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -945,13 +946,7 @@ class _Cta extends StatelessWidget {
           decoration: BoxDecoration(
             color: c.accent,
             borderRadius: BorderRadius.circular(999),
-            boxShadow: [
-              BoxShadow(
-                color: c.accent.withValues(alpha: 0.3),
-                blurRadius: 18,
-                offset: const Offset(0, 6),
-              ),
-            ],
+            // No glow: depth comes from the surface.
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -967,7 +962,7 @@ class _Cta extends StatelessWidget {
                 style: const TextStyle(
                   fontFamily: SmFonts.heading,
                   fontSize: 14,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   color: Colors.white,
                 ),
               ),
@@ -1033,7 +1028,7 @@ class _ThisWeekState extends State<_ThisWeek> {
         borderRadius: BorderRadius.circular(99),
         border: Border.all(color: c.line),
       ),
-      child: Text(text, style: t.body.copyWith(fontSize: 12.5)),
+      child: Text(text, style: t.body.copyWith(fontSize: 13)),
     );
     return Column(
       children: [
@@ -1081,7 +1076,7 @@ class _ThisWeekState extends State<_ThisWeek> {
               key: ValueKey(_picked),
               textAlign: TextAlign.center,
               style: t.small.copyWith(
-                fontSize: 12.5,
+                fontSize: 13,
                 color: _picked == null ? c.muted : c.text,
               ),
             ),
@@ -1132,7 +1127,7 @@ class _DayDot extends StatelessWidget {
             name.substring(0, 1),
             style: t.small.copyWith(
               fontSize: 11,
-              fontWeight: today ? FontWeight.w800 : FontWeight.w600,
+              fontWeight: today ? FontWeight.w600 : FontWeight.w600,
               color: today ? c.accentSoft : c.hint,
             ),
           ),
@@ -1158,7 +1153,7 @@ class _DayDot extends StatelessWidget {
               duration: smReduceMotion(context)
                   ? Duration.zero
                   : Duration(milliseconds: 380 + index * 70),
-              curve: Curves.easeOutBack,
+              curve: OctoMotion.ease,
               builder: (context, v, _) => AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
                 width: 32,
@@ -1191,7 +1186,7 @@ class _DayDot extends StatelessWidget {
                               style: const TextStyle(
                                 fontFamily: SmFonts.heading,
                                 fontSize: 11,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w600,
                                 color: Colors.white,
                               ),
                             ),
@@ -1244,7 +1239,7 @@ class _Fading extends StatelessWidget {
           anySlipping
               ? 'Learned, but slipping away'
               : 'Everything’s holding. Nice.',
-          style: t.small.copyWith(fontSize: 12.5),
+          style: t.small.copyWith(fontSize: 13),
         ),
         const SizedBox(height: 8),
         for (final f in topics)
@@ -1271,7 +1266,7 @@ class _Fading extends StatelessWidget {
                           Flexible(
                             child: Text(
                               f.slipping ? seen(f.lastSeen) : 'holding well',
-                              style: t.small.copyWith(fontSize: 11.5),
+                              style: t.small.copyWith(fontSize: 12),
                             ),
                           ),
                         ],
@@ -1296,7 +1291,7 @@ class _Fading extends StatelessWidget {
                     child: Text(
                       'Review ${f.toReview}',
                       style: t.body.copyWith(
-                        fontSize: 12.5,
+                        fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color: f.slipping ? c.accentSoft : c.text,
                       ),

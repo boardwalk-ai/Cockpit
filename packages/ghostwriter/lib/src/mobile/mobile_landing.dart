@@ -179,28 +179,7 @@ class _Hero extends StatelessWidget {
           child: GwFloatingGhost(ambient: ambient),
         ),
         const SizedBox(height: 14),
-        AnimatedBuilder(
-          animation: ambient,
-          builder: (context, child) {
-            // A highlight sweeps across the greeting once per loop.
-            final t = (ambient.value * 4).clamp(0.0, 1.0);
-            final x = -2.5 + 5 * t;
-
-            return ShaderMask(
-              blendMode: BlendMode.srcIn,
-              shaderCallback: (bounds) => LinearGradient(
-                begin: Alignment(x - 0.7, 0),
-                end: Alignment(x + 0.7, 0),
-                colors: const [
-                  GwColors.accentSoft,
-                  Color(0xFFFFD9DA),
-                  GwColors.accentSoft,
-                ],
-              ).createShader(bounds),
-              child: child,
-            );
-          },
-          child: Wrap(
+        Wrap(
             alignment: WrapAlignment.center,
             spacing: 8,
             children: [
@@ -223,24 +202,6 @@ class _Hero extends StatelessWidget {
                 ),
             ],
           ),
-        ),
-        const SizedBox(height: 10),
-        GwReveal(
-          animation: entry,
-          from: 0.4,
-          to: 0.8,
-          child: const Text(
-            'Draft fast. Revise cleanly.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: GwColors.muted,
-              fontFamily: GwFonts.secondary,
-              fontFamilyFallback: GwFonts.secondaryFallback,
-              fontSize: 13,
-              height: 1.4,
-            ),
-          ),
-        ),
       ],
     );
   }

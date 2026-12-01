@@ -50,26 +50,7 @@ class DocButton extends StatelessWidget {
         Colors.white,
         BoxDecoration(
           borderRadius: radius,
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color.lerp(red, Colors.white, 0.12)!,
-              red,
-              Color.lerp(red, Colors.black, 0.14)!,
-            ],
-            stops: const [0, 0.55, 1],
-          ),
-          border: Border(
-            top: BorderSide(color: Colors.white.withValues(alpha: 0.22)),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: red.withValues(alpha: 0.35),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ],
+          color: red,
         ),
       ),
       DocButtonKind.tonal => (

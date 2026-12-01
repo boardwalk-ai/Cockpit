@@ -71,12 +71,12 @@ void main() {
     expect(find.text('Medium'), findsOne);
     expect(find.text('6 min'), findsOne);
     expect(find.byIcon(Icons.star_rounded), findsNWidgets(4));
-    expect(find.text('SUMMARY'), findsOne);
+    expect(find.text('Summary'), findsOne);
     expect(
       find.text('It starts slow and doubles, then grows by one.'),
       findsOne,
     );
-    expect(find.text('BEFORE THIS'), findsOne);
+    expect(find.text('Before this'), findsOne);
     expect(find.text('ch4.pdf · p.12'), findsOne);
     // An earlier topic opens; one that isn't a topic is just a name.
     await tester.tap(find.text('TCP basics'));
@@ -103,8 +103,8 @@ void main() {
       ),
     );
     expect(find.text('Names to numbers.'), findsOne);
-    expect(find.text('BEFORE THIS'), findsNothing);
-    expect(find.text('FROM YOUR NOTES'), findsNothing);
+    expect(find.text('Before this'), findsNothing);
+    expect(find.text('From your notes'), findsNothing);
   });
 
   test('summary comes from the API, empty when missing', () {

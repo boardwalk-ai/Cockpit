@@ -411,7 +411,7 @@ class _ResponseCard extends StatelessWidget {
               const SizedBox(height: CockpitSpacing.md),
               Text(r.title,
                   style: theme.textTheme.titleSmall
-                      ?.copyWith(fontWeight: FontWeight.w700)),
+                      ?.copyWith(fontWeight: FontWeight.w600)),
               const SizedBox(height: CockpitSpacing.sm),
 
               if (r.isMissingPoints)

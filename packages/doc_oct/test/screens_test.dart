@@ -32,7 +32,7 @@ void main() {
       await t.pumpWidget(_wrap(const DocOctLoadingPage(progress: 0.78), b));
       await t.pump(const Duration(milliseconds: 30));
       expect(find.text('78%'), findsOneWidget);
-      expect(find.textContaining('ACADEMIC FORMATTER ENGINE'), findsOneWidget);
+      expect(find.textContaining('Academic formatter engine'), findsOneWidget);
       expect(t.takeException(), isNull);
     });
 
@@ -51,7 +51,7 @@ void main() {
       await desktop(t);
       await t.pumpWidget(_wrap(const WizardSetupPage(), b));
       await t.pumpAndSettle();
-      expect(find.text('CITATION FORMAT'), findsOneWidget);
+      expect(find.text('Citation format'), findsOneWidget);
       expect(find.text('Setup'), findsOneWidget); // step label
       expect(find.text('Open Editor'), findsOneWidget); // empty-topic CTA
       // All five citation styles present as pills.
@@ -80,9 +80,9 @@ void main() {
       ));
       await t.pumpAndSettle();
       expect(find.text('Continue to Editor'), findsOneWidget);
-      expect(find.text('Build My Way'), findsOneWidget);
-      expect(find.text('Auto Outline'), findsOneWidget);
-      expect(find.text('One Paragraph'), findsOneWidget);
+      expect(find.text('Build my way'), findsOneWidget);
+      expect(find.text('Auto outline'), findsOneWidget);
+      expect(find.text('One paragraph'), findsOneWidget);
       expect(find.text('Analysis'), findsOneWidget); // step label
       expect(find.byType(ThemeSwitcher), findsOneWidget);
       expect(t.takeException(), isNull);
@@ -105,7 +105,7 @@ void main() {
       await t.pumpWidget(_wrap(const EditorPage(), b));
       await t.pumpAndSettle();
       // Chrome present.
-      expect(find.text('STYLE'), findsOneWidget);
+      expect(find.text('Style'), findsOneWidget);
       expect(find.text('Finish'), findsOneWidget);
       expect(find.text('Format'), findsOneWidget);
       // APA title page shows the centred title block placeholders (the title

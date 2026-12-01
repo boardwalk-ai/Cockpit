@@ -131,7 +131,7 @@ class _RecorderScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Recording', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                        Text('Recording', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
                         Text(
                           'for ${live.title ?? 'your session'}',
                           maxLines: 1,

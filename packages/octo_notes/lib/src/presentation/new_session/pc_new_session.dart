@@ -303,8 +303,8 @@ class _PcNewSessionState extends ConsumerState<PcNewSession> {
     final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: CockpitSpacing.sm),
-      child: Text(t.toUpperCase(),
-          style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant, letterSpacing: 1.2)),
+      child: Text(t,
+          style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant, letterSpacing: 0)),
     );
   }
 
@@ -328,7 +328,7 @@ class _PcNewSessionState extends ConsumerState<PcNewSession> {
                     color: scheme.onSurfaceVariant,
                   )),
               Text('New Session',
-                  style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -1)),
+                  style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w600, letterSpacing: -1)),
             ],
           ),
         ),
@@ -454,7 +454,7 @@ class _PcNewSessionState extends ConsumerState<PcNewSession> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(_files.isEmpty ? 'Add slides, documents, pictures or audio' : 'Add more',
-                              style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                              style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
                           Text('PDF, PPTX, DOCX, TXT, MD, PNG, JPEG, WEBP, MP3, WAV · up to 50 MB', style: muted),
                         ],
                       ),
@@ -550,7 +550,7 @@ class _PcNewSessionState extends ConsumerState<PcNewSession> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         color: waiting ? scheme.onSurfaceVariant : Colors.white,
                       )),
                 ),
@@ -695,7 +695,7 @@ class _SpineState extends State<_Spine> {
               children: [
                 AnimatedContainer(
                   duration: const Duration(milliseconds: 500),
-                  curve: Curves.easeOutBack,
+                  curve: OctoMotion.ease,
                   transform: Matrix4.translationValues(0, up, 0),
                   width: 44,
                   height: 64,
@@ -736,7 +736,7 @@ class _SpineState extends State<_Spine> {
                     textAlign: TextAlign.center,
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: widget.selected ? scheme.onSurface : scheme.onSurfaceVariant,
-                      fontWeight: widget.selected ? FontWeight.w700 : FontWeight.w500,
+                      fontWeight: widget.selected ? FontWeight.w600 : FontWeight.w500,
                     )),
               ],
             ),
@@ -808,7 +808,7 @@ class _PickCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(title, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                        Text(title, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
                         Text(subtitle, style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
                       ],
                     ),
@@ -816,7 +816,7 @@ class _PickCard extends StatelessWidget {
                   AnimatedScale(
                     scale: selected ? 1 : 0,
                     duration: const Duration(milliseconds: 400),
-                    curve: Curves.easeOutBack,
+                    curve: OctoMotion.ease,
                     child: Icon(Icons.check_circle_rounded, color: tint, size: 20),
                   ),
                 ],

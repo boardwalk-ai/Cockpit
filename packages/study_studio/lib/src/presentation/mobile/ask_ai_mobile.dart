@@ -415,7 +415,7 @@ class _TopicPill extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: t.body.copyWith(
-                fontSize: 12.5,
+                fontSize: 13,
                 color: on ? c.accentSoft : c.text,
                 fontWeight: on ? FontWeight.w600 : FontWeight.w400,
               ),
@@ -458,11 +458,11 @@ class _Welcome extends StatelessWidget {
                 height: 56,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: c.accent, width: 1.6),
+                  border: Border.all(color: c.line, width: 1),
                 ),
                 child: Icon(
-                  Icons.auto_awesome_rounded,
-                  color: c.accentSoft,
+                  Icons.forum_outlined,
+                  color: c.text,
                   size: 24,
                 ),
               ),
@@ -484,7 +484,7 @@ class _Welcome extends StatelessWidget {
               const SizedBox(height: 26),
               appear(
                 Text(
-                  'FROM YOUR WEAK SPOTS',
+                  'From your weak spots',
                   style: t.section.copyWith(fontSize: 11),
                 ),
               ),
@@ -508,7 +508,7 @@ class _Welcome extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 s,
-                                style: t.body.copyWith(fontSize: 13.5),
+                                style: t.body.copyWith(fontSize: 14),
                               ),
                             ),
                             const SizedBox(width: 8),
@@ -603,12 +603,12 @@ class _TurnView extends StatelessWidget {
                 height: 22,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: c.accent, width: 1.4),
+                  border: Border.all(color: c.line, width: 1),
                 ),
                 child: Icon(
-                  Icons.auto_awesome_rounded,
+                  Icons.forum_outlined,
                   size: 12,
-                  color: c.accentSoft,
+                  color: c.text,
                 ),
               ),
               const SizedBox(width: 8),
@@ -730,7 +730,7 @@ class _Answer extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: SmFonts.body,
                   fontSize: 10,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   color: c.accentSoft,
                 ),
               ),
@@ -891,7 +891,7 @@ class _Failed extends StatelessWidget {
             ),
             child: Text(
               'Try again',
-              style: t.body.copyWith(fontSize: 12.5, color: c.accentSoft),
+              style: t.body.copyWith(fontSize: 13, color: c.accentSoft),
             ),
           ),
         ),
@@ -925,8 +925,8 @@ class _SourcePill extends StatelessWidget {
             Text(
               '${source.number}',
               style: t.small.copyWith(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w700,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
                 color: c.accentSoft,
               ),
             ),
@@ -1036,7 +1036,7 @@ class _InStudio extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: t.body.copyWith(fontSize: 12.5),
+                  style: t.body.copyWith(fontSize: 13),
                 ),
               ),
             ],
@@ -1047,7 +1047,7 @@ class _InStudio extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('IN YOUR STUDIO', style: t.section.copyWith(fontSize: 10.5)),
+        Text('In your studio', style: t.section.copyWith(fontSize: 11)),
         const SizedBox(height: 8),
         SmPressable(
           semanticLabel: 'Lesson: ${topic.title}',
@@ -1070,7 +1070,7 @@ class _InStudio extends StatelessWidget {
                     style: t.title.copyWith(fontSize: 14),
                   ),
                 ),
-                Text('Lesson', style: t.small.copyWith(fontSize: 12.5)),
+                Text('Lesson', style: t.small.copyWith(fontSize: 13)),
                 Icon(Icons.chevron_right_rounded, size: 18, color: c.hint),
               ],
             ),
@@ -1129,7 +1129,7 @@ class _FollowUp extends StatelessWidget {
         child: Text(
           label,
           style: t.body.copyWith(
-            fontSize: 12.5,
+            fontSize: 13,
             color: accent ? c.accentSoft : c.text,
           ),
         ),
@@ -1225,7 +1225,7 @@ class _Composer extends StatelessWidget {
                 cursorColor: c.accent,
                 cursorWidth: 2,
                 cursorRadius: const Radius.circular(2),
-                style: t.body.copyWith(fontSize: 15.5),
+                style: t.body.copyWith(fontSize: 16),
                 decoration: InputDecoration(
                   isDense: true,
                   filled: false,
@@ -1235,7 +1235,7 @@ class _Composer extends StatelessWidget {
                   disabledBorder: InputBorder.none,
                   contentPadding: const EdgeInsets.symmetric(vertical: 10),
                   hintText: holding ? 'Listening…' : hint,
-                  hintStyle: t.body.copyWith(fontSize: 15.5, color: c.hint),
+                  hintStyle: t.body.copyWith(fontSize: 16, color: c.hint),
                 ),
               ),
             ),

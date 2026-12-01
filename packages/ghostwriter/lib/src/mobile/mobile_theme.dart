@@ -49,6 +49,6 @@ const TextStyle kGwBody = TextStyle(
 const TextStyle kGwLabel = TextStyle(
   color: GwColors.hint,
   fontSize: 10,
-  letterSpacing: 1.6,
-  fontWeight: FontWeight.w700,
+  letterSpacing: 0,
+  fontWeight: FontWeight.w600,
 );

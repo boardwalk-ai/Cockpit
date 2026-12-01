@@ -219,7 +219,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('THIS WEEK'), findsOne);
+    expect(find.text('This week'), findsOne);
     expect(find.text('48 cards'), findsOne);
     expect(find.text('50% quiz right'), findsOne);
     expect(find.text('1 day'), findsOne);
@@ -228,7 +228,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Tue: 48 cards · 1 of 2 quiz right'), findsOne);
 
-    expect(find.text('FADING'), findsOne);
+    expect(find.text('Fading'), findsOne);
     expect(find.text('Learned, but slipping away'), findsOne);
     expect(find.text('holding well'), findsOne);
     await tester.tap(find.text('Review 1').first);

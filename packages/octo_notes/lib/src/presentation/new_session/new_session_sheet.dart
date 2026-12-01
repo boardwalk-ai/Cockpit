@@ -311,7 +311,7 @@ class _NewSessionSheetState extends ConsumerState<NewSessionSheet> {
     );
     Widget heading(String t) => Padding(
           padding: const EdgeInsets.only(top: CockpitSpacing.lg, bottom: CockpitSpacing.sm),
-          child: Text(t.toUpperCase(), style: label),
+          child: Text(t, style: label),
         );
 
     return Material(

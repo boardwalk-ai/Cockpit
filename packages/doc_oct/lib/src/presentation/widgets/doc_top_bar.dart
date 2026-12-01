@@ -33,7 +33,7 @@ class DocOctTopBar extends ConsumerWidget {
           Text.rich(
             TextSpan(
               style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 letterSpacing: -0.2,
               ),
               children: [
@@ -65,7 +65,7 @@ class DocOctTopBar extends ConsumerWidget {
                 Text(
                   _fmt(credits),
                   style: theme.textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(width: 4),
@@ -110,7 +110,7 @@ class DocOctTopBar extends ConsumerWidget {
                         style: TextStyle(
                           color: scheme.primary,
                           fontSize: 13,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
               ),
@@ -172,7 +172,7 @@ class DocOctTopBar extends ConsumerWidget {
                                     .toUpperCase(),
                                 style: TextStyle(
                                   color: scheme.primary,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               )
                             : null,
@@ -186,7 +186,7 @@ class DocOctTopBar extends ConsumerWidget {
                               Text(
                                 user.name as String,
                                 style: theme.textTheme.titleSmall?.copyWith(
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             if (user.email != null)
@@ -240,7 +240,7 @@ class DocOctTopBar extends ConsumerWidget {
         Text(
           _fmt(value),
           style: theme.textTheme.bodySmall?.copyWith(
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ],

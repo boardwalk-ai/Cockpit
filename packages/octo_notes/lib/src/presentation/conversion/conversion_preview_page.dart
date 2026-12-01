@@ -155,7 +155,7 @@ class _Metric extends StatelessWidget {
       children: [
         Text(value,
             style: (compact ? theme.textTheme.titleMedium : theme.textTheme.titleLarge)
-                ?.copyWith(fontWeight: FontWeight.w700)),
+                ?.copyWith(fontWeight: FontWeight.w600)),
         const SizedBox(height: 2),
         Text(label,
             style: theme.textTheme.labelSmall
@@ -286,7 +286,7 @@ class _Header extends StatelessWidget {
             children: [
               Text('Study Studio Conversion Preview',
                   style: theme.textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w700)),
+                      ?.copyWith(fontWeight: FontWeight.w600)),
               if (!compact)
                 Text(
                     'Review exactly what Notes will send before generation '
@@ -301,7 +301,7 @@ class _Header extends StatelessWidget {
               children: [
                 Text(c.sourceTitle,
                     style: theme.textTheme.titleSmall
-                        ?.copyWith(fontWeight: FontWeight.w700)),
+                        ?.copyWith(fontWeight: FontWeight.w600)),
                 Text('${c.course} • ${c.week}',
                     style: theme.textTheme.bodySmall
                         ?.copyWith(color: scheme.onSurfaceVariant)),
@@ -380,14 +380,14 @@ class _Step extends StatelessWidget {
               : Text('${index + 1}',
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: active ? Colors.white : scheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   )),
         ),
         const SizedBox(width: CockpitSpacing.sm),
         Text(label,
             style: theme.textTheme.labelLarge?.copyWith(
               color: active ? scheme.primary : scheme.onSurface,
-              fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+              fontWeight: active ? FontWeight.w600 : FontWeight.w500,
             )),
       ],
     );
@@ -680,7 +680,7 @@ class _CountStepper extends StatelessWidget {
             child: Text('$value',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.labelLarge
-                    ?.copyWith(fontWeight: FontWeight.w700)),
+                    ?.copyWith(fontWeight: FontWeight.w600)),
           ),
           btn(Icons.add_rounded, onInc),
         ],
@@ -767,7 +767,7 @@ class _DestinationColumn extends StatelessWidget {
                 children: [
                   Text(c.existingStudioName,
                       style: theme.textTheme.titleSmall
-                          ?.copyWith(fontWeight: FontWeight.w700)),
+                          ?.copyWith(fontWeight: FontWeight.w600)),
                   const SizedBox(height: CockpitSpacing.xs),
                   _StatusText('Existing Study Studio',
                       CockpitColors.brand.success),
@@ -805,7 +805,7 @@ class _DestinationColumn extends StatelessWidget {
                 children: [
                   Text('Preserve mastery and study history',
                       style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           color: CockpitColors.brand.success)),
                   const SizedBox(height: 2),
                   Text(
@@ -822,7 +822,7 @@ class _DestinationColumn extends StatelessWidget {
         // Create-new fields.
         Text('New Study Studio',
             style: theme.textTheme.titleSmall
-                ?.copyWith(fontWeight: FontWeight.w700)),
+                ?.copyWith(fontWeight: FontWeight.w600)),
         const SizedBox(height: CockpitSpacing.md),
         TextField(
           controller: TextEditingController(text: 'Cellular Respiration'),

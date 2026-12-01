@@ -68,7 +68,7 @@ void main() {
   ) async {
     await show(tester, [mc, tf, fill]);
     expect(find.text('1/3'), findsOne);
-    expect(find.text('MULTIPLE CHOICE · TCP CONGESTION'), findsOne);
+    expect(find.text('Multiple choice · TCP congestion'), findsOne);
 
     // Wrong, once only.
     await tester.tap(find.text('Drops to one'));
@@ -81,7 +81,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // True or false.
-    expect(find.text('TRUE OR FALSE · OSI MODEL'), findsOne);
+    expect(find.text('True or false · OSI model'), findsOne);
     await tester.tap(find.text('True'));
     await tester.pumpAndSettle();
     expect(find.text('They route by IP.'), findsOne);
@@ -89,7 +89,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Typed: the blank shows what is typed; Check marks it.
-    expect(find.text('FILL THE BLANK · SUBNETTING'), findsOne);
+    expect(find.text('Fill the blank · Subnetting'), findsOne);
     await tester.enterText(find.byType(TextField), '254');
     await tester.pump();
     expect(find.textContaining(' 254 ', findRichText: true), findsOne);
@@ -101,7 +101,7 @@ void main() {
 
     expect(find.text('2/3'), findsOne);
     expect(find.text('Getting there'), findsOne);
-    expect(find.text('REVIEW THESE'), findsOne);
+    expect(find.text('Review these'), findsOne);
     await tester.tap(find.text('TCP congestion'));
     expect(reviewed, ['tcp']);
     expect(find.text('Retry 1 missed'), findsOne);

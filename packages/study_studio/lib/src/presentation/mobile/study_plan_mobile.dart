@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:cockpit_ui/cockpit_ui.dart' show OctoMotion;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -381,7 +382,7 @@ class _PlanView extends StatelessWidget {
         border: Border.all(color: color?.withValues(alpha: 0.7) ?? c.line),
       ),
       child: DefaultTextStyle.merge(
-        style: t.body.copyWith(fontSize: 12.5, color: color ?? c.text),
+        style: t.body.copyWith(fontSize: 13, color: color ?? c.text),
         child: child,
       ),
     );
@@ -462,8 +463,8 @@ class _PlanView extends StatelessWidget {
           appear(
             Text(
               topicNames.isEmpty
-                  ? 'TODAY'
-                  : 'TODAY · ${topicNames.toUpperCase()}',
+                  ? 'Today'
+                  : 'Today · $topicNames',
               maxLines: 2,
               style: t.section.copyWith(fontSize: 11),
             ),
@@ -489,7 +490,7 @@ class _PlanView extends StatelessWidget {
             ),
         ],
         const SizedBox(height: 26),
-        appear(Text('COMING UP', style: t.section.copyWith(fontSize: 11))),
+        appear(Text('Coming up', style: t.section.copyWith(fontSize: 11))),
         const SizedBox(height: 12),
         appear(_Upcoming(plan: plan, now: now)),
       ],
@@ -506,7 +507,7 @@ class _Badge extends StatelessWidget {
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
     tween: Tween(begin: 0, end: 1),
     duration: const Duration(milliseconds: 420),
-    curve: Curves.easeOutBack,
+    curve: OctoMotion.ease,
     builder: (context, v, child) => Transform.scale(scale: v, child: child),
     child: Container(
       padding: const EdgeInsets.all(4),
@@ -545,7 +546,7 @@ class _DayOff extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           rest ? 'Rest is part of the plan.' : 'Every topic is on track.',
-          style: t.small.copyWith(fontSize: 12.5),
+          style: t.small.copyWith(fontSize: 13),
         ),
       ],
     );
@@ -593,7 +594,7 @@ class _StepRow extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(0, 12, 12, 12),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 220),
-                  curve: Curves.easeOutBack,
+                  curve: OctoMotion.ease,
                   width: 24,
                   height: 24,
                   decoration: BoxDecoration(
@@ -606,7 +607,7 @@ class _StepRow extends StatelessWidget {
                   ),
                   child: AnimatedScale(
                     duration: const Duration(milliseconds: 220),
-                    curve: Curves.easeOutBack,
+                    curve: OctoMotion.ease,
                     scale: done ? 1 : 0,
                     child: const Icon(
                       Icons.check_rounded,
@@ -635,7 +636,7 @@ class _StepRow extends StatelessWidget {
                       child: AnimatedDefaultTextStyle(
                         duration: const Duration(milliseconds: 200),
                         style: t.body.copyWith(
-                          fontSize: 14.5,
+                          fontSize: 15,
                           color: done ? c.hint : c.text,
                           decoration: done ? TextDecoration.lineThrough : null,
                           decorationColor: c.hint,
@@ -647,7 +648,7 @@ class _StepRow extends StatelessWidget {
                     const SizedBox(width: 8),
                     Text(
                       '${step.minutes} min',
-                      style: t.small.copyWith(fontSize: 12.5),
+                      style: t.small.copyWith(fontSize: 13),
                     ),
                     Icon(Icons.chevron_right_rounded, size: 18, color: c.hint),
                   ],
@@ -692,7 +693,7 @@ class _Upcoming extends StatelessWidget {
             badge: SmDateBadge(date: d.date, muted: true),
             child: Text(
               end == k ? 'Rest' : 'Rest · until ${smDate(last)}',
-              style: t.small.copyWith(fontSize: 12.5),
+              style: t.small.copyWith(fontSize: 13),
             ),
           ),
         );
@@ -706,7 +707,7 @@ class _Upcoming extends StatelessWidget {
             badge: SmDateBadge(date: d.date, muted: true),
             child: Text(
               'Free · nothing due',
-              style: t.small.copyWith(fontSize: 12.5),
+              style: t.small.copyWith(fontSize: 13),
             ),
           ),
         );
@@ -751,7 +752,7 @@ class _Upcoming extends StatelessWidget {
                       ),
                       child: Text(
                         s.short,
-                        style: t.small.copyWith(fontSize: 11.5, color: c.text),
+                        style: t.small.copyWith(fontSize: 12, color: c.text),
                       ),
                     ),
                 ],
@@ -785,7 +786,7 @@ class _Upcoming extends StatelessWidget {
                   ? 'Keep reviewing until then'
                   : 'Every topic covered by ${smDate(plan.finish!)}',
               style: t.small.copyWith(
-                fontSize: 12.5,
+                fontSize: 13,
                 color: plan.tight ? c.gold : c.muted,
               ),
             ),
@@ -912,15 +913,8 @@ class _Button extends StatelessWidget {
         decoration: BoxDecoration(
           color: enabled ? c.accent : c.line,
           borderRadius: BorderRadius.circular(999),
-          boxShadow: enabled
-              ? [
-                  BoxShadow(
-                    color: c.accent.withValues(alpha: 0.3),
-                    blurRadius: 18,
-                    offset: const Offset(0, 6),
-                  ),
-                ]
-              : null,
+          // No glow: depth comes from the surface.
+
         ),
         alignment: Alignment.center,
         child: Text(
@@ -928,7 +922,7 @@ class _Button extends StatelessWidget {
           style: TextStyle(
             fontFamily: SmFonts.heading,
             fontSize: 14,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
             color: enabled ? Colors.white : c.hint,
           ),
         ),
@@ -992,7 +986,7 @@ class _SetupSheetState extends State<_SetupSheet> {
     final dark = Theme.of(context).brightness == Brightness.dark;
     Widget section(String s) => Padding(
       padding: const EdgeInsets.only(top: 18, bottom: 8),
-      child: Text(s, style: t.section.copyWith(fontSize: 10.5)),
+      child: Text(s, style: t.section.copyWith(fontSize: 11)),
     );
     Widget option(PlanMode mode, IconData icon, String title, String blurb) {
       final on = _s.mode == mode;
@@ -1017,7 +1011,7 @@ class _SetupSheetState extends State<_SetupSheet> {
                 const SizedBox(height: 8),
                 Text(title, style: t.title.copyWith(fontSize: 14)),
                 const SizedBox(height: 2),
-                Text(blurb, style: t.small.copyWith(fontSize: 11.5)),
+                Text(blurb, style: t.small.copyWith(fontSize: 12)),
               ],
             ),
           ),
@@ -1046,7 +1040,7 @@ class _SetupSheetState extends State<_SetupSheet> {
               label,
               style: t.body.copyWith(
                 fontSize: 13,
-                fontWeight: on ? FontWeight.w700 : FontWeight.w500,
+                fontWeight: on ? FontWeight.w600 : FontWeight.w500,
                 color: on ? Colors.white : c.text,
               ),
             ),
@@ -1121,7 +1115,7 @@ class _SetupSheetState extends State<_SetupSheet> {
                         )
                       : const SizedBox(width: double.infinity),
                 ),
-                section('MINUTES A DAY'),
+                section('Minutes a day'),
                 Row(
                   children: [
                     for (final m in PlanSettings.minuteChoices) ...[
@@ -1137,7 +1131,7 @@ class _SetupSheetState extends State<_SetupSheet> {
                     ],
                   ],
                 ),
-                section('STUDY DAYS'),
+                section('Study days'),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -1154,7 +1148,7 @@ class _SetupSheetState extends State<_SetupSheet> {
                       ),
                   ],
                 ),
-                section('REMIND ME'),
+                section('Remind me'),
                 Row(
                   children: [
                     for (final (i, m) in [
@@ -1187,7 +1181,7 @@ class _SetupSheetState extends State<_SetupSheet> {
                           ? 'No reminders. Your plan still waits here.'
                           : 'A nudge at ${_remindLabel(_s.remind)} on study days you haven’t studied yet.',
                       key: ValueKey(_s.remind),
-                      style: t.small.copyWith(fontSize: 11.5),
+                      style: t.small.copyWith(fontSize: 12),
                     ),
                   ),
                 ),

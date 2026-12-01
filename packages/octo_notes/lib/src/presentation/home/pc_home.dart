@@ -19,7 +19,6 @@ class _PcHome extends ConsumerStatefulWidget {
 }
 
 class _PcHomeState extends ConsumerState<_PcHome> {
-  Offset? _pointer;
 
   void _open(NotesSession s) {
     HapticFeedback.selectionClick();
@@ -48,30 +47,10 @@ class _PcHomeState extends ConsumerState<_PcHome> {
       },
       child: Focus(
         autofocus: true,
-        child: MouseRegion(
-          onHover: (e) => setState(() => _pointer = e.localPosition),
-          onExit: (_) => setState(() => _pointer = null),
-          child: Stack(
+        child: Builder(
+          builder: (context) => Stack(
             clipBehavior: Clip.none,
             children: [
-              // A soft red light that follows the pointer, slowly.
-              if (_pointer != null)
-                AnimatedPositioned(
-                  duration: const Duration(milliseconds: 1400),
-                  curve: Curves.easeOutCubic,
-                  left: _pointer!.dx - 310,
-                  top: _pointer!.dy - 310,
-                  child: IgnorePointer(
-                    child: Container(
-                      width: 620,
-                      height: 620,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: RadialGradient(colors: [_red.withValues(alpha: 0.13), _red.withValues(alpha: 0)]),
-                      ),
-                    ),
-                  ),
-                ),
               // The list spans the viewport; its padding keeps the content in
               // a 1600-wide column, so lifts, glows and tilts have room to
               // move before the scroll edge.
@@ -247,7 +226,7 @@ class _RiseState extends State<_Rise> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) => AnimatedBuilder(
         animation: _c,
         builder: (_, child) {
-          final t = (widget.drop ? Curves.easeOutBack : Curves.easeOutCubic).transform(_c.value);
+          final t = (widget.drop ? OctoMotion.ease : Curves.easeOutCubic).transform(_c.value);
           return Opacity(
             opacity: _c.value.clamp(0.0, 1.0),
             child: Transform(
@@ -327,7 +306,7 @@ class _PcTop extends ConsumerWidget {
               Text(_hello(now, first),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -1.1)),
+                  style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w600, letterSpacing: -1.1)),
             ],
           ),
         ),
@@ -427,16 +406,9 @@ class _PcHero extends StatefulWidget {
   State<_PcHero> createState() => _PcHeroState();
 }
 
-class _PcHeroState extends State<_PcHero> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 3200))..repeat();
+class _PcHeroState extends State<_PcHero> {
   bool _hover = false;
   bool _down = false;
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -469,21 +441,15 @@ class _PcHeroState extends State<_PcHero> with SingleTickerProviderStateMixin {
               ),
               child: Row(
                 children: [
-                  // The + breathes; on hover it turns a quarter.
+                  // On hover the + turns a quarter.
                   SizedBox(
                     width: 104,
                     height: 104,
-                    child: AnimatedBuilder(
-                      animation: _c,
-                      builder: (_, child) => CustomPaint(
-                        painter: _Breath(_c.value, grow: _hover ? 1.45 : 1.3),
-                        child: child,
-                      ),
-                      child: Center(
+                    child: Center(
                         child: AnimatedScale(
                           scale: _down ? 0.92 : (_hover ? 1.06 : 1),
                           duration: const Duration(milliseconds: 500),
-                          curve: Curves.easeOutBack,
+                          curve: OctoMotion.ease,
                           child: AnimatedRotation(
                             turns: _hover ? 0.25 : 0,
                             duration: const Duration(milliseconds: 900),
@@ -491,21 +457,11 @@ class _PcHeroState extends State<_PcHero> with SingleTickerProviderStateMixin {
                             child: Container(
                               width: 64,
                               height: 64,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                gradient: const RadialGradient(
-                                  center: Alignment(-0.4, -0.5),
-                                  radius: 1.1,
-                                  colors: [Color(0xFFFF6B5E), _red, Color(0xFF8E0C18)],
-                                  stops: [0, 0.5, 1],
-                                ),
-                                boxShadow: [BoxShadow(color: _red.withValues(alpha: 0.4), blurRadius: 22, offset: const Offset(0, 8))],
-                              ),
+                              decoration: const BoxDecoration(shape: BoxShape.circle, color: _red),
                               child: const Icon(Icons.add_rounded, color: Colors.white, size: 38),
                             ),
                           ),
                         ),
-                      ),
                     ),
                   ),
                   const SizedBox(width: CockpitSpacing.md),
@@ -514,25 +470,10 @@ class _PcHeroState extends State<_PcHero> with SingleTickerProviderStateMixin {
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        AnimatedBuilder(
-                          animation: _c,
-                          builder: (_, child) => ShaderMask(
-                            blendMode: BlendMode.srcATop,
-                            shaderCallback: (r) {
-                              final x = -1.5 + 4 * _c.value;
-                              return LinearGradient(
-                                begin: Alignment(x - 0.6, 0),
-                                end: Alignment(x + 0.6, 0),
-                                colors: [Colors.transparent, _gold.withValues(alpha: 0.9), Colors.transparent],
-                              ).createShader(r);
-                            },
-                            child: child,
-                          ),
-                          child: Text('New Session',
+                        Text('New session',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.8)),
-                        ),
+                              style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w500)),
                         const SizedBox(height: 2),
                         Text('Record here, or pair your phone',
                             maxLines: 1,
@@ -557,7 +498,7 @@ class _PcHeroState extends State<_PcHero> with SingleTickerProviderStateMixin {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text('Start', style: theme.textTheme.titleSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
+                        Text('Start', style: theme.textTheme.titleSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w600)),
                         AnimatedPadding(
                           duration: const Duration(milliseconds: 450),
                           curve: Curves.easeOutCubic,
@@ -588,42 +529,14 @@ class _PairButton extends StatefulWidget {
   State<_PairButton> createState() => _PairButtonState();
 }
 
-class _PairButtonState extends State<_PairButton> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1800))..repeat(reverse: true);
+class _PairButtonState extends State<_PairButton> {
   bool _hover = false;
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final qr = SizedBox(
-      width: 22,
-      height: 22,
-      child: AnimatedBuilder(
-        animation: _c,
-        builder: (_, child) => Stack(
-          children: [
-            child!,
-            Positioned(
-              left: 0,
-              right: 0,
-              top: Curves.easeInOut.transform(_c.value) * 20,
-              child: Container(
-                height: 2,
-                decoration: const BoxDecoration(color: _gold, boxShadow: [BoxShadow(color: _gold, blurRadius: 6)]),
-              ),
-            ),
-          ],
-        ),
-        child: const Icon(Icons.qr_code_2_rounded, size: 22),
-      ),
-    );
+    const qr = Icon(Icons.qr_code_2_rounded, size: 22);
     return Semantics(
       button: true,
       label: 'Pair a phone',
@@ -640,7 +553,7 @@ class _PairButtonState extends State<_PairButton> with SingleTickerProviderState
                 ? const EdgeInsets.symmetric(horizontal: 14, vertical: 8)
                 : const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
             decoration: BoxDecoration(
-              color: Color.alphaBlend(_gold.withValues(alpha: _hover ? 0.16 : 0), scheme.surfaceContainerHigh),
+              color: _hover ? scheme.surfaceContainerHighest : scheme.surfaceContainerHigh,
               borderRadius: BorderRadius.circular(widget.compact ? 99 : 20),
             ),
             child: Row(
@@ -661,7 +574,7 @@ class _PairButtonState extends State<_PairButton> with SingleTickerProviderState
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Pair a phone', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                    Text('Pair a phone', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
                     if (!widget.compact)
                       Text('It records, you write here',
                           style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
@@ -793,7 +706,7 @@ class _PcHoverState extends State<_PcHover> {
         child: AnimatedScale(
           scale: _on && !widget.lift ? 1.08 : 1,
           duration: const Duration(milliseconds: 450),
-          curve: Curves.easeOutBack,
+          curve: OctoMotion.ease,
           child: AnimatedSlide(
             offset: Offset(_on && widget.lift ? 0.012 : 0, 0),
             duration: const Duration(milliseconds: 450),

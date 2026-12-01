@@ -47,7 +47,7 @@ class WizardPrimaryButton extends StatelessWidget {
                               : theme.textTheme.titleSmall)
                           ?.copyWith(
                             color: Colors.white,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                 ),
                 const SizedBox(width: CockpitSpacing.sm),

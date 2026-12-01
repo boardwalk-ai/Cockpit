@@ -491,7 +491,7 @@ class _PhoneTypewriterState extends State<_PhoneTypewriter> {
                         Text(hub._live.title ?? 'Typewriter',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
                         _SyncLabel(sync: _sync),
                       ],
                     ),
@@ -588,7 +588,7 @@ class _BlockRow extends StatelessWidget {
     final quote = b.type == 'quote' || b.type == 'transcriptExcerpt';
     final ai = b.origin == 'aiInsertedByStudent';
     final style = (heading ? theme.textTheme.titleLarge : theme.textTheme.bodyLarge)?.copyWith(
-      fontWeight: heading ? FontWeight.w700 : FontWeight.w400,
+      fontWeight: heading ? FontWeight.w600 : FontWeight.w400,
       height: 1.45,
       color: quote ? scheme.onSurfaceVariant : scheme.onSurface,
       decoration: b.type == 'checklist' && b.checked ? TextDecoration.lineThrough : null,
@@ -649,7 +649,7 @@ class _BlockRow extends StatelessWidget {
           padding: const EdgeInsets.only(top: 2, right: 8),
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 250),
-            transitionBuilder: (c, a) => ScaleTransition(scale: CurvedAnimation(parent: a, curve: Curves.easeOutBack), child: c),
+            transitionBuilder: (c, a) => ScaleTransition(scale: CurvedAnimation(parent: a, curve: OctoMotion.ease), child: c),
             child: Icon(
               b.checked ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
               key: ValueKey(b.checked),
@@ -718,7 +718,7 @@ class _BlockRow extends StatelessWidget {
             AnimatedScale(
               scale: b.important ? 1 : 0,
               duration: const Duration(milliseconds: 300),
-              curve: Curves.easeOutBack,
+              curve: OctoMotion.ease,
               child: Padding(
                 padding: const EdgeInsets.only(left: 6, top: 4),
                 child: Icon(Icons.star_rounded, size: 16, color: gold),
@@ -740,7 +740,7 @@ class _Tag extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
         decoration: BoxDecoration(color: color.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(99)),
-        child: Text(text, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w700)),
+        child: Text(text, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w600)),
       );
 }
 
@@ -837,7 +837,7 @@ class _TranscriptTicker extends StatelessWidget {
                     transitionBuilder: (c, a) => ClipRect(
                       child: SlideTransition(
                         position: Tween(begin: const Offset(0, 0.8), end: Offset.zero)
-                            .animate(CurvedAnimation(parent: a, curve: Curves.easeOutBack)),
+                            .animate(CurvedAnimation(parent: a, curve: OctoMotion.ease)),
                         child: FadeTransition(opacity: a, child: c),
                       ),
                     ),
@@ -1100,7 +1100,7 @@ class _RotatePromptState extends State<_RotatePrompt> with SingleTickerProviderS
                     const SizedBox(height: CockpitSpacing.xl),
                     Text('Turn your phone to draw',
                         textAlign: TextAlign.center,
-                        style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+                        style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w600)),
                     const SizedBox(height: CockpitSpacing.sm),
                     Text('Magic Pencil works sideways: more page, tools on both sides.',
                         textAlign: TextAlign.center,

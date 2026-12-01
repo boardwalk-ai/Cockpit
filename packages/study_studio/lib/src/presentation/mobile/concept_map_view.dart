@@ -179,7 +179,7 @@ class _ConceptMapViewState extends State<ConceptMapView>
     final tp = TextPainter(
       text: TextSpan(
         text: n.isStub ? '→ ${n.name}' : n.name,
-        style: const TextStyle(fontFamily: SmFonts.body, fontSize: 12.5),
+        style: const TextStyle(fontFamily: SmFonts.body, fontSize: 13),
       ),
       textDirection: TextDirection.ltr,
       maxLines: 1,
@@ -683,7 +683,7 @@ class _ConceptPainter extends CustomPainter {
         fontFamily: SmFonts.body,
         fontSize: 11,
         fontStyle: blank ? FontStyle.normal : FontStyle.italic,
-        fontWeight: blank ? FontWeight.w700 : FontWeight.w400,
+        fontWeight: blank ? FontWeight.w600 : FontWeight.w400,
         color: blank
             ? c.accentSoft
             : given == null
@@ -750,7 +750,7 @@ class _ConceptPainter extends CustomPainter {
         r.center,
         TextStyle(
           fontFamily: SmFonts.body,
-          fontSize: 12.5,
+          fontSize: 13,
           fontWeight: n.isStub ? FontWeight.w400 : FontWeight.w500,
           color: (n.isStub ? c.muted : c.text).withValues(alpha: alpha),
         ),
@@ -945,7 +945,7 @@ class _ConceptSheet extends StatelessWidget {
             concept.meaning,
             style: TextStyle(
               fontFamily: SmFonts.reading,
-              fontSize: 15.5,
+              fontSize: 16,
               height: 1.55,
               color: c.text.withValues(alpha: 0.92),
             ),
@@ -963,9 +963,9 @@ class _ConceptSheet extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'EXAMPLE',
+                  'Example',
                   style: t.section.copyWith(
-                    fontSize: 10.5,
+                    fontSize: 11,
                     color: dark
                         ? const Color(0xFF85B7EB)
                         : const Color(0xFF185FA5),
@@ -975,7 +975,7 @@ class _ConceptSheet extends StatelessWidget {
                 Text(
                   concept.example,
                   style: t.body.copyWith(
-                    fontSize: 13.5,
+                    fontSize: 14,
                     color: dark
                         ? const Color(0xFFD6E6F7)
                         : const Color(0xFF0C2F55),
@@ -1044,8 +1044,8 @@ class _ConceptSheet extends StatelessWidget {
                       'Lesson',
                       style: TextStyle(
                         fontFamily: SmFonts.heading,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
                         color: Colors.white,
                       ),
                     ),

@@ -224,10 +224,10 @@ class _MorphPillState extends State<_MorphPill> {
         child: AnimatedScale(
           scale: _down ? .95 : 1,
           duration: const Duration(milliseconds: 260),
-          curve: Curves.easeOutBack,
+          curve: OctoMotion.ease,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 320),
-            curve: Curves.easeOutBack,
+            curve: OctoMotion.ease,
             height: 44,
             padding: const EdgeInsets.symmetric(horizontal: 18),
             decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(_down ? 14 : 99)),
@@ -408,10 +408,10 @@ class _SubjectCardState extends State<_SubjectCard> {
         child: AnimatedScale(
           scale: _down ? .96 : 1,
           duration: const Duration(milliseconds: 280),
-          curve: Curves.easeOutBack,
+          curve: OctoMotion.ease,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 360),
-            curve: Curves.easeOutBack,
+            curve: OctoMotion.ease,
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(_down ? 32 : 24)),
             child: Stack(
@@ -581,7 +581,7 @@ class _DayDot extends StatelessWidget {
         },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 360),
-          curve: Curves.easeOutBack,
+          curve: OctoMotion.ease,
           margin: const EdgeInsets.symmetric(horizontal: 2),
           padding: const EdgeInsets.symmetric(vertical: 6),
           decoration: BoxDecoration(
@@ -591,7 +591,7 @@ class _DayDot extends StatelessWidget {
           child: Column(
             children: [
               Text(label, style: theme.textTheme.labelSmall?.copyWith(color: fg)),
-              Text('$date', style: theme.textTheme.labelLarge?.copyWith(color: fg, fontWeight: FontWeight.w700)),
+              Text('$date', style: theme.textTheme.labelLarge?.copyWith(color: fg, fontWeight: FontWeight.w600)),
               const SizedBox(height: 2),
               AnimatedOpacity(
                 opacity: busy ? 1 : 0,
@@ -683,7 +683,7 @@ class _DueRow extends ConsumerWidget {
                 duration: const Duration(milliseconds: 900),
                 curve: Curves.easeOutCubic,
                 builder: (_, v, _) => Text('${v.round()}',
-                    style: theme.textTheme.titleLarge?.copyWith(color: ink, fontWeight: FontWeight.w700)),
+                    style: theme.textTheme.titleLarge?.copyWith(color: ink, fontWeight: FontWeight.w600)),
               ),
               const SizedBox(width: 10),
               Expanded(

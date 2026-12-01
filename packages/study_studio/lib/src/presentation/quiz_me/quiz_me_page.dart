@@ -1203,7 +1203,7 @@ class _Feedback extends StatelessWidget {
               ),
               const SizedBox(width: CockpitSpacing.sm),
               Text(
-                correct ? 'Correct! 🎉' : 'Not quite',
+                correct ? 'Correct' : 'Not quite',
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w800,
                   color: accent,
@@ -1365,7 +1365,7 @@ class _AiInsight extends StatelessWidget {
           "We'll add extra practice on $topicTitle to your next review "
           'session.';
     } else {
-      message = 'Strong recall on $topicTitle. Keep the streak going!';
+      message = 'Strong recall on $topicTitle. Keep the streak going.';
     }
 
     return Container(

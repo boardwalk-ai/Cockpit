@@ -371,7 +371,7 @@ class _PageRail extends StatelessWidget {
                 Text('${i + 1}',
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: selected ? scheme.primary : scheme.onSurfaceVariant,
-                      fontWeight: selected ? FontWeight.w700 : null,
+                      fontWeight: selected ? FontWeight.w600 : null,
                     )),
               ],
             ),
@@ -986,7 +986,7 @@ class _SelectionChips extends StatelessWidget {
         chip(
           Text('18:32',
               style: theme.textTheme.labelSmall
-                  ?.copyWith(color: scheme.primary, fontWeight: FontWeight.w700)),
+                  ?.copyWith(color: scheme.primary, fontWeight: FontWeight.w600)),
           scheme.primary.withValues(alpha: 0.4),
         ),
         chip(
@@ -1307,7 +1307,7 @@ class _RecognitionPanelState extends State<_RecognitionPanel> {
                                   ? scheme.primary
                                   : scheme.onSurfaceVariant,
                               fontWeight: _tab == i
-                                  ? FontWeight.w700
+                                  ? FontWeight.w600
                                   : FontWeight.w500,
                             )),
                         const SizedBox(height: CockpitSpacing.xs),
@@ -1388,7 +1388,7 @@ class _RecognitionPanelState extends State<_RecognitionPanel> {
             TextSpan(
                 text: r.text,
                 style: theme.textTheme.bodyLarge
-                    ?.copyWith(fontWeight: FontWeight.w700)),
+                    ?.copyWith(fontWeight: FontWeight.w600)),
           ])),
           const SizedBox(height: CockpitSpacing.xs),
           Text('${(r.confidence * 100).round()}% confidence',
@@ -1960,7 +1960,7 @@ class _PageStripState extends State<_PageStrip> {
                                   '${ink.pageIndex + 1}',
                                   style: theme.textTheme.titleSmall?.copyWith(
                                     color: scheme.primary,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                                 Text(
@@ -2066,7 +2066,7 @@ class _StripThumb extends StatelessWidget {
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: const Duration(milliseconds: 520),
-      curve: Curves.easeOutBack,
+      curve: OctoMotion.ease,
       builder: (_, t, child) => Transform.scale(
         scale: 0.6 + 0.4 * t,
         child: Opacity(opacity: t.clamp(0.0, 1.0), child: child),
@@ -2085,7 +2085,7 @@ class _StripThumb extends StatelessWidget {
                 AnimatedScale(
                   scale: selected ? 1.05 : 1,
                   duration: const Duration(milliseconds: 320),
-                  curve: Curves.easeOutBack,
+                  curve: OctoMotion.ease,
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 320),
                     width: width,
@@ -2134,7 +2134,7 @@ class _StripThumb extends StatelessWidget {
                   '$number',
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: selected ? scheme.primary : scheme.onSurfaceVariant,
-                    fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                   ),
                 ),
               ],
@@ -2367,7 +2367,7 @@ class _RailButton extends StatelessWidget {
             onTap: onTap,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutBack,
+              curve: OctoMotion.ease,
               width: 42,
               height: 40,
               decoration: BoxDecoration(
@@ -2377,7 +2377,7 @@ class _RailButton extends StatelessWidget {
               child: AnimatedScale(
                 scale: selected ? 1.12 : 1,
                 duration: const Duration(milliseconds: 260),
-                curve: Curves.easeOutBack,
+                curve: OctoMotion.ease,
                 child: Icon(
                   icon,
                   size: 21,
@@ -2645,17 +2645,17 @@ class _NotesDrawer extends StatelessWidget {
                       children: [
                         const RotatedBox(
                           quarterTurns: 1,
-                          child: Text('Notes', style: TextStyle(color: Color(0xFF412402), fontWeight: FontWeight.w700, fontSize: 12)),
+                          child: Text('Notes', style: TextStyle(color: Color(0xFF412402), fontWeight: FontWeight.w600, fontSize: 12)),
                         ),
                         const SizedBox(height: 6),
                         AnimatedSwitcher(
                           duration: const Duration(milliseconds: 380),
-                          transitionBuilder: (c, a) => ScaleTransition(scale: CurvedAnimation(parent: a, curve: Curves.easeOutBack), child: c),
+                          transitionBuilder: (c, a) => ScaleTransition(scale: CurvedAnimation(parent: a, curve: OctoMotion.ease), child: c),
                           child: Container(
                             key: ValueKey(lines.length),
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                             decoration: BoxDecoration(color: const Color(0xFFE11D2E), borderRadius: BorderRadius.circular(99)),
-                            child: Text('${lines.length}', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
+                            child: Text('${lines.length}', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600)),
                           ),
                         ),
                       ],
@@ -2709,7 +2709,7 @@ class _NewPageSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('New page', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+            Text('New page', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
             const SizedBox(height: 2),
             Text('Write on paper, or on a photo or PDF.', style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
             const SizedBox(height: 12),

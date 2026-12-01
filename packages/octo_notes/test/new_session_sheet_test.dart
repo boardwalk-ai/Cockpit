@@ -58,18 +58,17 @@ void main() {
 
   testWidgets('phone: its own sheet, with the same content as the PC dialog', (tester) async {
     await _phone(tester);
-    await tester.tap(find.text('New Session'));
+    await tester.tap(find.text('New session'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
 
     expect(find.byType(NewSessionSheet), findsOneWidget);
     expect(find.byType(PcNewSession), findsNothing);
-    expect(find.text('New session'), findsOneWidget);
+    expect(find.descendant(of: find.byType(NewSessionSheet), matching: find.text('New session')), findsOneWidget);
     expect(find.text('Use last settings'), findsOneWidget);
-    expect(find.text('NOTEBOOK'), findsOneWidget);
+    expect(find.text('Notebook'), findsNWidgets(2), reason: 'the heading and the + Notebook chip');
     expect(find.text('Loose pages'), findsOneWidget);
-    expect(find.text('Notebook'), findsOneWidget, reason: 'the + Notebook chip');
-    expect(find.text('RECORD ON'), findsOneWidget);
+    expect(find.text('Record on'), findsOneWidget);
     expect(find.text('This phone'), findsOneWidget);
     expect(find.text('Another phone'), findsOneWidget);
     // The title is filled in from the notebook and the time.
@@ -108,7 +107,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(_app());
     await tester.pump(const Duration(seconds: 1));
-    await tester.tap(find.text('New Session').first);
+    await tester.tap(find.text('New session').first);
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
@@ -123,7 +122,7 @@ void main() {
     expect(find.text('Primary Workspace'), findsNothing);
     expect(find.textContaining('Live transcription'), findsNothing);
     // Title and notebook on the left, where it records on the right.
-    expect(tester.getCenter(find.text('NOTEBOOK')).dx, lessThan(tester.getCenter(find.text('RECORD ON')).dx));
+    expect(tester.getCenter(find.text('Notebook').first).dx, lessThan(tester.getCenter(find.text('Record on')).dx));
 
     await tester.tap(find.text('My phone'));
     await tester.pump();

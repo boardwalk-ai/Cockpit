@@ -537,7 +537,7 @@ class _WizardAnalysisPageState extends State<WizardAnalysisPage> {
           children: [
             _OutlineMode(
               icon: Icons.add_rounded,
-              label: 'Build My Way',
+              label: 'Build my way',
               selected: _mode == 'build',
               onTap: _lilyLoading
                   ? null
@@ -547,17 +547,17 @@ class _WizardAnalysisPageState extends State<WizardAnalysisPage> {
             ),
             const SizedBox(width: CockpitSpacing.sm),
             _OutlineMode(
-              icon: Icons.auto_awesome_rounded,
+              icon: Icons.format_list_bulleted_rounded,
               label: _lilyLoading && _mode == null
                   ? 'Generating…'
-                  : 'Auto Outline',
+                  : 'Auto outline',
               selected: false,
               onTap: _lilyLoading ? null : () => _runLily(mode: LilyMode.auto),
             ),
             const SizedBox(width: CockpitSpacing.sm),
             _OutlineMode(
               icon: Icons.notes_rounded,
-              label: 'One Paragraph',
+              label: 'One paragraph',
               selected: _mode == 'single',
               onTap: _lilyLoading
                   ? null
@@ -573,8 +573,8 @@ class _WizardAnalysisPageState extends State<WizardAnalysisPage> {
             'WHICH PARAGRAPH?',
             style: theme.textTheme.labelSmall?.copyWith(
               color: scheme.onSurfaceVariant,
-              letterSpacing: 1.4,
-              fontWeight: FontWeight.w700,
+              letterSpacing: 0,
+              fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: CockpitSpacing.sm),
@@ -841,9 +841,9 @@ class _WizardOutlineCard extends StatelessWidget {
                     outline.type.toUpperCase(),
                     style: TextStyle(
                       color: hue,
-                      fontSize: 9.5,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.6,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0,
                     ),
                   ),
                 ),
@@ -864,7 +864,7 @@ class _WizardOutlineCard extends StatelessWidget {
               Text(
                 outline.title,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],

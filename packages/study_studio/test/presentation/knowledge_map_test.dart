@@ -93,7 +93,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('⚠ WEAK FOUNDATION'), findsOne);
+    expect(find.text('Weak foundation'), findsOne);
     expect(
       find.textContaining('3 topics build on it', findRichText: true),
       findsOne,
@@ -112,8 +112,8 @@ void main() {
 
     tester.semantics.tap(find.semantics.byLabel(RegExp(r'^IP addressing')));
     await tester.pumpAndSettle();
-    expect(find.text('BUILDS ON'), findsOne);
-    expect(find.text('LEADS TO'), findsOne);
+    expect(find.text('Builds on'), findsOne);
+    expect(find.text('Leads to'), findsOne);
     expect(find.text('Subnetting'), findsOne);
     await tester.tap(find.text('Start lesson'));
     await tester.pumpAndSettle();

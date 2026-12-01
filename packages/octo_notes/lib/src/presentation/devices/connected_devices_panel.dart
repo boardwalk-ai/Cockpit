@@ -144,7 +144,7 @@ class _Header extends StatelessWidget {
           Expanded(
             child: Text('Connected Devices & Sync',
                 style: theme.textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w700)),
+                    ?.copyWith(fontWeight: FontWeight.w600)),
           ),
           IconButton(
             tooltip: 'Close',
@@ -174,7 +174,7 @@ class _SyncSummary extends StatelessWidget {
             Text('All devices synced',
                 style: theme.textTheme.titleSmall?.copyWith(
                   color: CockpitColors.brand.success,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 )),
           ],
         ),

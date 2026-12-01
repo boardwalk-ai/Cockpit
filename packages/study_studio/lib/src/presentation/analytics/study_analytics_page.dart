@@ -431,7 +431,7 @@ class _OverallMasteryCard extends StatelessWidget {
                       const SizedBox(width: CockpitSpacing.xs),
                       Expanded(
                         child: Text(
-                          "You're progressing faster\nthan your previous pace!",
+                          "You're progressing faster\nthan your previous pace",
                           style: theme.textTheme.labelSmall?.copyWith(
                             fontSize: 11,
                             height: 1.2,
@@ -1081,7 +1081,7 @@ class _ReadinessCard extends StatelessWidget {
               const SizedBox(width: CockpitSpacing.xs),
               Expanded(
                 child: Text(
-                  "You're right on track to ace your exam!",
+                  "You're on track for your exam",
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

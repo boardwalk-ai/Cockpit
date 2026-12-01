@@ -1,6 +1,6 @@
-import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
+import 'package:cockpit_ui/cockpit_ui.dart' show OctoMotion, OctoRed;
 import 'package:flutter/material.dart';
 
 import 'mobile_motion.dart';
@@ -52,15 +52,8 @@ class _GwComposerState extends State<GwComposer> with TickerProviderStateMixin {
     duration: const Duration(milliseconds: 320),
   );
 
-  /// Rotates the light around the border while focused.
-  late final AnimationController _spin = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 5),
-  );
-
   static const _outerRadius = BorderRadius.all(Radius.circular(30));
   static const _innerRadius = BorderRadius.all(Radius.circular(28.6));
-  static const _ember = Color(0xFFFF8A5C);
 
   @override
   void initState() {
@@ -71,11 +64,8 @@ class _GwComposerState extends State<GwComposer> with TickerProviderStateMixin {
   void _onFocusChanged() {
     if (_focus.hasFocus) {
       _lit.forward();
-      if (!MediaQuery.disableAnimationsOf(context)) _spin.repeat();
     } else {
-      _lit.reverse().whenComplete(() {
-        if (mounted && !_focus.hasFocus) _spin.stop();
-      });
+      _lit.reverse();
     }
   }
 
@@ -85,7 +75,6 @@ class _GwComposerState extends State<GwComposer> with TickerProviderStateMixin {
       ..removeListener(_onFocusChanged)
       ..dispose();
     _lit.dispose();
-    _spin.dispose();
     super.dispose();
   }
 
@@ -96,36 +85,14 @@ class _GwComposerState extends State<GwComposer> with TickerProviderStateMixin {
         constraints: const BoxConstraints(maxWidth: 640),
         margin: const EdgeInsets.fromLTRB(12, 0, 12, 10),
         child: AnimatedBuilder(
-          animation: Listenable.merge([_lit, _spin]),
+          animation: _lit,
           builder: (context, child) {
             final lit = Curves.easeOutCubic.transform(_lit.value);
-            Color glow(Color color) => Color.lerp(GwColors.border, color, lit)!;
-
+            // The hairline brightens a step on focus; no light, no glow.
             return DecoratedBox(
               decoration: BoxDecoration(
                 borderRadius: _outerRadius,
-                gradient: SweepGradient(
-                  transform: GradientRotation(_spin.value * 2 * math.pi),
-                  colors: [
-                    glow(GwColors.accent),
-                    GwColors.border,
-                    glow(_ember),
-                    GwColors.border,
-                    glow(GwColors.accent),
-                  ],
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: GwColors.accent.withValues(alpha: 0.20 * lit),
-                    blurRadius: 30,
-                    spreadRadius: 1,
-                  ),
-                  const BoxShadow(
-                    color: Color(0x55000000),
-                    blurRadius: 24,
-                    offset: Offset(0, 10),
-                  ),
-                ],
+                color: Color.lerp(GwColors.border, GwColors.hint, lit),
               ),
               child: Padding(padding: const EdgeInsets.all(1.4), child: child),
             );
@@ -312,25 +279,12 @@ class _SendButton extends StatelessWidget {
         height: kGwButton,
         padding: EdgeInsets.symmetric(horizontal: ready ? 16 : 12),
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: stopping
-                ? const [Colors.white, Color(0xFFE9E9EA)]
-                : ready
-                ? const [Color(0xFFFF4A4F), Color(0xFFE8202A)]
-                : const [Color(0xFF34363A), Color(0xFF2C2E31)],
-          ),
+          color: stopping
+              ? Colors.white
+              : ready
+              ? OctoRed.fill
+              : GwColors.chip,
           borderRadius: BorderRadius.circular(999),
-          boxShadow: [
-            BoxShadow(
-              color: stopping
-                  ? const Color(0x33FFFFFF)
-                  : GwColors.accent.withValues(alpha: ready ? 0.42 : 0),
-              blurRadius: stopping ? 14 : 22,
-              spreadRadius: 1,
-            ),
-          ],
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -348,7 +302,7 @@ class _SendButton extends StatelessWidget {
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 13,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     )
@@ -376,7 +330,7 @@ class _SendButton extends StatelessWidget {
                     : AnimatedRotation(
                         key: const ValueKey('arrow'),
                         duration: _duration,
-                        curve: Curves.easeOutBack,
+                        curve: OctoMotion.ease,
                         // Arrow points up while idle and swings right when ready.
                         turns: ready ? 0 : -0.25,
                         child: Icon(

@@ -460,7 +460,7 @@ class _TopBar extends StatelessWidget {
           children: [
             Text(title,
                 style: theme.textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w700)),
+                    ?.copyWith(fontWeight: FontWeight.w600)),
           ],
         ),
         const Spacer(),
@@ -507,7 +507,7 @@ class _TranscriptionStrip extends StatelessWidget {
               const SizedBox(width: CockpitSpacing.md),
               Text('Live Transcription',
                   style: theme.textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w700)),
+                      ?.copyWith(fontWeight: FontWeight.w600)),
               const Spacer(),
               _OnOffToggle(on: on, onChanged: onChanged),
             ],
@@ -769,7 +769,7 @@ class _WorkspaceCardState extends State<_WorkspaceCard> {
                   const Spacer(),
                   Text(widget.title,
                       style: theme.textTheme.headlineSmall
-                          ?.copyWith(fontWeight: FontWeight.w700)),
+                          ?.copyWith(fontWeight: FontWeight.w600)),
                   const SizedBox(height: CockpitSpacing.xs),
                   Text(widget.subtitle,
                       style: theme.textTheme.bodyMedium
@@ -809,7 +809,7 @@ class _EditorHeader extends StatelessWidget {
       children: [
         Text(title,
             style: theme.textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w700)),
+                ?.copyWith(fontWeight: FontWeight.w600)),
         const Spacer(),
         IconButton(
           tooltip: 'Close',

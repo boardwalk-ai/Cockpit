@@ -544,7 +544,7 @@ class _NotesEditorPageState extends ConsumerState<NotesEditorPage> {
               onChanged: (_) => _touch(),
               maxLines: null,
               textCapitalization: TextCapitalization.sentences,
-              style: t.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+              style: t.headlineSmall?.copyWith(fontWeight: FontWeight.w600),
               decoration: const InputDecoration(border: InputBorder.none, hintText: 'Title', isCollapsed: true, contentPadding: EdgeInsets.symmetric(vertical: CockpitSpacing.md)),
             ),
           ]);
@@ -593,9 +593,9 @@ class _NotesEditorPageState extends ConsumerState<NotesEditorPage> {
     final t = Theme.of(context).textTheme;
     final ctl = _ctl[b.id]!;
     final style = switch (b.type) {
-      'h1' => t.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
-      'h2' => t.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-      'h3' => t.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+      'h1' => t.headlineSmall?.copyWith(fontWeight: FontWeight.w600),
+      'h2' => t.titleLarge?.copyWith(fontWeight: FontWeight.w600),
+      'h3' => t.titleMedium?.copyWith(fontWeight: FontWeight.w600),
       'formula' => t.bodyLarge,
       'quote' => t.bodyLarge?.copyWith(fontStyle: FontStyle.italic, color: c.onSurfaceVariant),
       _ => t.bodyLarge?.copyWith(height: 1.5),
@@ -734,7 +734,7 @@ class _NotesEditorPageState extends ConsumerState<NotesEditorPage> {
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Wrap(children: [
-                  type('Title', 'h1', style: const TextStyle(fontWeight: FontWeight.w700)),
+                  type('Title', 'h1', style: const TextStyle(fontWeight: FontWeight.w600)),
                   type('Heading', 'h2', style: const TextStyle(fontWeight: FontWeight.w600)),
                   type('Subheading', 'h3'),
                   type('Body', 'paragraph'),
@@ -742,7 +742,7 @@ class _NotesEditorPageState extends ConsumerState<NotesEditorPage> {
                 ]),
                 const SizedBox(height: 4),
                 Row(children: [
-                  toggle(MarkStyle.bold, const Text('B', style: TextStyle(fontWeight: FontWeight.w800)), 'Bold'),
+                  toggle(MarkStyle.bold, const Text('B', style: TextStyle(fontWeight: FontWeight.w600)), 'Bold'),
                   toggle(MarkStyle.italic, const Text('I', style: TextStyle(fontStyle: FontStyle.italic)), 'Italic'),
                   toggle(MarkStyle.underline, const Text('U', style: TextStyle(decoration: TextDecoration.underline)), 'Underline'),
                   toggle(MarkStyle.strike, const Text('S', style: TextStyle(decoration: TextDecoration.lineThrough)), 'Strikethrough'),
@@ -822,7 +822,7 @@ class _Toolbar extends StatelessWidget {
         child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: CockpitSpacing.xs),
         child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
-          b('Text styles', const Text('Aa', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)), onAa),
+          b('Text styles', const Text('Aa', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)), onAa),
           b('Checklist', const Icon(Icons.checklist_rounded), onChecklist),
           b('List', const Icon(Icons.format_list_bulleted_rounded), onList),
           b('Picture', const Icon(Icons.photo_camera_outlined), onPicture),

@@ -42,7 +42,7 @@ class OctoThemeSwitcher extends ConsumerWidget {
   }
 }
 
-/// A small, muted, letter-spaced section label (the docs-style "eyebrow").
+/// A small, muted section label, in sentence case.
 class Eyebrow extends StatelessWidget {
   const Eyebrow(this.text, {super.key});
   final String text;
@@ -51,10 +51,10 @@ class Eyebrow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Text(
-      text.toUpperCase(),
+      text,
       style: theme.textTheme.labelSmall?.copyWith(
         color: theme.colorScheme.onSurfaceVariant,
-        letterSpacing: 1.0,
+        letterSpacing: 0,
         fontWeight: FontWeight.w600,
       ),
     );
@@ -178,8 +178,8 @@ class LiveDot extends StatelessWidget {
           Text(label,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
                     color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.5,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0,
                   )),
         ],
       ),

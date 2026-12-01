@@ -23,7 +23,6 @@ import '../new_session/new_session_dialog.dart';
 import '../new_session/new_session_sheet.dart';
 import '../notebooks/notebooks_page.dart';
 import '../widgets/octo_widgets.dart';
-import 'header_glow.dart';
 
 part 'pc_home.dart';
 part 'phone_home.dart';
@@ -132,7 +131,7 @@ class OctoNotesHomePage extends StatelessWidget {
   }
 }
 
-/// The phone layout's header glow; the desktop page stays as it is.
+/// Was the phone header glow; the page is a plain surface now.
 class _MobileGlow extends StatelessWidget {
   const _MobileGlow({required this.on, required this.child});
 
@@ -140,7 +139,7 @@ class _MobileGlow extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => on ? HeaderGlow(child: child) : child;
+  Widget build(BuildContext context) => child;
 }
 
 // ---------------------------------------------------------------------------
@@ -202,8 +201,7 @@ class _AccountPill extends ConsumerWidget {
           ],
           // The phone opens the app's settings, as Study Studio does.
           if (ring)
-            _SpinRing(
-              child: Semantics(
+            Semantics(
                 button: true,
                 label: 'Profile and settings',
                 child: GestureDetector(
@@ -213,8 +211,7 @@ class _AccountPill extends ConsumerWidget {
                   },
                   child: _Avatar(account: account, menu: false),
                 ),
-              ),
-            )
+              )
           else
             _Avatar(account: account),
         ],
@@ -293,7 +290,7 @@ class _GoogleMark extends StatelessWidget {
       shaderCallback: (r) => const SweepGradient(
         colors: [Color(0xFF4285F4), Color(0xFF34A853), Color(0xFFFBBC05), Color(0xFFEA4335), Color(0xFF4285F4)],
       ).createShader(r),
-      child: const Text('G', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Colors.white)),
+      child: const Text('G', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white)),
     );
   }
 }

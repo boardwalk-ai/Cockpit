@@ -197,7 +197,7 @@ class _ViewTabs extends StatelessWidget {
               Text(label,
                   style: theme.textTheme.labelLarge?.copyWith(
                     color: sel ? scheme.primary : scheme.onSurfaceVariant,
-                    fontWeight: sel ? FontWeight.w700 : FontWeight.w500,
+                    fontWeight: sel ? FontWeight.w600 : FontWeight.w500,
                   )),
               const SizedBox(height: CockpitSpacing.xs),
               Container(

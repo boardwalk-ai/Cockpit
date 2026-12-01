@@ -72,7 +72,7 @@ class EditorFields {
     hint: kind.placeholder,
     align: align,
     style: baseStyle.copyWith(
-      fontWeight: bold ? FontWeight.bold : FontWeight.normal,
+      fontWeight: bold ? FontWeight.w600 : FontWeight.normal,
     ),
   );
 
@@ -235,7 +235,7 @@ extension _Paper on FormatSpec {
           meta.heading,
           textAlign: TextAlign.center,
           style: f.baseStyle.copyWith(
-            fontWeight: meta.bold ? FontWeight.bold : FontWeight.normal,
+            fontWeight: meta.bold ? FontWeight.w600 : FontWeight.normal,
           ),
         ),
         if (lines.isEmpty)
@@ -335,7 +335,7 @@ class ApaSpec extends FormatSpec {
               f.title,
               hint: 'Untitled Paper',
               align: TextAlign.center,
-              style: f.baseStyle.copyWith(fontWeight: FontWeight.bold),
+              style: f.baseStyle.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 32),
             f.field(DocFieldKind.studentName),
@@ -356,7 +356,7 @@ class ApaSpec extends FormatSpec {
               Text(
                 'Abstract',
                 textAlign: TextAlign.center,
-                style: f.baseStyle.copyWith(fontWeight: FontWeight.bold),
+                style: f.baseStyle.copyWith(fontWeight: FontWeight.w600),
               ),
               f.editable(
                 f.abstractText,
@@ -397,7 +397,7 @@ class ApaSpec extends FormatSpec {
             Text(
               titleText,
               textAlign: TextAlign.center,
-              style: f.baseStyle.copyWith(fontWeight: FontWeight.bold),
+              style: f.baseStyle.copyWith(fontWeight: FontWeight.w600),
             ),
             body,
           ],
@@ -527,7 +527,7 @@ class IeeeSpec extends FormatSpec {
               f.title,
               hint: 'Untitled Paper',
               align: TextAlign.center,
-              style: f.baseStyle.copyWith(fontWeight: FontWeight.bold),
+              style: f.baseStyle.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             f.field(DocFieldKind.studentName),
@@ -577,7 +577,7 @@ class HarvardSpec extends FormatSpec {
               f.title,
               hint: 'Untitled Paper',
               align: TextAlign.center,
-              style: f.baseStyle.copyWith(fontWeight: FontWeight.bold),
+              style: f.baseStyle.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 16),
             f.field(DocFieldKind.studentName),
@@ -596,7 +596,7 @@ class HarvardSpec extends FormatSpec {
             Text(
               titleText,
               textAlign: TextAlign.center,
-              style: f.baseStyle.copyWith(fontWeight: FontWeight.bold),
+              style: f.baseStyle.copyWith(fontWeight: FontWeight.w600),
             ),
             body,
           ],

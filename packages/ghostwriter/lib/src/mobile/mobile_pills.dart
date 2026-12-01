@@ -122,16 +122,7 @@ class _Pill extends StatelessWidget {
       pressedScale: 0.92,
       onTap: onTap,
       child: DecoratedBox(
-        decoration: const BoxDecoration(
-          borderRadius: radius,
-          boxShadow: [
-            BoxShadow(
-              color: Color(0x40000000),
-              blurRadius: 16,
-              offset: Offset(0, 6),
-            ),
-          ],
-        ),
+        decoration: const BoxDecoration(borderRadius: radius),
         child: ClipRRect(
           borderRadius: radius,
           child: BackdropFilter(
@@ -164,7 +155,7 @@ class _Pill extends StatelessWidget {
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 11,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   if (live) ...[const SizedBox(width: 8), const _LiveDot()],
@@ -178,57 +169,20 @@ class _Pill extends StatelessWidget {
   }
 }
 
-/// A small red dot that pulses while the essay is being written.
-class _LiveDot extends StatefulWidget {
+/// The small red "now" dot while the essay is being written. Still.
+class _LiveDot extends StatelessWidget {
   const _LiveDot();
-
-  @override
-  State<_LiveDot> createState() => _LiveDotState();
-}
-
-class _LiveDotState extends State<_LiveDot>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _pulse = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 900),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _pulse.value = 1;
-    } else if (!_pulse.isAnimating) {
-      _pulse.repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _pulse.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       label: 'Writing now',
-      child: AnimatedBuilder(
-        animation: _pulse,
-        builder: (context, _) => Container(
-          width: 7,
-          height: 7,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: GwColors.accent,
-            boxShadow: [
-              BoxShadow(
-                color: GwColors.accent.withValues(alpha: 0.7 * _pulse.value),
-                blurRadius: 8 * _pulse.value,
-                spreadRadius: 1.5 * _pulse.value,
-              ),
-            ],
-          ),
+      child: Container(
+        width: 7,
+        height: 7,
+        decoration: const BoxDecoration(
+          shape: BoxShape.circle,
+          color: GwColors.accent,
         ),
       ),
     );

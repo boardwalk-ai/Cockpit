@@ -112,10 +112,10 @@ class _StudioReadyMobileState extends State<StudioReadyMobile>
     var i = 3;
     Widget appear(Widget child) => SmAppear(index: i++, child: child);
     final counts = [
-      (s.topics.length, 'TOPICS'),
-      (s.flashcardCount, 'CARDS'),
-      (s.quizCount, 'QUESTIONS'),
-      (s.scenarioCount, 'CASES'),
+      (s.topics.length, 'Topics'),
+      (s.flashcardCount, 'Cards'),
+      (s.quizCount, 'Questions'),
+      (s.scenarioCount, 'Cases'),
     ];
 
     return Scaffold(
@@ -158,14 +158,14 @@ class _StudioReadyMobileState extends State<StudioReadyMobile>
                         fontSize: 30,
                         height: 1.05,
                         letterSpacing: -1,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         color: c.text,
                       ),
                     ),
                   ),
                   if (how.isNotEmpty) ...[
                     const SizedBox(height: 8),
-                    appear(Text(how, style: t.small.copyWith(fontSize: 12.5))),
+                    appear(Text(how, style: t.small.copyWith(fontSize: 13))),
                   ],
                   const SizedBox(height: 26),
                   appear(
@@ -189,7 +189,7 @@ class _StudioReadyMobileState extends State<StudioReadyMobile>
                         alignment: Alignment.centerLeft,
                         child: Text(
                           'FIRST UP',
-                          style: t.section.copyWith(fontSize: 10.5),
+                          style: t.section.copyWith(fontSize: 11),
                         ),
                       ),
                     ),
@@ -212,20 +212,14 @@ class _StudioReadyMobileState extends State<StudioReadyMobile>
                           decoration: BoxDecoration(
                             color: c.accent,
                             borderRadius: BorderRadius.circular(999),
-                            boxShadow: [
-                              BoxShadow(
-                                color: c.accent.withValues(alpha: 0.32),
-                                blurRadius: 22,
-                                offset: const Offset(0, 8),
-                              ),
-                            ],
+                            // No glow: depth comes from the surface.
                           ),
                           child: const Text(
                             'Start the first lesson',
                             style: TextStyle(
                               fontFamily: SmFonts.heading,
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w800,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
                               color: Colors.white,
                             ),
                           ),
@@ -247,7 +241,7 @@ class _StudioReadyMobileState extends State<StudioReadyMobile>
                               : 'Look around first',
                           style: TextStyle(
                             fontFamily: SmFonts.heading,
-                            fontSize: 13.5,
+                            fontSize: 14,
                             fontWeight: FontWeight.w600,
                             color: c.muted,
                           ),
@@ -335,17 +329,17 @@ class _Stamp extends StatelessWidget {
                         fontSize: 34,
                         height: 1,
                         letterSpacing: -1.2,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         color: text,
                       ),
                     ),
                     Text(
-                      count == 1 ? 'LESSON' : 'LESSONS',
+                      count == 1 ? 'Lesson' : 'Lessons',
                       style: TextStyle(
                         fontFamily: SmFonts.heading,
-                        fontSize: 8.5,
-                        letterSpacing: 1.6,
-                        fontWeight: FontWeight.w800,
+                        fontSize: 9,
+                        letterSpacing: 0,
+                        fontWeight: FontWeight.w600,
                         color: text,
                       ),
                     ),
@@ -381,8 +375,8 @@ class _StampPainter extends CustomPainter {
     final textR = r - 14;
     final style = TextStyle(
       fontFamily: SmFonts.heading,
-      fontSize: 9.5,
-      fontWeight: FontWeight.w800,
+      fontSize: 10,
+      fontWeight: FontWeight.w600,
       letterSpacing: 0,
       color: ink,
     );
@@ -437,13 +431,13 @@ class _Count extends StatelessWidget {
               fontSize: 26,
               height: 1.1,
               letterSpacing: -0.8,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
               color: c.text,
             ),
           ),
         ),
         const SizedBox(height: 2),
-        FittedBox(child: Text(label, style: t.section.copyWith(fontSize: 8.5))),
+        FittedBox(child: Text(label, style: t.section.copyWith(fontSize: 9))),
       ],
     );
   }
@@ -486,7 +480,7 @@ class _FirstUp extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: SmFonts.heading,
                   fontSize: 10,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                   color: c.muted,
                 ),
               ),

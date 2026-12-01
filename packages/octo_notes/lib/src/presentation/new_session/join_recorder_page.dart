@@ -263,7 +263,7 @@ class _JoinRecorderPageState extends ConsumerState<JoinRecorderPage> {
                 ? 'This pairing ${p.status == 'cancelled' ? 'was cancelled' : 'expired'}'
                 : 'Paired with ${p.receiverName ?? 'your other device'}',
             textAlign: TextAlign.center,
-            style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+            style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: CockpitSpacing.sm),
           Text(
@@ -373,7 +373,7 @@ class _ScannerState extends State<_Scanner> with SingleTickerProviderStateMixin 
               children: [
                 AnimatedPositioned(
                   duration: const Duration(milliseconds: 500),
-                  curve: Curves.easeOutBack,
+                  curve: OctoMotion.ease,
                   left: (c.maxWidth - side) / 2,
                   top: (c.maxHeight - side) / 2,
                   width: side,

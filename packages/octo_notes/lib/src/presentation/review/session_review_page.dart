@@ -123,14 +123,14 @@ class _ReviewHeader extends StatelessWidget {
           const SizedBox(width: CockpitSpacing.xs),
           Text('Session Review & Finalize',
               style: theme.textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w700)),
+                  ?.copyWith(fontWeight: FontWeight.w600)),
           const Spacer(),
           if (!compact)
             Column(
               children: [
                 Text(c.sessionTitle,
                     style: theme.textTheme.titleSmall
-                        ?.copyWith(fontWeight: FontWeight.w700)),
+                        ?.copyWith(fontWeight: FontWeight.w600)),
                 Text('${c.course} • ${c.week} • ${c.duration}',
                     style: theme.textTheme.bodySmall
                         ?.copyWith(color: scheme.onSurfaceVariant)),
@@ -385,7 +385,7 @@ class _LayerRow extends StatelessWidget {
             Expanded(
               child: Text('$number. ${layer.label}',
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: open ? FontWeight.w700 : FontWeight.w500,
+                    fontWeight: open ? FontWeight.w600 : FontWeight.w500,
                     color: open ? scheme.primary : scheme.onSurface,
                   ),
                   overflow: TextOverflow.ellipsis),
@@ -432,7 +432,7 @@ class _StatusIndicator extends StatelessWidget {
           child: Text('$count',
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
                     color: CockpitColors.brand.warning,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   )),
         );
     }
@@ -586,7 +586,7 @@ class _LayerColumn extends StatelessWidget {
                 children: [
                   Text(title,
                       style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         color:
                             isRightColumn ? scheme.primary : scheme.onSurface,
                       )),
@@ -688,7 +688,7 @@ class _BlockView extends StatelessWidget {
           children: [
             Text(b.text,
                 style: theme.textTheme.headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.w700)),
+                    ?.copyWith(fontWeight: FontWeight.w600)),
             const SizedBox(height: 4),
             Container(width: 54, height: 3, color: scheme.primary),
           ],
@@ -713,7 +713,7 @@ class _BlockView extends StatelessWidget {
             Expanded(
               child: Text(b.text,
                   style: theme.textTheme.titleSmall
-                      ?.copyWith(fontWeight: FontWeight.w700, color: color)),
+                      ?.copyWith(fontWeight: FontWeight.w600, color: color)),
             ),
           ],
         ),
@@ -725,7 +725,7 @@ class _BlockView extends StatelessWidget {
         padding: const EdgeInsets.only(top: CockpitSpacing.md, bottom: 2),
         child: Text(b.text,
             style: theme.textTheme.titleSmall
-                ?.copyWith(fontWeight: FontWeight.w700)),
+                ?.copyWith(fontWeight: FontWeight.w600)),
       );
     }
 
@@ -911,11 +911,11 @@ class _CardBlock extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label.toUpperCase(),
+                Text(label,
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: tint,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.0,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0,
                     )),
                 const SizedBox(height: CockpitSpacing.xs),
                 b.diagram
@@ -966,7 +966,7 @@ class _InkDiagram extends StatelessWidget {
             child: Text(text,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w600,
-                  letterSpacing: 0.5,
+                  letterSpacing: 0,
                 )),
           ),
         ),
@@ -1100,7 +1100,7 @@ class _RightPanel extends StatelessWidget {
         children: [
           Text('Review Checklist',
               style: theme.textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w700)),
+                  ?.copyWith(fontWeight: FontWeight.w600)),
           const SizedBox(height: CockpitSpacing.xs),
           Text('${c.checklistDone} of ${c.checklistTotal} complete',
               style: theme.textTheme.bodySmall
@@ -1196,7 +1196,7 @@ class _SaveDestination extends StatelessWidget {
             children: [
               Text('Save to The Shelf',
                   style: theme.textTheme.titleSmall
-                      ?.copyWith(fontWeight: FontWeight.w700)),
+                      ?.copyWith(fontWeight: FontWeight.w600)),
               const SizedBox(height: 2),
               Text(controller.deckPathLabel,
                   style: theme.textTheme.bodySmall
@@ -1233,7 +1233,7 @@ class _OriginalsPreserved extends StatelessWidget {
             children: [
               Text('Originals Preserved',
                   style: theme.textTheme.titleSmall
-                      ?.copyWith(fontWeight: FontWeight.w700, color: green)),
+                      ?.copyWith(fontWeight: FontWeight.w600, color: green)),
               const SizedBox(height: 2),
               Text('Audio, transcript, notes and ink remain accessible.',
                   style: theme.textTheme.bodySmall
@@ -1346,7 +1346,7 @@ void _showFinalPreview(BuildContext context, ReviewController c) {
                     const SizedBox(width: CockpitSpacing.sm),
                     Text('Final Notes preview',
                         style: theme.textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w700)),
+                            ?.copyWith(fontWeight: FontWeight.w600)),
                     const Spacer(),
                     IconButton(
                       icon: const Icon(Icons.close_rounded),
@@ -1394,14 +1394,14 @@ class _PreviewLine extends StatelessWidget {
       case ReviewBlockKind.h1:
         return Text(b.text,
             style: theme.textTheme.headlineSmall
-                ?.copyWith(fontWeight: FontWeight.w700));
+                ?.copyWith(fontWeight: FontWeight.w600));
       case ReviewBlockKind.section:
       case ReviewBlockKind.heading:
         return Padding(
           padding: const EdgeInsets.only(top: CockpitSpacing.sm),
           child: Text(b.text,
               style: theme.textTheme.titleSmall
-                  ?.copyWith(fontWeight: FontWeight.w700)),
+                  ?.copyWith(fontWeight: FontWeight.w600)),
         );
       case ReviewBlockKind.bullet:
         return Text('•  ${b.text}', style: theme.textTheme.bodyLarge);

@@ -1049,7 +1049,7 @@ class _StrongestSkillsCard extends StatelessWidget {
           const SizedBox(height: CockpitSpacing.md),
           if (topics.isEmpty)
             Text(
-              'No topics above 80% yet — keep going!',
+              'No topics above 80% yet',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -1114,7 +1114,7 @@ class _NeedsPracticeCard extends StatelessWidget {
           const SizedBox(height: CockpitSpacing.md),
           if (topics.isEmpty)
             Text(
-              'Nothing weak right now. Great work!',
+              'Nothing weak right now',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: scheme.onSurfaceVariant,
               ),

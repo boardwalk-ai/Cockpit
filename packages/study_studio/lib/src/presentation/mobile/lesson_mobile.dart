@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cockpit_ui/cockpit_ui.dart' show OctoGraphite, OctoRed;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -17,26 +18,25 @@ class _Ink {
 
   final bool dark;
 
-  Color get keyBg => dark ? const Color(0xFF2A1416) : const Color(0xFFFDECEC);
-  Color get keyLabel =>
-      dark ? const Color(0xFFFF6B70) : const Color(0xFFC81E2B);
-  Color get keyText => dark ? const Color(0xFFFFE3E4) : const Color(0xFF5C0D12);
+  // One quiet surface for every block; the key sentence's label is the
+  // lesson's only red (the teacher's pen), the rest reads in the ramp.
+  Color get _surface => dark ? OctoGraphite.darkRaised : OctoGraphite.lightRaised;
+  Color get _label => dark ? OctoGraphite.darkTextSecondary : OctoGraphite.lightTextSecondary;
+  Color get _text => dark ? OctoGraphite.darkText : OctoGraphite.lightText;
 
-  Color get exampleBg =>
-      dark ? const Color(0xFF14202E) : const Color(0xFFEAF2FB);
-  Color get exampleLabel =>
-      dark ? const Color(0xFF85B7EB) : const Color(0xFF185FA5);
-  Color get exampleText =>
-      dark ? const Color(0xFFD6E6F7) : const Color(0xFF0C2F55);
+  Color get keyBg => _surface;
+  Color get keyLabel => dark ? OctoRed.inkDark : OctoRed.inkLight;
+  Color get keyText => _text;
 
-  Color get hookBg => dark ? const Color(0xFF2B2312) : const Color(0xFFFFF4D6);
-  Color get hookLabel =>
-      dark ? const Color(0xFFF5C04A) : const Color(0xFF8A5A00);
-  Color get hookText =>
-      dark ? const Color(0xFFFFE7A8) : const Color(0xFF4F3500);
+  Color get exampleBg => _surface;
+  Color get exampleLabel => _label;
+  Color get exampleText => _text;
 
-  Color get mistakeBg =>
-      dark ? const Color(0xFF262727) : const Color(0xFFEFEDE8);
+  Color get hookBg => _surface;
+  Color get hookLabel => _label;
+  Color get hookText => _text;
+
+  Color get mistakeBg => _surface;
   static const right = Color(0xFF30A46C);
 }
 
@@ -153,7 +153,7 @@ class _LessonMobileState extends State<LessonMobile> {
       if (topic.examples.isNotEmpty) ...[
         const _Heading('Example'),
         for (final (n, e) in topic.examples.take(2).indexed)
-          appear(_Example(text: e, label: n == 0 ? 'FOR EXAMPLE' : 'ANOTHER')),
+          appear(_Example(text: e, label: n == 0 ? 'For example' : 'Another')),
       ],
       if (topic.commonMistakes.isNotEmpty)
         appear(_Mistakes(mistakes: topic.commonMistakes)),
@@ -195,7 +195,7 @@ class _LessonMobileState extends State<LessonMobile> {
                 'Aa',
                 style: TextStyle(
                   fontFamily: SmFonts.heading,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   fontSize: 12 + _size * 1.5,
                   color: c.text,
                 ),
@@ -227,7 +227,7 @@ class _LessonMobileState extends State<LessonMobile> {
                     '${widget.number} of ${widget.total}',
                     style: SmText.of(
                       context,
-                    ).small.copyWith(fontSize: 10.5, color: c.hint),
+                    ).small.copyWith(fontSize: 11, color: c.hint),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -305,12 +305,12 @@ class _Title extends StatelessWidget {
       children: [
         Text(
           [
-            studioTitle.toUpperCase(),
-            if (minutes > 0) '$minutes MIN READ',
+            studioTitle,
+            if (minutes > 0) '$minutes min read',
           ].join(' · '),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: t.section.copyWith(fontSize: 11, letterSpacing: 1.3),
+          style: t.section.copyWith(fontSize: 11, letterSpacing: 0),
         ),
         const SizedBox(height: 8),
         Text(
@@ -319,7 +319,7 @@ class _Title extends StatelessWidget {
             fontFamily: SmFonts.heading,
             fontSize: 28,
             height: 1.14,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w600,
             letterSpacing: -0.8,
             color: c.text,
           ),
@@ -363,8 +363,8 @@ class _Label extends StatelessWidget {
           style: TextStyle(
             fontFamily: SmFonts.heading,
             fontSize: 11,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 1.3,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0,
             color: color,
           ),
         ),
@@ -389,7 +389,7 @@ class _Block extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
         decoration: BoxDecoration(
           color: color,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(16),
         ),
         child: child,
       ),
@@ -413,7 +413,7 @@ class _KeySentence extends StatelessWidget {
         children: [
           _Label(
             icon: Icons.format_quote_rounded,
-            text: 'IN ONE SENTENCE',
+            text: 'In one sentence',
             color: ink.keyLabel,
           ),
           Text(
@@ -476,7 +476,7 @@ class _Heading extends StatelessWidget {
       style: TextStyle(
         fontFamily: SmFonts.heading,
         fontSize: 19,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w600,
         letterSpacing: -0.3,
         color: SmColors.of(context).text,
       ),
@@ -519,14 +519,14 @@ class _DeeperState extends State<_Deeper> {
                     duration: const Duration(milliseconds: 300),
                     child: Icon(
                       Icons.keyboard_arrow_down_rounded,
-                      color: c.accentSoft,
+                      color: c.text,
                     ),
                   ),
                   const SizedBox(width: 4),
                   Text(
                     _open ? 'Show less' : 'Go deeper',
                     style: t.body.copyWith(
-                      color: c.accentSoft,
+                      color: c.text,
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
                     ),
@@ -575,7 +575,7 @@ class _Example extends StatelessWidget {
             text.trim(),
             style: TextStyle(
               fontFamily: SmFonts.body,
-              fontSize: 14.5,
+              fontSize: 15,
               height: 1.6,
               color: ink.exampleText,
             ),
@@ -602,8 +602,8 @@ class _Mistakes extends StatelessWidget {
         children: [
           _Label(
             icon: Icons.warning_amber_rounded,
-            text: mistakes.length == 1 ? 'COMMON MISTAKE' : 'COMMON MISTAKES',
-            color: ink.keyLabel,
+            text: mistakes.length == 1 ? 'Common mistake' : 'Common mistakes',
+            color: ink.exampleLabel,
           ),
           for (final (i, m) in mistakes.take(3).indexed)
             Padding(
@@ -621,7 +621,7 @@ class _Mistakes extends StatelessWidget {
                       m.trim(),
                       style: TextStyle(
                         fontFamily: SmFonts.body,
-                        fontSize: 14.5,
+                        fontSize: 15,
                         height: 1.55,
                         color: c.text.withValues(alpha: 0.88),
                       ),
@@ -652,7 +652,7 @@ class _Hook extends StatelessWidget {
         children: [
           _Label(
             icon: Icons.psychology_outlined,
-            text: 'MEMORY HOOK',
+            text: 'Memory hook',
             color: ink.hookLabel,
           ),
           Text(
@@ -823,7 +823,7 @@ class _Sources extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('FROM YOUR NOTES', style: t.section.copyWith(fontSize: 11)),
+          Text('From your notes', style: t.section.copyWith(fontSize: 11)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 6,
@@ -913,9 +913,9 @@ class _Foot extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
               child: Icon(
-                Icons.auto_awesome_rounded,
-                color: c.accentSoft,
-                size: 21,
+                Icons.forum_outlined,
+                color: c.text,
+                size: 20,
               ),
             ),
           ),
@@ -930,13 +930,7 @@ class _Foot extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: c.accent,
                   borderRadius: BorderRadius.circular(999),
-                  boxShadow: [
-                    BoxShadow(
-                      color: c.accent.withValues(alpha: 0.3),
-                      blurRadius: 18,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
+                  // No glow: depth comes from the surface.
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -946,7 +940,7 @@ class _Foot extends StatelessWidget {
                       style: const TextStyle(
                         fontFamily: SmFonts.heading,
                         fontSize: 14,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         color: Colors.white,
                       ),
                     ),

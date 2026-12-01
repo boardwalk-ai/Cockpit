@@ -101,29 +101,19 @@ class SmHeader extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: radius,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: dark ? 0.25 : 0.08),
-              blurRadius: 22,
-              offset: const Offset(0, 8),
-            ),
-          ],
+          // A plain bar on the page: no glass, no shadow.
         ),
         child: ClipRRect(
           borderRadius: radius,
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+            filter: ImageFilter.blur(sigmaX: 0, sigmaY: 0),
             child: Container(
               height: 54,
               padding: const EdgeInsets.only(left: 5, right: 9),
               decoration: BoxDecoration(
                 borderRadius: radius,
-                color: dark
-                    ? const Color(0x0FFFFFFF)
-                    : Colors.white.withValues(alpha: 0.72),
-                border: Border.all(
-                  color: dark ? const Color(0x1AFFFFFF) : c.line,
-                ),
+                color: c.background,
+                border: Border.all(color: Colors.transparent),
               ),
               child: Row(
                 children: [
@@ -200,33 +190,17 @@ class _Wordmark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = SmColors.of(context);
-    return Row(
-      children: [
-        Icon(Icons.auto_awesome_rounded, size: 20, color: c.accent),
-        const SizedBox(width: 7),
-        Flexible(
-          child: Text.rich(
-            TextSpan(
-              text: 'Study',
-              children: [
-                TextSpan(
-                  text: 'Studio',
-                  style: TextStyle(color: c.accentSoft),
-                ),
-              ],
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontFamily: SmFonts.heading,
-              color: c.text,
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.4,
-            ),
-          ),
-        ),
-      ],
+    // The name in the interface face, one colour: no sparkle, no two-tone.
+    return Text(
+      'Study Studio',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontFamily: SmFonts.heading,
+        color: c.text,
+        fontSize: 16,
+        fontWeight: FontWeight.w500,
+      ),
     );
   }
 }
@@ -444,7 +418,7 @@ class _Avatar extends StatelessWidget {
               style: TextStyle(
                 fontFamily: SmFonts.heading,
                 fontSize: 13,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 color: c.accentSoft,
               ),
             ),
@@ -528,13 +502,10 @@ class _SmCreditsPillState extends State<SmCreditsPill>
       child: Container(
         height: 34,
         padding: const EdgeInsets.all(1),
-        decoration: const BoxDecoration(
+        // A hairline ring, not a red gradient.
+        decoration: BoxDecoration(
           borderRadius: radius,
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0x99FF2A47), Color(0x22FF2A47), Color(0x668A0F22)],
-          ),
+          color: SmColors.of(context).line,
         ),
         child: AnimatedBuilder(
           animation: _shine,
@@ -580,7 +551,7 @@ class _SmCreditsPillState extends State<SmCreditsPill>
                           ? const Color(0xFFFFC7D0)
                           : const Color(0xFF8A0F22),
                       fontSize: 12,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),

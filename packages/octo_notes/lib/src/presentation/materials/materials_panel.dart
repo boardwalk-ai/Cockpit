@@ -281,7 +281,7 @@ class _ThumbnailStrip extends StatelessWidget {
                           color: active
                               ? scheme.primary
                               : scheme.onSurfaceVariant,
-                          fontWeight: active ? FontWeight.w700 : null)),
+                          fontWeight: active ? FontWeight.w600 : null)),
                   const SizedBox(height: 2),
                   AspectRatio(
                     aspectRatio: 4 / 3,
@@ -421,7 +421,7 @@ class _SlidePreview extends StatelessWidget {
           children: [
             Text(page.title,
                 style: theme.textTheme.titleLarge?.copyWith(
-                    color: ink, fontWeight: FontWeight.w800)),
+                    color: ink, fontWeight: FontWeight.w600)),
             if (page.number == 7)
               Text('Oxidative Phosphorylation',
                   style: theme.textTheme.bodyMedium
@@ -468,7 +468,7 @@ class _EtcDiagram extends StatelessWidget {
                     style: TextStyle(
                         color: Color(0xFFCF4646),
                         fontSize: 11,
-                        fontWeight: FontWeight.w700)),
+                        fontWeight: FontWeight.w600)),
             ],
           ),
           const SizedBox(height: 2),
@@ -499,7 +499,7 @@ class _EtcDiagram extends StatelessWidget {
                           style: const TextStyle(
                               color: Colors.white,
                               fontSize: 8,
-                              fontWeight: FontWeight.w700)),
+                              fontWeight: FontWeight.w600)),
                     ),
                 ],
               ),
@@ -698,7 +698,7 @@ class _RelatedTranscript extends StatelessWidget {
             children: [
               Text(page.transcriptTime!,
                   style: theme.textTheme.labelMedium
-                      ?.copyWith(color: scheme.primary, fontWeight: FontWeight.w700)),
+                      ?.copyWith(color: scheme.primary, fontWeight: FontWeight.w600)),
               const SizedBox(width: CockpitSpacing.sm),
               Container(
                 padding: const EdgeInsets.symmetric(

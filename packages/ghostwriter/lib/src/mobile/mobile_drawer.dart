@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:cockpit_module/cockpit_module.dart' show HostMenu;
+import 'package:cockpit_ui/cockpit_ui.dart' show OctoRed;
 import 'package:flutter/material.dart';
 
 import '../session/gw_session.dart';
@@ -306,18 +307,7 @@ class _NewChatButton extends StatelessWidget {
         height: 48,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFFFF4A4F), Color(0xFFE8202A)],
-          ),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x55FF343C),
-              blurRadius: 20,
-              offset: Offset(0, 6),
-            ),
-          ],
+          color: OctoRed.fill,
         ),
         child: const Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -329,7 +319,7 @@ class _NewChatButton extends StatelessWidget {
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 13,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ],
@@ -368,7 +358,7 @@ class _SearchField extends StatelessWidget {
                 color: Colors.white,
                 fontFamily: GwFonts.secondary,
                 fontFamilyFallback: GwFonts.secondaryFallback,
-                fontSize: 12.5,
+                fontSize: 13,
               ),
               decoration: const InputDecoration(
                 border: InputBorder.none,
@@ -380,7 +370,7 @@ class _SearchField extends StatelessWidget {
                   color: GwColors.hint,
                   fontFamily: GwFonts.secondary,
                   fontFamilyFallback: GwFonts.secondaryFallback,
-                  fontSize: 12.5,
+                  fontSize: 13,
                 ),
               ),
             ),
@@ -402,8 +392,8 @@ class _SectionLabel extends StatelessWidget {
     const style = TextStyle(
       color: GwColors.hint,
       fontSize: 10,
-      letterSpacing: 1.6,
-      fontWeight: FontWeight.w700,
+      letterSpacing: 0,
+      fontWeight: FontWeight.w600,
     );
     final trailing = this.trailing;
 
@@ -411,7 +401,7 @@ class _SectionLabel extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
       child: Row(
         children: [
-          Text(text.toUpperCase(), style: style),
+          Text(text, style: style),
           const Spacer(),
           if (trailing != null) Text(trailing, style: style),
         ],
@@ -444,7 +434,7 @@ class _FolderRow extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 color: Color(0xFFD7D7D9),
-                fontSize: 12.5,
+                fontSize: 13,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -508,7 +498,7 @@ class _ThreadRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: selected ? Colors.white : const Color(0xFFD7D7D9),
-                      fontSize: 12.5,
+                      fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -555,7 +545,7 @@ class _EmptyThreads extends StatelessWidget {
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: Color(0xFFD7D7D9),
-              fontSize: 12.5,
+              fontSize: 13,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -613,11 +603,7 @@ class _AccountRow extends StatelessWidget {
             alignment: Alignment.center,
             decoration: const BoxDecoration(
               shape: BoxShape.circle,
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFFFF4A4F), Color(0xFF8E1218)],
-              ),
+              color: GwColors.chip,
             ),
             clipBehavior: Clip.antiAlias,
             child: Stack(
@@ -629,7 +615,7 @@ class _AccountRow extends StatelessWidget {
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 13,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),

@@ -187,7 +187,7 @@ class _HeaderBar extends StatelessWidget {
       children: [
         Text('Cellular Respiration Lecture',
             style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
             overflow: TextOverflow.ellipsis),
         Text('Biology 101 • Week 4',
@@ -273,8 +273,8 @@ class _LiveBadge extends StatelessWidget {
           Text('LIVE',
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
                     color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.5,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0,
                   )),
         ],
       ),
@@ -309,7 +309,7 @@ class _DeviceBar extends StatelessWidget {
                   TextSpan(
                     text: 'MacBook Pro',
                     style: TextStyle(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       color: scheme.onSurface,
                     ),
                   ),
@@ -361,7 +361,7 @@ class _RecordingPanel extends StatelessWidget {
           Text(
             '42:16',
             style: theme.textTheme.displayMedium?.copyWith(
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               fontSize: 60,
               height: 1,
               letterSpacing: -1,
@@ -654,7 +654,7 @@ class _TimePill extends StatelessWidget {
         time,
         style: theme.textTheme.labelMedium?.copyWith(
           color: scheme.primary,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
         ),
       ),
     );
@@ -814,7 +814,7 @@ class _TxRow extends StatelessWidget {
             child: Text(time,
                 style: theme.textTheme.labelMedium?.copyWith(
                   color: active ? scheme.primary : scheme.onSurfaceVariant,
-                  fontWeight: active ? FontWeight.w700 : null,
+                  fontWeight: active ? FontWeight.w600 : null,
                 )),
           ),
           const SizedBox(width: CockpitSpacing.md),
@@ -900,7 +900,7 @@ class _SectionCard extends StatelessWidget {
               Expanded(
                 child: Text(title,
                     style: theme.textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w700)),
+                        ?.copyWith(fontWeight: FontWeight.w600)),
               ),
               if (trailing != null) trailing!,
             ],

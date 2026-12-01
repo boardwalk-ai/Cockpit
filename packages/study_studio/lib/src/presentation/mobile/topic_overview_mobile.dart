@@ -100,7 +100,7 @@ class TopicOverviewMobile extends StatelessWidget {
                     const SizedBox(height: 22),
                     appear(
                       _ChipGroup(
-                        title: 'BEFORE THIS',
+                        title: 'Before this',
                         chips: [
                           for (final name in topic.prerequisites)
                             _Chip(
@@ -119,7 +119,7 @@ class TopicOverviewMobile extends StatelessWidget {
                     const SizedBox(height: 18),
                     appear(
                       _ChipGroup(
-                        title: 'FROM YOUR NOTES',
+                        title: 'From your notes',
                         chips: [
                           for (final s in sources)
                             _Chip(
@@ -192,7 +192,7 @@ class _Head extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: SmFonts.heading,
                       fontSize: 17,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       color: c.text,
                     ),
                   ),
@@ -209,7 +209,7 @@ class _Head extends StatelessWidget {
               fontFamily: SmFonts.heading,
               fontSize: 23,
               height: 1.15,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
               letterSpacing: -0.5,
               color: c.text,
             ),
@@ -271,7 +271,7 @@ class _Stats extends StatelessWidget {
         children: [
           SizedBox(height: 20, child: Center(child: top)),
           const SizedBox(height: 4),
-          Text(label, style: t.small.copyWith(fontSize: 11.5)),
+          Text(label, style: t.small.copyWith(fontSize: 12)),
         ],
       ),
     );
@@ -330,7 +330,7 @@ class _Stats extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: SmFonts.heading,
                   fontSize: 14,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   color: c.text,
                 ),
               ),
@@ -355,7 +355,7 @@ class _Summary extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('SUMMARY', style: t.section.copyWith(fontSize: 11)),
+        Text('Summary', style: t.section.copyWith(fontSize: 11)),
         const SizedBox(height: 10),
         for (final p in points)
           Padding(
@@ -483,7 +483,7 @@ class _Chip extends StatelessWidget {
           Flexible(
             child: Text(
               label,
-              style: t.small.copyWith(fontSize: 12.5, color: c.text),
+              style: t.small.copyWith(fontSize: 13, color: c.text),
             ),
           ),
         ],
@@ -527,13 +527,7 @@ class _Start extends StatelessWidget {
           decoration: BoxDecoration(
             color: c.accent,
             borderRadius: BorderRadius.circular(999),
-            boxShadow: [
-              BoxShadow(
-                color: c.accent.withValues(alpha: 0.3),
-                blurRadius: 18,
-                offset: const Offset(0, 6),
-              ),
-            ],
+            // No glow: depth comes from the surface.
           ),
           child: const Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -545,7 +539,7 @@ class _Start extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: SmFonts.heading,
                   fontSize: 14,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   color: Colors.white,
                 ),
               ),

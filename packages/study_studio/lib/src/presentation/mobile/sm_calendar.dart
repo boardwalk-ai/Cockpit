@@ -1,3 +1,4 @@
+import 'package:cockpit_ui/cockpit_ui.dart' show OctoMotion;
 import 'package:flutter/material.dart';
 
 import '../../domain/study_plan.dart';
@@ -76,12 +77,12 @@ class SmDateBadge extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
-                smWeekdays[date.weekday - 1].toUpperCase(),
+                smWeekdays[date.weekday - 1],
                 style: TextStyle(
                   fontFamily: SmFonts.heading,
                   fontSize: 9,
-                  letterSpacing: 0.8,
-                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0,
+                  fontWeight: FontWeight.w600,
                   color: highlight
                       ? Colors.white.withValues(alpha: 0.85)
                       : today
@@ -99,7 +100,7 @@ class SmDateBadge extends StatelessWidget {
                     fontFamily: SmFonts.heading,
                     fontSize: 18,
                     height: 1.1,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     color: fg,
                   ),
                 ),
@@ -264,7 +265,7 @@ class _SmCalendarState extends State<SmCalendar> {
                   child: Text(
                     smWeekdays[w - 1].substring(0, 1),
                     style: t.section.copyWith(
-                      fontSize: 10.5,
+                      fontSize: 11,
                       color: widget.studyDays.contains(w) ? c.muted : c.hint,
                     ),
                   ),
@@ -308,7 +309,7 @@ class _SmCalendarState extends State<SmCalendar> {
                   fontFamily: SmFonts.heading,
                   fontSize: 34,
                   height: 1,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                   color: away == null ? c.hint : c.text,
                 ),
               ),
@@ -321,7 +322,7 @@ class _SmCalendarState extends State<SmCalendar> {
                   sel == null
                       ? 'Pick your exam day'
                       : '${away == 1 ? 'day' : 'days'} to go · ${smDate(sel)}',
-                  style: t.small.copyWith(fontSize: 12.5),
+                  style: t.small.copyWith(fontSize: 13),
                 ),
               ),
             ),
@@ -471,7 +472,7 @@ class _Day extends StatelessWidget {
               ),
             AnimatedScale(
               duration: const Duration(milliseconds: 200),
-              curve: Curves.easeOutBack,
+              curve: OctoMotion.ease,
               scale: picked ? 1.08 : 1,
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
@@ -483,15 +484,8 @@ class _Day extends StatelessWidget {
                   border: today && !picked
                       ? Border.all(color: c.accentSoft, width: 1.5)
                       : null,
-                  boxShadow: picked
-                      ? [
-                          BoxShadow(
-                            color: c.accent.withValues(alpha: 0.4),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
-                          ),
-                        ]
-                      : null,
+                  // No glow: depth comes from the surface.
+
                 ),
                 alignment: Alignment.center,
                 child: ExcludeSemantics(
@@ -499,9 +493,9 @@ class _Day extends StatelessWidget {
                     '${day.day}',
                     style: TextStyle(
                       fontFamily: SmFonts.heading,
-                      fontSize: 13.5,
+                      fontSize: 14,
                       fontWeight: picked || today
-                          ? FontWeight.w800
+                          ? FontWeight.w600
                           : FontWeight.w500,
                       color: picked
                           ? Colors.white
@@ -557,7 +551,7 @@ class _Quick extends StatelessWidget {
         child: Text(
           label,
           style: t.body.copyWith(
-            fontSize: 12.5,
+            fontSize: 13,
             color: on ? c.accentSoft : c.text,
           ),
         ),

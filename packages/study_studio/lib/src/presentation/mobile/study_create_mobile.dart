@@ -273,7 +273,7 @@ class _Chip extends StatelessWidget {
             label,
             style: t.small.copyWith(
               color: icon == null ? c.muted : c.text,
-              fontSize: 11.5,
+              fontSize: 12,
             ),
           ),
         ],
@@ -465,7 +465,7 @@ class _Composer extends StatelessWidget {
                         )
                       else
                         Icon(
-                          Icons.auto_awesome_rounded,
+                          Icons.arrow_forward_rounded,
                           size: 16,
                           color: ready ? Colors.white : c.hint,
                         ),
@@ -474,7 +474,7 @@ class _Composer extends StatelessWidget {
                         building ? 'Uploading' : 'Build',
                         style: t.body.copyWith(
                           fontFamily: SmFonts.heading,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           color: ready || building ? Colors.white : c.hint,
                         ),
                       ),
@@ -705,7 +705,7 @@ class _Summary extends StatelessWidget {
                     '${files.length} files',
                     style: t.body.copyWith(
                       fontFamily: SmFonts.heading,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   Text('${smFormatSize(total)} · Review all', style: t.small),
@@ -1037,7 +1037,7 @@ class _SheetButton extends StatelessWidget {
               style: t.body.copyWith(
                 color: color,
                 fontFamily: SmFonts.heading,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ],

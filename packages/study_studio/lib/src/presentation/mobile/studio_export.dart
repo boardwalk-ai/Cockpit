@@ -66,7 +66,7 @@ Future<Uint8List> studyNotesPdf(Studio s, {DateTime? now}) async {
       style: pw.TextStyle(
         font: head,
         fontSize: 8,
-        letterSpacing: 1.2,
+        letterSpacing: 0,
         color: muted,
       ),
     ),
@@ -86,7 +86,7 @@ Future<Uint8List> studyNotesPdf(Studio s, {DateTime? now}) async {
           ),
         ),
         pw.Expanded(
-          child: pw.Text(text, style: const pw.TextStyle(fontSize: 10.5)),
+          child: pw.Text(text, style: const pw.TextStyle(fontSize: 11)),
         ),
       ],
     ),
@@ -119,7 +119,7 @@ Future<Uint8List> studyNotesPdf(Studio s, {DateTime? now}) async {
         label('Summary'),
         for (final p in points) bullet(p.trim()),
       ] else if (t.definition.trim().isNotEmpty)
-        pw.Text(t.definition.trim(), style: const pw.TextStyle(fontSize: 10.5)),
+        pw.Text(t.definition.trim(), style: const pw.TextStyle(fontSize: 11)),
       if (t.concepts.isNotEmpty) ...[
         label('Key ideas'),
         for (final c in t.concepts)
@@ -127,7 +127,7 @@ Future<Uint8List> studyNotesPdf(Studio s, {DateTime? now}) async {
             padding: const pw.EdgeInsets.only(bottom: 3),
             child: pw.RichText(
               text: pw.TextSpan(
-                style: const pw.TextStyle(fontSize: 10.5),
+                style: const pw.TextStyle(fontSize: 11),
                 children: [
                   pw.TextSpan(
                     text: c.name,
@@ -165,7 +165,7 @@ Future<Uint8List> studyNotesPdf(Studio s, {DateTime? now}) async {
                 pw.SizedBox(height: 2),
                 pw.Text(
                   c.back,
-                  style: const pw.TextStyle(fontSize: 9.5, color: muted),
+                  style: const pw.TextStyle(fontSize: 10, color: muted),
                 ),
               ],
             ),
@@ -194,11 +194,11 @@ Future<Uint8List> studyNotesPdf(Studio s, {DateTime? now}) async {
       ),
       build: (context) => [
         pw.Text(
-          'STUDY NOTES',
+          'Study notes',
           style: pw.TextStyle(
             font: head,
             fontSize: 9,
-            letterSpacing: 2,
+            letterSpacing: 0,
             color: accent,
           ),
         ),

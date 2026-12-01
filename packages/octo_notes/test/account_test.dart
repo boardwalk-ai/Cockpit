@@ -108,7 +108,7 @@ void main() {
     // phone, no drawer.
     expect(find.byTooltip('Home'), findsOneWidget);
     expect(find.textContaining('Good '), findsOneWidget);
-    expect(find.text('New Session'), findsOneWidget);
+    expect(find.text('New session'), findsOneWidget);
     expect(find.text('Pair a phone'), findsOneWidget);
     expect(find.text('Start'), findsOneWidget);
     expect(find.byTooltip('Menu'), findsNothing);
@@ -145,11 +145,8 @@ void main() {
     await show(const Size(390, 844));
     expect(find.byType(OctoCreditsPill), findsOneWidget);
     expect(find.text('5,000'), findsOneWidget);
-    expect(find.byType(HeaderGlow), findsOneWidget);
-    // A finger on the header moves the glow without breaking anything.
-    await tester.tapAt(const Offset(80, 60));
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(tester.takeException(), isNull);
+    // No glow behind the header: the page is a plain surface.
+    expect(find.byType(HeaderGlow), findsNothing);
 
     await show(const Size(1440, 900));
     expect(find.byType(HeaderGlow), findsNothing);

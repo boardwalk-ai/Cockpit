@@ -171,7 +171,7 @@ class _Heading extends StatelessWidget {
             style: const TextStyle(
               color: Colors.white,
               fontSize: 15,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               letterSpacing: -0.2,
             ),
           ),
@@ -188,7 +188,7 @@ class _Heading extends StatelessWidget {
                 style: const TextStyle(
                   color: GwColors.accentSoft,
                   fontSize: 11,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -217,12 +217,12 @@ class _Tile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            label.toUpperCase(),
+            label,
             style: const TextStyle(
               color: GwColors.hint,
-              fontSize: 10.5,
-              letterSpacing: 1.3,
-              fontWeight: FontWeight.w700,
+              fontSize: 11,
+              letterSpacing: 0,
+              fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 4),
@@ -232,7 +232,7 @@ class _Tile extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               color: Colors.white,
-              fontSize: 12.5,
+              fontSize: 13,
               height: 1.3,
               fontWeight: FontWeight.w600,
             ),
@@ -292,7 +292,7 @@ class _SourceCard extends StatelessWidget {
       color: GwColors.muted,
       fontFamily: GwFonts.secondary,
       fontFamilyFallback: GwFonts.secondaryFallback,
-      fontSize: 11.5,
+      fontSize: 12,
       height: 1.35,
     );
 
@@ -329,7 +329,7 @@ class _SourceCard extends StatelessWidget {
                 title.isEmpty ? 'Untitled source' : title,
                 style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 12.5,
+                  fontSize: 13,
                   height: 1.3,
                   fontWeight: FontWeight.w600,
                 ),

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cockpit_ui/cockpit_ui.dart' show OctoMotion;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -191,9 +192,9 @@ class _StudioMainMobileState extends State<StudioMainMobile> {
             mainAxisSize: MainAxisSize.min,
             children: [
               _RoundButton(
-                icon: Icons.auto_awesome_rounded,
+                icon: Icons.forum_outlined,
                 label: 'Ask Octo',
-                color: c.accentSoft,
+                color: c.text,
                 onTap: () => context.go('$base/ask-ai'),
               ),
               if (widget.onMenu != null) ...[
@@ -307,7 +308,7 @@ class _ViewPill extends StatelessWidget {
         children: [
           AnimatedPositioned(
             duration: const Duration(milliseconds: 280),
-            curve: Curves.easeOutBack,
+            curve: OctoMotion.ease,
             left: _w * view.index,
             top: 0,
             child: Container(
@@ -349,14 +350,9 @@ class _ViewPill extends StatelessWidget {
   }
 }
 
-/// A mode's tile colour: its hue, faint, over the page.
-Color _tint(BuildContext context, Color color) {
-  final dark = Theme.of(context).brightness == Brightness.dark;
-  return Color.alphaBlend(
-    color.withValues(alpha: dark ? 0.18 : 0.12),
-    SmColors.of(context).background,
-  );
-}
+/// A mode's tile: one quiet raised surface for every mode (the icon and
+/// title tell them apart; the colour stays for what the student studies).
+Color _tint(BuildContext context, Color color) => SmColors.of(context).raised;
 
 class _ModeIcon extends StatelessWidget {
   const _ModeIcon({required this.mode, this.size = 36});
@@ -369,10 +365,10 @@ class _ModeIcon extends StatelessWidget {
     width: size,
     height: size,
     decoration: BoxDecoration(
-      color: mode.color,
-      borderRadius: BorderRadius.circular(size * 0.32),
+      color: SmColors.of(context).background,
+      borderRadius: BorderRadius.circular(size * 0.28),
     ),
-    child: Icon(mode.icon, size: size * 0.52, color: Colors.white),
+    child: Icon(mode.icon, size: size * 0.52, color: SmColors.of(context).text),
   );
 }
 
@@ -436,10 +432,11 @@ class _CarouselState extends State<_Carousel> {
                 onTap: m.onTap,
                 child: Container(
                   width: _card,
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   decoration: BoxDecoration(
                     color: _tint(context, m.color),
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: c.line),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -452,9 +449,7 @@ class _CarouselState extends State<_Carousel> {
                         m.blurb,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: t.small.copyWith(
-                          color: Color.lerp(m.color, c.text, 0.35),
-                        ),
+                        style: t.small,
                       ),
                       const SizedBox(height: 6),
                       Text(m.count, style: t.small.copyWith(color: c.hint)),
@@ -630,7 +625,7 @@ class _ModeGrid extends StatelessWidget {
                           m.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: t.title.copyWith(fontSize: 13.5),
+                          style: t.title.copyWith(fontSize: 14),
                         ),
                       ],
                     ),
@@ -679,11 +674,11 @@ class _Topics extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text('TOPICS', style: t.section),
+            Text('Topics', style: t.section),
             const Spacer(),
             Text(
               '${(studio.overallMastery * 100).round()}% overall',
-              style: t.small.copyWith(color: c.accentSoft, fontSize: 12),
+              style: t.small.copyWith(fontSize: 12),
             ),
           ],
         ),
@@ -708,7 +703,7 @@ class _Topics extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  _MasteryBar(value: topic.mastery),
+                  _MasteryBar(value: topic.mastery, weakest: i == 0),
                 ],
               ),
             ),
@@ -724,12 +719,12 @@ class _Topics extends StatelessWidget {
                 children: [
                   Text(
                     'All ${topics.length} topics',
-                    style: t.small.copyWith(color: c.accentSoft, fontSize: 12),
+                    style: t.small.copyWith(fontSize: 12),
                   ),
                   Icon(
                     Icons.chevron_right_rounded,
                     size: 18,
-                    color: c.accentSoft,
+                    color: c.muted,
                   ),
                 ],
               ),
@@ -741,9 +736,12 @@ class _Topics extends StatelessWidget {
 }
 
 class _MasteryBar extends StatelessWidget {
-  const _MasteryBar({required this.value});
+  const _MasteryBar({required this.value, this.weakest = false});
 
   final double value;
+
+  /// The one to study next: the only red bar on the list.
+  final bool weakest;
 
   @override
   Widget build(BuildContext context) {
@@ -762,11 +760,11 @@ class _MasteryBar extends StatelessWidget {
               duration: smReduceMotion(context)
                   ? Duration.zero
                   : const Duration(milliseconds: 900),
-              curve: Curves.easeOutCubic,
+              curve: OctoMotion.ease,
               builder: (context, v, _) => FractionallySizedBox(
                 widthFactor: v,
                 child: ColoredBox(
-                  color: strong ? const Color(0xFF30A46C) : c.accent,
+                  color: weakest ? c.accentSoft : strong ? const Color(0xFF30A46C) : c.muted,
                 ),
               ),
             ),
@@ -815,13 +813,7 @@ class _ContinueBar extends StatelessWidget {
             decoration: BoxDecoration(
               color: c.accent,
               borderRadius: BorderRadius.circular(999),
-              boxShadow: [
-                BoxShadow(
-                  color: c.accent.withValues(alpha: 0.3),
-                  blurRadius: 18,
-                  offset: const Offset(0, 6),
-                ),
-              ],
+              // Flat: no glow under the red.
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -841,7 +833,7 @@ class _ContinueBar extends StatelessWidget {
                       color: Colors.white,
                       fontSize: 14,
                       fontFamily: SmFonts.heading,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -888,7 +880,7 @@ class _BuildStrip extends StatelessWidget {
                   ? Icons.error_outline_rounded
                   : done
                   ? Icons.check_circle_rounded
-                  : Icons.auto_awesome_rounded,
+                  : Icons.hourglass_top_rounded,
               size: 16,
               color: tint,
             ),

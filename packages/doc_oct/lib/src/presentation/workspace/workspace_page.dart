@@ -62,7 +62,7 @@ class WorkspacePage extends ConsumerWidget {
                           Text.rich(
                             TextSpan(
                               style: theme.textTheme.headlineMedium?.copyWith(
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                               ),
                               children: [
                                 const TextSpan(text: 'Your '),

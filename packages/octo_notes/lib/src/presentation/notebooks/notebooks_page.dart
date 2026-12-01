@@ -630,7 +630,7 @@ class _ShelfState extends State<_Shelf> {
             for (var i = 0; i < count; i++)
               AnimatedContainer(
                 duration: const Duration(milliseconds: 350),
-                curve: Curves.easeOutBack,
+                curve: OctoMotion.ease,
                 margin: const EdgeInsets.symmetric(horizontal: 3),
                 width: i == widget.index ? 18 : 6,
                 height: 6,
@@ -743,8 +743,8 @@ class _Cover extends StatelessWidget {
                           Text(kicker!,
                               style: theme.textTheme.labelSmall?.copyWith(
                                 color: Colors.white.withValues(alpha: 0.7),
-                                letterSpacing: 1.2,
-                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0,
+                                fontWeight: FontWeight.w600,
                               )),
                           const SizedBox(height: 6),
                         ],
@@ -753,7 +753,7 @@ class _Cover extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.titleLarge?.copyWith(
                               color: Colors.white,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                               height: 1.1,
                               letterSpacing: -0.3,
                               shadows: const [Shadow(color: Color(0x59000000), offset: Offset(0, 1))],
@@ -788,7 +788,7 @@ class _Cover extends StatelessWidget {
                     child: AnimatedScale(
                       scale: (found ?? 0) > 0 ? 1 : 0,
                       duration: const Duration(milliseconds: 380),
-                      curve: Curves.easeOutBack,
+                      curve: OctoMotion.ease,
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
@@ -797,7 +797,7 @@ class _Cover extends StatelessWidget {
                           boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 10, offset: Offset(0, 3))],
                         ),
                         child: Text('${found ?? 0} found',
-                            style: theme.textTheme.labelSmall?.copyWith(color: book.deep, fontWeight: FontWeight.w800)),
+                            style: theme.textTheme.labelSmall?.copyWith(color: book.deep, fontWeight: FontWeight.w600)),
                       ),
                     ),
                   ),
@@ -1334,7 +1334,7 @@ class _FilterPill extends StatelessWidget {
           children: [
             AnimatedPositioned(
               duration: const Duration(milliseconds: 450),
-              curve: Curves.easeOutBack,
+              curve: OctoMotion.ease,
               left: w * value.index,
               width: w,
               top: 0,
@@ -1359,7 +1359,7 @@ class _FilterPill extends StatelessWidget {
                             duration: const Duration(milliseconds: 250),
                             style: theme.textTheme.labelMedium!.copyWith(
                               color: f == value ? (dark ? const Color(0xFF121313) : Colors.white) : theme.colorScheme.onSurfaceVariant,
-                              fontWeight: f == value ? FontWeight.w700 : FontWeight.w500,
+                              fontWeight: f == value ? FontWeight.w600 : FontWeight.w500,
                             ),
                             child: Text(_labels[f.index], maxLines: 1),
                           ),
@@ -1408,7 +1408,7 @@ class _SearchLine extends StatelessWidget {
             Container(height: 1, color: const Color(0xFF262828)),
             AnimatedFractionallySizedBox(
               duration: const Duration(milliseconds: 500),
-              curve: Curves.easeOutBack,
+              curve: OctoMotion.ease,
               widthFactor: on ? 1 : 0,
               child: Container(
                 height: 1.5,
@@ -1731,8 +1731,8 @@ class _Cap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-        text.toUpperCase(),
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(letterSpacing: 1.6, color: color ?? Theme.of(context).colorScheme.onSurfaceVariant),
+        text,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(letterSpacing: 0, color: color ?? Theme.of(context).colorScheme.onSurfaceVariant),
       );
 }
 

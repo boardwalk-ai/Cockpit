@@ -192,7 +192,7 @@ class _EntryCard extends StatelessWidget {
                 Text(
                   title,
                   style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: -0.2,
                   ),
                 ),
@@ -213,7 +213,7 @@ class _EntryCard extends StatelessWidget {
                       cta,
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: accent,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(width: 4),

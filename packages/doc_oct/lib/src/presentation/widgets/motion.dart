@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:cockpit_ui/cockpit_ui.dart' show OctoMotion;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -68,26 +69,8 @@ class _PressableState extends State<Pressable> {
   @override
   Widget build(BuildContext context) {
     final on = widget.enabled;
-    final glow = widget.glowColor;
-
-    Widget child = widget.child;
-    if (glow != null) {
-      child = AnimatedContainer(
-        duration: const Duration(milliseconds: 280),
-        curve: Curves.easeOut,
-        decoration: BoxDecoration(
-          borderRadius: widget.borderRadius,
-          boxShadow: [
-            BoxShadow(
-              color: glow.withValues(alpha: on && _hover ? 0.38 : 0.0),
-              blurRadius: 20,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: child,
-      );
-    }
+    // No hover glow; [glowColor] is kept for callers but draws nothing.
+    final child = widget.child;
 
     return MouseRegion(
       cursor: on ? SystemMouseCursors.click : MouseCursor.defer,
@@ -440,16 +423,11 @@ class _ShutterPainter extends CustomPainter {
     blade(top: true);
     blade(top: false);
 
-    // Leading edges: a crisp red line with a soft glow, brightest when shut.
-    final glow = Paint()
-      ..strokeWidth = 6
-      ..color = _kRim.withValues(alpha: 0.5 * c)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10);
+    // Leading edges: a crisp red line, brightest when shut.
     final line = Paint()
       ..strokeWidth = 1.4
       ..color = _kRim.withValues(alpha: 0.9 * c);
     for (final y in [reach, h - reach]) {
-      canvas.drawLine(Offset(0, y), Offset(w, y), glow);
       canvas.drawLine(Offset(0, y), Offset(w, y), line);
     }
   }
@@ -478,7 +456,7 @@ Future<T?> showDocDialog<T>({
       final fade = CurvedAnimation(parent: anim, curve: Curves.easeOut);
       final pop = CurvedAnimation(
         parent: anim,
-        curve: Curves.easeOutBack,
+        curve: OctoMotion.ease,
         reverseCurve: Curves.easeInCubic,
       );
       return BackdropFilter(

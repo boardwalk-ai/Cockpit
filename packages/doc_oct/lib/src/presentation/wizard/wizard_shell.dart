@@ -76,11 +76,11 @@ class WizardShell extends StatelessWidget {
                 Container(width: 18, height: 1.5, color: scheme.primary),
                 const SizedBox(width: CockpitSpacing.sm),
                 Text(
-                  eyebrow.toUpperCase(),
+                  eyebrow,
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: scheme.onSurfaceVariant,
                     fontWeight: FontWeight.w600,
-                    letterSpacing: 2.4,
+                    letterSpacing: 0,
                   ),
                 ),
               ],
@@ -90,7 +90,7 @@ class WizardShell extends StatelessWidget {
           DefaultTextStyle.merge(
             style: theme.textTheme.displaySmall?.copyWith(
               fontSize: headlineSize,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               height: 1.08,
               letterSpacing: -headlineSize * 0.022,
             ),
@@ -261,7 +261,7 @@ class _StepTrackerState extends State<_StepTracker>
           final done = n < step;
           // Earlier steps settle first; the current one pops in last.
           final appear = _seg(0.05 * n, 0.3 + 0.05 * n);
-          final pop = active ? _seg(0.35, 0.8, Curves.easeOutBack) : 1.0;
+          final pop = active ? _seg(0.35, 0.8, OctoMotion.ease) : 1.0;
           final check = done ? _seg(0.1, 0.45, Curves.easeOutCubic) : 0.0;
           final p = _pulse.value;
 
@@ -305,16 +305,6 @@ class _StepTrackerState extends State<_StepTracker>
                             : Border.all(
                                 color: scheme.onSurface.withValues(alpha: 0.1),
                               ),
-                        boxShadow: active
-                            ? [
-                                BoxShadow(
-                                  color: scheme.primary.withValues(
-                                    alpha: 0.45 * pop.clamp(0.0, 1.0),
-                                  ),
-                                  blurRadius: 14,
-                                ),
-                              ]
-                            : null,
                       ),
                       child: done
                           ? CustomPaint(
@@ -328,7 +318,7 @@ class _StepTrackerState extends State<_StepTracker>
                               '$n',
                               style: TextStyle(
                                 fontSize: 12,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                                 color: active
                                     ? Colors.white
                                     : scheme.onSurfaceVariant.withValues(
@@ -360,12 +350,7 @@ class _StepTrackerState extends State<_StepTracker>
               widthFactor: fill,
               child: Container(
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      scheme.primary.withValues(alpha: 0.35),
-                      scheme.primary.withValues(alpha: 0.8),
-                    ],
-                  ),
+                  color: scheme.primary,
                   borderRadius: BorderRadius.circular(1),
                 ),
               ),

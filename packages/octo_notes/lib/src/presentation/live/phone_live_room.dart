@@ -121,7 +121,7 @@ class _LiveRoom extends StatelessWidget {
                             live.title ?? 'Live session',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontFamily: _display, fontSize: 13.5, fontWeight: FontWeight.w500, color: _room.ink),
+                            style: TextStyle(fontFamily: _display, fontSize: 14, fontWeight: FontWeight.w500, color: _room.ink),
                           ),
                         ),
                         _Pressable(
@@ -129,7 +129,7 @@ class _LiveRoom extends StatelessWidget {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                             decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), border: Border.all(color: _room.line)),
-                            child: Text('Finish', style: TextStyle(fontFamily: _sans, fontSize: 12.5, fontWeight: FontWeight.w600, color: _room.ink)),
+                            child: Text('Finish', style: TextStyle(fontFamily: _sans, fontSize: 13, fontWeight: FontWeight.w600, color: _room.ink)),
                           ),
                         ),
                       ],
@@ -415,7 +415,7 @@ class _TeleprompterState extends State<_Teleprompter> {
                   color: newest ? _room.ink : _room.muted.withValues(alpha: (1 - k * .08).clamp(.45, 1)),
                 ),
                 child: Text.rich(TextSpan(children: [
-                  TextSpan(text: '${_clock(l.startMs)}  ', style: TextStyle(fontSize: 10.5, color: _room.time)),
+                  TextSpan(text: '${_clock(l.startMs)}  ', style: TextStyle(fontSize: 11, color: _room.time)),
                   TextSpan(text: l.text),
                 ])),
               ),
@@ -498,7 +498,7 @@ class _DockTool extends StatelessWidget {
                   child: iconWidget ?? Icon(icon, size: 21, color: color ?? _room.ink),
                 ),
                 const SizedBox(height: 4),
-                Text(label, style: TextStyle(fontFamily: _sans, fontSize: 10.5, color: _room.toolLabel)),
+                Text(label, style: TextStyle(fontFamily: _sans, fontSize: 11, color: _room.toolLabel)),
               ],
             ),
           ),

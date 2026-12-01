@@ -1,4 +1,3 @@
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
@@ -31,32 +30,17 @@ class GhostWriterMobileTopBar extends StatelessWidget {
 
     const radius = BorderRadius.all(Radius.circular(27));
 
-    // A frosted capsule that floats over the dot background.
+    // A flat bar on the page colour.
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 6, 12, 4),
       child: DecoratedBox(
-        decoration: const BoxDecoration(
-          borderRadius: radius,
-          boxShadow: [
-            BoxShadow(
-              color: Color(0x40000000),
-              blurRadius: 22,
-              offset: Offset(0, 8),
-            ),
-          ],
-        ),
+        decoration: const BoxDecoration(borderRadius: radius),
         child: ClipRRect(
           borderRadius: radius,
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          child: SizedBox(
             child: Container(
               height: 54,
               padding: const EdgeInsets.only(left: 5, right: 9),
-              decoration: BoxDecoration(
-                borderRadius: radius,
-                color: const Color(0x0FFFFFFF),
-                border: Border.all(color: const Color(0x1AFFFFFF)),
-              ),
               child: Row(
                 children: [
                   GwPressable(
@@ -121,7 +105,7 @@ class GhostWriterMobileTopBar extends StatelessWidget {
   }
 }
 
-/// "GhostWriter" with the second half in the accent red.
+/// The module's name, "Essays", in plain text.
 class GwWordmark extends StatelessWidget {
   const GwWordmark({super.key, required this.fontSize});
 
@@ -129,23 +113,14 @@ class GwWordmark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text.rich(
-      const TextSpan(
-        text: 'Ghost',
-        children: [
-          TextSpan(
-            text: 'Writer',
-            style: TextStyle(color: GwColors.accentSoft),
-          ),
-        ],
-      ),
+    return Text(
+      'Essays',
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: TextStyle(
         color: Colors.white,
-        fontSize: fontSize,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.4,
+        fontSize: fontSize + 1,
+        fontWeight: FontWeight.w500,
       ),
     );
   }
@@ -174,7 +149,7 @@ class _MenuGlyph extends StatelessWidget {
   }
 }
 
-/// OctoCredits balance: gold coin, counting number and a slow shine sweep.
+/// OctoCredits balance: a flat coin and the number, in a hairline pill.
 class OctoCreditsPill extends StatefulWidget {
   const OctoCreditsPill({super.key, required this.credits, this.onTap});
 
@@ -185,28 +160,7 @@ class OctoCreditsPill extends StatefulWidget {
   State<OctoCreditsPill> createState() => _OctoCreditsPillState();
 }
 
-class _OctoCreditsPillState extends State<OctoCreditsPill>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _shine = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 4200),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _shine.stop();
-    } else if (!_shine.isAnimating) {
-      _shine.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _shine.dispose();
-    super.dispose();
-  }
+class _OctoCreditsPillState extends State<OctoCreditsPill> {
 
   static String _format(int value) {
     final digits = value.toString();
@@ -234,40 +188,14 @@ class _OctoCreditsPillState extends State<OctoCreditsPill>
           padding: const EdgeInsets.all(1),
           decoration: const BoxDecoration(
             borderRadius: radius,
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0x99FFC53D), Color(0x22FFC53D), Color(0x66FF8A00)],
-            ),
+            color: GwColors.border,
           ),
-          child: AnimatedBuilder(
-            animation: _shine,
-            builder: (context, child) {
-              // The shine crosses the pill in the first third of each loop.
-              final t = (_shine.value * 3).clamp(0.0, 1.0);
-              final x = -2.2 + 4.4 * t;
-
-              return Container(
-                foregroundDecoration: BoxDecoration(
-                  borderRadius: radius,
-                  gradient: LinearGradient(
-                    begin: Alignment(x - 0.6, -1),
-                    end: Alignment(x + 0.6, 1),
-                    colors: const [
-                      Color(0x00FFFFFF),
-                      Color(0x26FFFFFF),
-                      Color(0x00FFFFFF),
-                    ],
-                  ),
-                ),
-                decoration: const BoxDecoration(
-                  borderRadius: radius,
-                  color: Color(0xFF141210),
-                ),
-                padding: const EdgeInsets.only(left: 5, right: 12),
-                child: child,
-              );
-            },
+          child: Container(
+            decoration: const BoxDecoration(
+              borderRadius: radius,
+              color: GwColors.bar,
+            ),
+            padding: const EdgeInsets.only(left: 5, right: 12),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -281,10 +209,9 @@ class _OctoCreditsPillState extends State<OctoCreditsPill>
                     builder: (context, value, _) => Text(
                       _format(value.round()),
                       style: const TextStyle(
-                        color: Color(0xFFFFE9B0),
+                        color: Colors.white,
                         fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.1,
+                        fontWeight: FontWeight.w500,
                         fontFeatures: [FontFeature.tabularFigures()],
                       ),
                     ),
@@ -310,12 +237,7 @@ class _Coin extends StatelessWidget {
       alignment: Alignment.center,
       decoration: const BoxDecoration(
         shape: BoxShape.circle,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFFFE082), GwColors.gold, Color(0xFFFF8A00)],
-        ),
-        boxShadow: [BoxShadow(color: Color(0x55FFB300), blurRadius: 8)],
+        color: GwColors.gold,
       ),
       child: Container(
         width: 9,

@@ -40,7 +40,7 @@ void main() {
     await t.pumpWidget(wrap(const OutlinePanel()));
     await t.pumpAndSettle();
 
-    expect(find.text('ANALYSIS'), findsOneWidget);
+    expect(find.text('Analysis'), findsOneWidget);
     expect(
       find.text('Examine how Norse seafarers reshaped medieval Europe.'),
       findsOneWidget,
@@ -69,7 +69,7 @@ void main() {
       );
       await t.pumpAndSettle();
 
-      await t.tap(find.text('Auto Outline'));
+      await t.tap(find.text('Auto outline'));
       await t.pumpAndSettle();
       expect(find.text('What is your essay about?'), findsOneWidget);
       expect(lily.lastMode, isNull, reason: 'nothing runs before a topic');
@@ -88,7 +88,7 @@ void main() {
       expect(topicSet, 'AI Safety');
       expect(WizardSession.analysis?.essayTopic, 'AI Safety');
       expect(find.text('Generated section'), findsOneWidget);
-      expect(find.text('ANALYSIS'), findsOneWidget);
+      expect(find.text('Analysis'), findsOneWidget);
     });
 
     testWidgets('cancelling the topic prompt generates nothing', (t) async {
@@ -97,7 +97,7 @@ void main() {
       await t.pumpWidget(wrap(OutlinePanel(hein: hein, lily: lily)));
       await t.pumpAndSettle();
 
-      await t.tap(find.text('One Paragraph'));
+      await t.tap(find.text('One paragraph'));
       await t.pumpAndSettle();
       await t.tap(find.text('Conclusion'));
       await t.pumpAndSettle();
@@ -141,16 +141,16 @@ void main() {
     testWidgets('shows all three mode pills', (t) async {
       await t.pumpWidget(wrap(OutlinePanel(lily: _FakeLily())));
       await t.pumpAndSettle();
-      expect(find.text('Build My Way'), findsOneWidget);
-      expect(find.text('Auto Outline'), findsOneWidget);
-      expect(find.text('One Paragraph'), findsOneWidget);
+      expect(find.text('Build my way'), findsOneWidget);
+      expect(find.text('Auto outline'), findsOneWidget);
+      expect(find.text('One paragraph'), findsOneWidget);
     });
 
     testWidgets('Auto Outline generates the outline', (t) async {
       final lily = _FakeLily();
       await t.pumpWidget(wrap(OutlinePanel(lily: lily)));
       await t.pumpAndSettle();
-      await t.tap(find.text('Auto Outline'));
+      await t.tap(find.text('Auto outline'));
       await t.pumpAndSettle();
       expect(lily.lastMode, LilyMode.auto);
       expect(find.text('Generated section'), findsOneWidget);
@@ -161,7 +161,7 @@ void main() {
       final lily = _FakeLily();
       await t.pumpWidget(wrap(OutlinePanel(lily: lily)));
       await t.pumpAndSettle();
-      await t.tap(find.text('One Paragraph'));
+      await t.tap(find.text('One paragraph'));
       await t.pumpAndSettle();
       await t.tap(find.text('Conclusion'));
       await t.pumpAndSettle();
@@ -182,7 +182,7 @@ void main() {
       final lily = _FakeLily();
       await t.pumpWidget(wrap(OutlinePanel(lily: lily)));
       await t.pumpAndSettle();
-      await t.tap(find.text('Build My Way'));
+      await t.tap(find.text('Build my way'));
       await t.pumpAndSettle();
       await t.tap(find.text('Body Paragraph'));
       await t.enterText(find.byType(TextField), 'alignment research');

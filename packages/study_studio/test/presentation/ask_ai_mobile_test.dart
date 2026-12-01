@@ -143,7 +143,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // It was about congestion control: ways in, and follow-ups.
-    expect(find.text('IN YOUR STUDIO'), findsOne);
+    expect(find.text('In your studio'), findsOne);
     expect(find.text('Quiz · 1'), findsOne);
     await tester.tap(find.text('Quiz me on this'));
     expect(quizzed, ['cc']);

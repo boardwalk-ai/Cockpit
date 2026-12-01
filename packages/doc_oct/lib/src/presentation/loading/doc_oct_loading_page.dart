@@ -65,7 +65,7 @@ class _DocOctLoadingPageState extends State<DocOctLoadingPage>
             Text.rich(
               TextSpan(
                 style: theme.textTheme.displaySmall?.copyWith(
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                   fontStyle: FontStyle.italic,
                   letterSpacing: -1,
                 ),
@@ -79,10 +79,10 @@ class _DocOctLoadingPageState extends State<DocOctLoadingPage>
             ),
             const SizedBox(height: CockpitSpacing.sm),
             Text(
-              'ACADEMIC FORMATTER ENGINE',
+              'Academic formatter engine',
               style: theme.textTheme.labelSmall?.copyWith(
                 color: scheme.onSurfaceVariant,
-                letterSpacing: 3,
+                letterSpacing: 0,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -108,7 +108,7 @@ class _DocOctLoadingPageState extends State<DocOctLoadingPage>
                       TextSpan(
                         text: '$pct',
                         style: theme.textTheme.headlineSmall
-                            ?.copyWith(fontWeight: FontWeight.w800),
+                            ?.copyWith(fontWeight: FontWeight.w600),
                       ),
                       TextSpan(
                         text: '%',

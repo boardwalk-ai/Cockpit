@@ -64,21 +64,21 @@ void main() {
     await show(tester, full);
     expect(find.text('TCP congestion control'), findsWidgets);
     expect(find.text('3 of 8'), findsOne);
-    expect(find.text('NETWORKS CH4 · 10 MIN READ'), findsOne);
+    expect(find.text('Networks ch4 · 10 min read'), findsOne);
     expect(find.text('Key topic'), findsOne);
-    expect(find.text('IN ONE SENTENCE'), findsOne);
+    expect(find.text('In one sentence'), findsOne);
     // Paragraphs split on blank lines.
     expect(find.text('Like a careful driver.'), findsOne);
     expect(find.text('Lost packets are brake lights.'), findsOne);
     // Folded until asked.
     expect(find.text('ssthresh remembers where trouble began.'), findsNothing);
     for (final label in [
-      'FOR EXAMPLE',
-      'COMMON MISTAKE',
-      'MEMORY HOOK',
+      'For example',
+      'Common mistake',
+      'Memory hook',
       'Why it matters',
       'Check yourself',
-      'FROM YOUR NOTES',
+      'From your notes',
       'ch4.pdf · p.12',
     ]) {
       await tester.scrollUntilVisible(find.text(label), 200);
@@ -137,7 +137,7 @@ void main() {
       ),
     );
     expect(find.text('Names to numbers.'), findsOne);
-    expect(find.text('IN ONE SENTENCE'), findsNothing);
+    expect(find.text('In one sentence'), findsNothing);
     expect(find.text('Go deeper'), findsNothing);
     expect(find.text('Check yourself'), findsNothing);
     await tester.tap(find.text('Got it · Next topic'));

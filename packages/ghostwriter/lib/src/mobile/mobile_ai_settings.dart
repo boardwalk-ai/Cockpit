@@ -187,7 +187,7 @@ class _AiSettingsState extends State<_AiSettings> {
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 17,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   letterSpacing: -0.3,
                 ),
               ),
@@ -221,13 +221,13 @@ class _AiSettingsState extends State<_AiSettings> {
                     _notice!,
                     style: kGwBody.copyWith(
                       color: GwColors.accentSoft,
-                      fontSize: 11.5,
+                      fontSize: 12,
                     ),
                   ),
                 ],
                 const SizedBox(height: 20),
                 _Heading(
-                  'MODEL',
+                  'Model',
                   following: _following('model'),
                   onFollow: _scope == _app && !_following('model')
                       ? () => _save({'model': null})
@@ -254,7 +254,7 @@ class _AiSettingsState extends State<_AiSettings> {
                     ),
                 const SizedBox(height: 20),
                 _Heading(
-                  'PERSONALITY',
+                  'Personality',
                   following: _following('personality'),
                   onFollow: _scope == _app && !_following('personality')
                       ? () => _save({'personality': null})
@@ -425,8 +425,8 @@ class _ModelCard extends StatelessWidget {
                               color: model.locked
                                   ? GwColors.muted
                                   : Colors.white,
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -445,9 +445,9 @@ class _ModelCard extends StatelessWidget {
                               'PRO',
                               style: TextStyle(
                                 color: GwColors.gold,
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 0.6,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 0,
                               ),
                             ),
                           ),

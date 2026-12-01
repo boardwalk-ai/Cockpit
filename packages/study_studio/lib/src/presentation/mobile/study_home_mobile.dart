@@ -7,11 +7,13 @@ import '../format.dart';
 import 'mobile_header.dart';
 import 'mobile_motion.dart';
 import 'mobile_style.dart';
-import 'study_greeting.dart';
+import 'sm_calendar.dart' show smMonths;
 
 /// Study Studio's home on a phone, centred: the studio to pick up again as
 /// one large mastery ring with Continue and New at its lower corners, the
 /// AI's next topic, and the other studios. Hairlines and space, not cards.
+const _weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
 class StudyHomeMobile extends StatelessWidget {
   const StudyHomeMobile({
     super.key,
@@ -50,13 +52,13 @@ class StudyHomeMobile extends StatelessWidget {
     var i = 0;
     Widget appear(Widget child) => SmAppear(index: i++, child: child);
 
+    // The day, quietly, above the title: no greeting.
+    final day = now ?? DateTime.now();
     final hello = appear(
-      SmGreeting(
-        text: StudyGreetings.pick(
-          now ?? DateTime.now(),
-          name,
-          seed: greetingSeed ?? StudyGreetings.sessionSeed,
-        ),
+      Text(
+        '${_weekdays[day.weekday - 1]}, ${day.day} ${smMonths[day.month - 1]}',
+        textAlign: TextAlign.center,
+        style: t.small.copyWith(fontSize: 13, color: c.hint),
       ),
     );
 
@@ -76,15 +78,15 @@ class StudyHomeMobile extends StatelessWidget {
         Column(
           children: [
             hello,
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
             appear(
               Text(
                 'Pick up where you left off',
                 textAlign: TextAlign.center,
-                style: t.greeting.copyWith(fontSize: 23),
+                style: t.greeting,
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
             // The ring, Continue and New tucked in at its lower corners.
             appear(
               SizedBox(
@@ -157,7 +159,7 @@ class StudyHomeMobile extends StatelessWidget {
         if (next != null)
           Column(
             children: [
-              appear(const _Label('UP NEXT')),
+              appear(const _Label('Up next')),
               const SizedBox(height: 6),
               appear(_UpNext(studio: next.studio, topic: next.topic)),
             ],
@@ -165,7 +167,7 @@ class StudyHomeMobile extends StatelessWidget {
         Column(
           children: [
             if (others.isNotEmpty) ...[
-              appear(const _Label('YOUR STUDIOS')),
+              appear(const _Label('Your studios')),
               const SizedBox(height: 8),
               for (final (k, studio) in others.indexed)
                 appear(
@@ -181,8 +183,8 @@ class StudyHomeMobile extends StatelessWidget {
                   child: Text(
                     'View all ${studios.length}',
                     style: t.small.copyWith(
-                      fontSize: 12,
-                      color: c.accentSoft,
+                      fontSize: 13,
+                      color: c.text,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -209,7 +211,7 @@ class StudyHomeMobile extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               for (final (k, group) in groups.indexed) ...[
-                if (k > 0) const SizedBox(height: 34),
+                if (k > 0) const SizedBox(height: 28),
                 group,
               ],
             ],
@@ -297,14 +299,12 @@ class _UpNext extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.auto_awesome_rounded, size: 14, color: c.accentSoft),
-                const SizedBox(width: 5),
                 Flexible(
                   child: Text(
                     'Your weakest topic · ${topic.estimatedStudyTimeMinutes} min',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: t.small.copyWith(fontSize: 12, color: c.accentSoft),
+                    style: t.small.copyWith(fontSize: 12, color: c.muted),
                   ),
                 ),
               ],
@@ -335,7 +335,7 @@ class _NewStudioButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = SmColors.of(context);
-    final fg = filled ? Colors.white : c.accentSoft;
+    final fg = filled ? Colors.white : c.text;
     return SmPressable(
       semanticLabel: 'New study studio',
       haptic: SmHaptics.thud,
@@ -343,10 +343,10 @@ class _NewStudioButton extends StatelessWidget {
       child: Container(
         height: 50,
         decoration: BoxDecoration(
-          color: filled ? c.accent : c.accent.withValues(alpha: 0.10),
+          color: filled ? c.accent : c.raised,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
-            color: filled ? c.accent : c.accent.withValues(alpha: 0.55),
+            color: filled ? c.accent : c.line,
           ),
         ),
         child: Row(
@@ -405,15 +405,7 @@ class _CornerButton extends StatelessWidget {
               shape: BoxShape.circle,
               color: filled ? c.accent : Colors.transparent,
               border: filled ? null : Border.all(color: c.line),
-              boxShadow: filled
-                  ? [
-                      BoxShadow(
-                        color: c.accent.withValues(alpha: 0.35),
-                        blurRadius: 16,
-                        offset: const Offset(0, 6),
-                      ),
-                    ]
-                  : null,
+              // Flat: the red fill is enough.
             ),
             child: Icon(icon, color: filled ? Colors.white : c.text, size: 24),
           ),
@@ -460,7 +452,6 @@ class _Totals extends StatelessWidget {
           TextSpan(text: '${plural(topics, 'topic')} · '),
           TextSpan(
             text: '$mastery% mastered',
-            style: TextStyle(color: c.accentSoft),
           ),
         ],
       ),

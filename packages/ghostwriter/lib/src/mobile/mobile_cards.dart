@@ -100,7 +100,7 @@ class _GwStepCardState extends State<GwStepCard> {
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 11.5,
+                              fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -113,7 +113,7 @@ class _GwStepCardState extends State<GwStepCard> {
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: kGwBody.copyWith(
-                                  fontSize: 11.5,
+                                  fontSize: 12,
                                   height: 1.35,
                                   color: step.status == StepStatus.failed
                                       ? const Color(0xFFFF9A9E)
@@ -148,7 +148,7 @@ class _GwStepCardState extends State<GwStepCard> {
                             child: Text(
                               line,
                               style: kGwBody.copyWith(
-                                fontSize: 11.5,
+                                fontSize: 12,
                                 height: 1.4,
                                 color: const Color(0xFFBDBEC1),
                               ),
@@ -263,8 +263,8 @@ class GwWritingCard extends StatelessWidget {
                       },
                       style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -299,7 +299,7 @@ class _CountingWords extends StatelessWidget {
             : '${value.round()} words',
         style: const TextStyle(
           color: GwColors.muted,
-          fontSize: 11.5,
+          fontSize: 12,
           fontWeight: FontWeight.w600,
           fontFeatures: [FontFeature.tabularFigures()],
         ),
@@ -308,51 +308,13 @@ class _CountingWords extends StatelessWidget {
   }
 }
 
-/// A rounded bar that eases to [fraction], with a light sweeping across it
-/// while [active].
-class _ProgressBar extends StatefulWidget {
+/// A rounded bar that eases to [fraction]: red while [active], green when
+/// done.
+class _ProgressBar extends StatelessWidget {
   const _ProgressBar({required this.fraction, required this.active});
 
   final double fraction;
   final bool active;
-
-  @override
-  State<_ProgressBar> createState() => _ProgressBarState();
-}
-
-class _ProgressBarState extends State<_ProgressBar>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _sweep = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1600),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _sync();
-  }
-
-  @override
-  void didUpdateWidget(_ProgressBar oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _sync();
-  }
-
-  void _sync() {
-    final animate = widget.active && !MediaQuery.disableAnimationsOf(context);
-    if (animate && !_sweep.isAnimating) {
-      _sweep.repeat();
-    } else if (!animate && _sweep.isAnimating) {
-      _sweep.stop();
-    }
-  }
-
-  @override
-  void dispose() {
-    _sweep.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -363,40 +325,13 @@ class _ProgressBarState extends State<_ProgressBar>
         color: const Color(0x1AFFFFFF),
         alignment: Alignment.centerLeft,
         child: TweenAnimationBuilder<double>(
-          tween: Tween(end: widget.fraction),
+          tween: Tween(end: fraction),
           duration: const Duration(milliseconds: 900),
           curve: Curves.easeOutCubic,
           builder: (context, value, _) => FractionallySizedBox(
             widthFactor: value,
-            child: AnimatedBuilder(
-              animation: _sweep,
-              builder: (context, _) {
-                final x = -1.5 + 3 * _sweep.value;
-                return DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: widget.active
-                          ? const [Color(0xFFFF4A4F), Color(0xFFFF8A65)]
-                          : const [Color(0xFF2FBF71), Color(0xFF3DDC84)],
-                    ),
-                  ),
-                  child: widget.active
-                      ? DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment(x - 0.5, 0),
-                              end: Alignment(x + 0.5, 0),
-                              colors: const [
-                                Color(0x00FFFFFF),
-                                Color(0x55FFFFFF),
-                                Color(0x00FFFFFF),
-                              ],
-                            ),
-                          ),
-                        )
-                      : null,
-                );
-              },
+            child: ColoredBox(
+              color: active ? GwColors.accent : const Color(0xFF2FBF71),
             ),
           ),
         ),
@@ -517,7 +452,7 @@ class _GwQuestionCardState extends State<GwQuestionCard> {
                         style: TextStyle(
                           color: Color(0xFFFF777D),
                           fontSize: 11,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -595,7 +530,7 @@ class _GwQuestionCardState extends State<GwQuestionCard> {
                   ),
                 GwChoiceChip(
                   label: 'Suggest more',
-                  icon: Icons.auto_awesome_rounded,
+                  icon: Icons.add_rounded,
                   onTap: () => _send('__suggest_more__'),
                 ),
               ],
@@ -771,7 +706,7 @@ class _SourceReviewState extends State<_SourceReview> {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: Colors.white,
-                          fontSize: 11.5,
+                          fontSize: 12,
                           height: 1.3,
                           fontWeight: FontWeight.w600,
                           decoration: rejected
@@ -841,7 +776,7 @@ class _SourceReviewState extends State<_SourceReview> {
                                     'Add a focus note',
                                     style: TextStyle(
                                       color: Color(0xFFFF777D),
-                                      fontSize: 11.5,
+                                      fontSize: 12,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -857,7 +792,7 @@ class _SourceReviewState extends State<_SourceReview> {
                               cursorColor: GwColors.accent,
                               textCapitalization: TextCapitalization.sentences,
                               style: kGwBody.copyWith(
-                                fontSize: 11.5,
+                                fontSize: 12,
                                 color: Colors.white,
                               ),
                               decoration: InputDecoration(
@@ -869,7 +804,7 @@ class _SourceReviewState extends State<_SourceReview> {
                                 hintText:
                                     'What should I take from this source?',
                                 hintStyle: kGwBody.copyWith(
-                                  fontSize: 11.5,
+                                  fontSize: 12,
                                   color: GwColors.hint,
                                 ),
                               ),
@@ -949,7 +884,7 @@ class GwChoiceChip extends StatelessWidget {
                 label,
                 style: TextStyle(
                   color: selected ? Colors.white : const Color(0xFFD7D7D9),
-                  fontSize: 11.5,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -1044,19 +979,14 @@ class _ConfirmButton extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
-          gradient: enabled
-              ? const LinearGradient(
-                  colors: [Color(0xFFFF4A4F), Color(0xFFE8202A)],
-                )
-              : null,
-          color: enabled ? null : const Color(0x14FFFFFF),
+          color: enabled ? OctoRed.fill : const Color(0x14FFFFFF),
         ),
         child: Text(
           label,
           style: TextStyle(
             color: enabled ? Colors.white : GwColors.hint,
             fontSize: 12,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),
@@ -1122,7 +1052,7 @@ class _AnswerChips extends StatelessWidget {
               _label(v),
               style: const TextStyle(
                 color: Colors.white,
-                fontSize: 11.5,
+                fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -1277,14 +1207,14 @@ class _GwDownloadCardState extends State<GwDownloadCard> {
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 13,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   Text(
                     'Formatted and ready to hand in',
                     style: kGwBody.copyWith(
                       color: GwColors.muted,
-                      fontSize: 11.5,
+                      fontSize: 12,
                       height: 1.3,
                     ),
                   ),
@@ -1331,14 +1261,14 @@ class GwEditorCard extends StatelessWidget {
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 13,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   Text(
                     'Read and refine your essay',
                     style: kGwBody.copyWith(
                       color: GwColors.muted,
-                      fontSize: 11.5,
+                      fontSize: 12,
                       height: 1.3,
                     ),
                   ),

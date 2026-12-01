@@ -1,3 +1,4 @@
+import 'package:cockpit_ui/cockpit_ui.dart' show OctoMotion;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -67,7 +68,7 @@ class _GwPressableState extends State<GwPressable> {
         child: AnimatedScale(
           scale: _pressed && !reduceMotion ? widget.pressedScale : 1,
           duration: Duration(milliseconds: _pressed ? 90 : 480),
-          curve: _pressed ? Curves.easeOut : Curves.elasticOut,
+          curve: _pressed ? Curves.easeOut : OctoMotion.ease,
           child: widget.child,
         ),
       ),

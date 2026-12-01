@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:cockpit_ui/cockpit_ui.dart' show OctoMotion;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -538,7 +539,7 @@ class _LightningMobileState extends State<LightningMobile> {
           ),
           AnimatedPositioned(
             duration: const Duration(milliseconds: 360),
-            curve: Curves.easeOutBack,
+            curve: OctoMotion.ease,
             left: 12,
             right: 12,
             bottom: feedbackWrong ? 12 + bottom : -360,
@@ -620,14 +621,8 @@ class _Bar extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(99),
               border: Border.all(color: hot ? _amber : c.line, width: 1.5),
-              boxShadow: hot
-                  ? [
-                      BoxShadow(
-                        color: _amber.withValues(alpha: 0.3),
-                        blurRadius: 14,
-                      ),
-                    ]
-                  : null,
+              // No glow: depth comes from the surface.
+
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -642,7 +637,7 @@ class _Bar extends StatelessWidget {
                   '$streak',
                   style: TextStyle(
                     fontFamily: SmFonts.heading,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     fontSize: 13,
                     color: hot ? const Color(0xFFF5C04A) : c.text,
                   ),
@@ -717,7 +712,7 @@ class _Progress extends StatelessWidget {
                 'Question ${index + 1} of $total',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: t.small.copyWith(fontSize: 11.5),
+                style: t.small.copyWith(fontSize: 12),
               ),
             ),
             AnimatedSwitcher(
@@ -725,7 +720,7 @@ class _Progress extends StatelessWidget {
               child: Text(
                 flow,
                 key: ValueKey(flow),
-                style: t.small.copyWith(fontSize: 11.5, color: color),
+                style: t.small.copyWith(fontSize: 12, color: color),
               ),
             ),
           ],
@@ -854,16 +849,6 @@ class _Clock extends StatelessWidget {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: typing ? c.raised : face,
-                        boxShadow: typing
-                            ? null
-                            : [
-                                BoxShadow(
-                                  color: face.withValues(
-                                    alpha: holding ? 0.55 : 0.3,
-                                  ),
-                                  blurRadius: holding ? 34 : 20,
-                                ),
-                              ],
                       ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -878,7 +863,7 @@ class _Clock extends StatelessWidget {
                             '$left',
                             style: TextStyle(
                               fontFamily: SmFonts.heading,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                               fontSize: typing ? 38 : 14,
                               color: typing ? c.text : Colors.white,
                             ),
@@ -968,7 +953,7 @@ class _Below extends StatelessWidget {
                 right!,
                 style: const TextStyle(
                   fontFamily: SmFonts.heading,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                   fontSize: 17,
                   color: Color(0xFF5DCAA5),
                 ),
@@ -986,7 +971,7 @@ class _Below extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: t.small.copyWith(
-              fontSize: 12.5,
+              fontSize: 13,
               color: const Color(0xFFF5C04A),
             ),
           );
@@ -1072,7 +1057,7 @@ class _Below extends StatelessWidget {
           hintLine ??
               Text(
                 enabled ? 'Hold to answer' : '',
-                style: t.small.copyWith(fontSize: 12.5, color: c.hint),
+                style: t.small.copyWith(fontSize: 13, color: c.hint),
               ),
       ],
     );
@@ -1154,7 +1139,7 @@ class _Missed extends StatelessWidget {
                 said == null ? 'Time’s up' : 'Not quite',
                 style: TextStyle(
                   fontFamily: SmFonts.heading,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                   fontSize: 17,
                   color: c.accent,
                 ),
@@ -1177,7 +1162,7 @@ class _Missed extends StatelessWidget {
             item.answer,
             style: TextStyle(
               fontFamily: SmFonts.heading,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               fontSize: 16,
               color: text,
             ),
@@ -1191,7 +1176,7 @@ class _Missed extends StatelessWidget {
                   item.explanation.trim(),
                   style: TextStyle(
                     fontFamily: SmFonts.reading,
-                    fontSize: 14.5,
+                    fontSize: 15,
                     height: 1.5,
                     color: text,
                   ),
@@ -1217,7 +1202,7 @@ class _Missed extends StatelessWidget {
                     'Next question',
                     style: TextStyle(
                       fontFamily: SmFonts.heading,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       fontSize: 14,
                       color: Colors.white,
                     ),
@@ -1287,7 +1272,7 @@ class _Paused extends StatelessWidget {
                   'Resume',
                   style: TextStyle(
                     fontFamily: SmFonts.heading,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     fontSize: 14,
                     color: Colors.white,
                   ),
@@ -1352,7 +1337,7 @@ class _Done extends StatelessWidget {
               style: TextStyle(
                 fontFamily: SmFonts.heading,
                 fontSize: 19,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
                 color: c.text,
               ),
             ),
@@ -1390,7 +1375,7 @@ class _Done extends StatelessWidget {
                         const SizedBox(width: 8),
                         stat('$acc%', 'accuracy'),
                         const SizedBox(width: 8),
-                        stat('🔥 $best', 'best streak'),
+                        stat('Best $best', 'best streak'),
                       ],
                     ),
                   ),
@@ -1402,7 +1387,7 @@ class _Done extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'WEAK TOPICS',
+                            'Weak topics',
                             style: t.section.copyWith(fontSize: 11),
                           ),
                           const SizedBox(height: 8),
@@ -1429,7 +1414,7 @@ class _Done extends StatelessWidget {
                                     child: Text(
                                       title,
                                       style: t.small.copyWith(
-                                        fontSize: 12.5,
+                                        fontSize: 13,
                                         color: c.text,
                                       ),
                                     ),
@@ -1475,7 +1460,7 @@ class _Done extends StatelessWidget {
                           'Go again',
                           style: TextStyle(
                             fontFamily: SmFonts.heading,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                             fontSize: 14,
                             color: Colors.white,
                           ),

@@ -56,7 +56,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Start your first studio'), findsOneWidget);
       expect(find.text('New study studio'), findsOneWidget);
-      expect(find.text('YOUR STUDIOS'), findsNothing);
+      expect(find.text('Your studios'), findsNothing);
     });
 
     testWidgets('says when the studios did not load', (tester) async {
@@ -81,8 +81,8 @@ void main() {
       expect(find.text('Pick up where you left off'), findsOneWidget);
       expect(find.text('Continue'), findsOneWidget);
       expect(find.text('New'), findsOneWidget);
-      expect(find.text('UP NEXT'), findsOneWidget);
-      expect(find.text('YOUR STUDIOS'), findsOneWidget);
+      expect(find.text('Up next'), findsOneWidget);
+      expect(find.text('Your studios'), findsOneWidget);
       expect(find.text('View all ${mock.length}'), findsOneWidget);
       // No desktop tab bar or theme switcher on the phone.
       expect(find.text('Cockpit'), findsNothing);
@@ -107,14 +107,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(
-        find.text(
-          StudyGreetings.pick(DateTime(2026, 10, 5, 15), 'Dev Trhein', seed: 1),
-        ),
-        findsOneWidget,
-      );
-      // GhostWriter's floating header: Home, the wordmark, one settings
-      // button; the credits are inside it.
+      // The day as a quiet line, no greeting.
+      expect(find.text('Monday, 5 October'), findsOneWidget);
+      // The header: Home, the wordmark, one settings button; the credits
+      // are inside it.
       expect(find.byIcon(Icons.home_outlined), findsOneWidget);
       expect(find.byType(SmHeader), findsOneWidget);
       expect(find.text('56,085'), findsNothing);
@@ -128,7 +124,7 @@ void main() {
       expect(find.text('Studio 5'), findsOneWidget);
       expect(find.text('Studio 6'), findsNothing);
       // No topics anywhere: nothing to suggest.
-      expect(find.text('UP NEXT'), findsNothing);
+      expect(find.text('Up next'), findsNothing);
       // Everything fits on the screen, under the header.
       expect(tester.getCenter(find.text('View all 7')).dy, lessThan(844));
       expect(

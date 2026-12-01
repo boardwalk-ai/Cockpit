@@ -38,9 +38,9 @@ class _DeckEntry {
   final (IconData, String)? badge;
 
   String get kicker => switch (kind) {
-    _DeckKind.notebook => 'OCTONOTES',
-    _DeckKind.studio => 'STUDY STUDIO',
-    _DeckKind.file => 'YOUR FILE',
+    _DeckKind.notebook => 'Notebook',
+    _DeckKind.studio => 'Studio',
+    _DeckKind.file => 'Your file',
   };
 
   bool passes(_DeckFilter f) => switch (f) {
@@ -419,7 +419,7 @@ class _DeckPageState extends ConsumerState<DeckPage> {
                   Text(
                     'The Shelf',
                     style: theme.textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: -0.8,
                     ),
                   ),
@@ -479,7 +479,7 @@ class _DeckPageState extends ConsumerState<DeckPage> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: theme.textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                               const SizedBox(height: 2),
@@ -599,7 +599,7 @@ class _DeckPageState extends ConsumerState<DeckPage> {
             for (var i = 0; i < count; i++)
               AnimatedContainer(
                 duration: const Duration(milliseconds: 350),
-                curve: Curves.easeOutBack,
+                curve: OctoMotion.ease,
                 margin: const EdgeInsets.symmetric(horizontal: 3),
                 width: i == _index ? 18 : 6,
                 height: 6,

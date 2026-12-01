@@ -74,11 +74,11 @@ class _WizardSetupPageState extends State<WizardSetupPage> {
                   children: [
                     // Topic
                     Text(
-                      'ESSAY TOPIC OR ASSIGNMENT PROMPT',
+                      'Essay topic or assignment prompt',
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: scheme.onSurfaceVariant,
-                        letterSpacing: 1.6,
-                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: CockpitSpacing.sm),
@@ -135,11 +135,11 @@ class _WizardSetupPageState extends State<WizardSetupPage> {
 
                     // Citation format
                     Text(
-                      'CITATION FORMAT',
+                      'Citation format',
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: scheme.onSurfaceVariant,
-                        letterSpacing: 1.6,
-                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: CockpitSpacing.md),

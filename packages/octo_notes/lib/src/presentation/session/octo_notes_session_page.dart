@@ -249,7 +249,7 @@ class _SessionTopBar extends StatelessWidget {
               children: [
                 Text('Cellular Respiration Lecture',
                     style: theme.textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w700),
+                        ?.copyWith(fontWeight: FontWeight.w600),
                     overflow: TextOverflow.ellipsis),
                 Text('Biology 101 • Week 4',
                     style: theme.textTheme.bodySmall
@@ -367,8 +367,8 @@ class _LiveBadge extends StatelessWidget {
           Text('LIVE',
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
                     color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.5,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0,
                   )),
         ],
       ),
@@ -726,7 +726,7 @@ class _DocTitleFieldState extends State<_DocTitleField> {
       controller: _tc,
       onChanged: (v) => widget.controller.docTitle = v,
       style: theme.textTheme.headlineMedium
-          ?.copyWith(fontWeight: FontWeight.w700),
+          ?.copyWith(fontWeight: FontWeight.w600),
       decoration: const InputDecoration(
         isCollapsed: true,
         filled: false,
@@ -1327,11 +1327,11 @@ class _BlockFieldState extends State<_BlockField> {
     final t = Theme.of(context).textTheme;
     switch (widget.block.type) {
       case BlockType.h1:
-        return t.headlineSmall?.copyWith(fontWeight: FontWeight.w700);
+        return t.headlineSmall?.copyWith(fontWeight: FontWeight.w600);
       case BlockType.h2:
-        return t.titleLarge?.copyWith(fontWeight: FontWeight.w700);
+        return t.titleLarge?.copyWith(fontWeight: FontWeight.w600);
       case BlockType.h3:
-        return t.titleMedium?.copyWith(fontWeight: FontWeight.w700);
+        return t.titleMedium?.copyWith(fontWeight: FontWeight.w600);
       case BlockType.quote:
         return t.bodyLarge?.copyWith(fontStyle: FontStyle.italic);
       case BlockType.formula:
@@ -1515,7 +1515,7 @@ class _AiTag extends StatelessWidget {
           const SizedBox(width: 3),
           Text('AI',
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: scheme.primary, fontWeight: FontWeight.w700)),
+                  color: scheme.primary, fontWeight: FontWeight.w600)),
         ],
       ),
     );

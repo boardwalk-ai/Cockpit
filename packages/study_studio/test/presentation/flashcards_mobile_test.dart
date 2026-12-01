@@ -45,7 +45,7 @@ void main() {
   ) async {
     await show(tester, [card('a'), card('b')]);
     expect(find.text('Question a?'), findsOne);
-    expect(find.text('TCP BASICS'), findsOne);
+    expect(find.text('TCP basics'), findsOne);
     expect(find.text('1/2'), findsOne);
 
     await tester.tap(find.text('Question a?'));

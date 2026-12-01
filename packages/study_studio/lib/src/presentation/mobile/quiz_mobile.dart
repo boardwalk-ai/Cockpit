@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:cockpit_ui/cockpit_ui.dart' show OctoMotion;
 import 'package:flutter/material.dart';
 
 import '../../domain/entities/quiz_question.dart';
@@ -148,7 +149,7 @@ class _QuizMobileState extends State<QuizMobile> {
           // The why, rising once the question is answered.
           AnimatedPositioned(
             duration: const Duration(milliseconds: 380),
-            curve: Curves.easeOutBack,
+            curve: OctoMotion.ease,
             left: 0,
             right: 0,
             bottom: _correct == null ? -320 : 0,
@@ -230,7 +231,7 @@ class _Bar extends StatelessWidget {
             done ? 'Done' : '${index + 1}/$total',
             style: t.small.copyWith(
               fontFamily: SmFonts.heading,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               fontSize: 12,
             ),
           ),
@@ -286,10 +287,10 @@ class _QuestionState extends State<_Question> {
     final t = SmText.of(context);
     final q = widget.question;
     final label = switch (q.type) {
-      _ when _typed && q.type == QuizType.fillBlank => 'FILL THE BLANK',
-      _ when _typed => 'SHORT ANSWER',
-      QuizType.trueFalse => 'TRUE OR FALSE',
-      _ => 'MULTIPLE CHOICE',
+      _ when _typed && q.type == QuizType.fillBlank => 'Fill the blank',
+      _ when _typed => 'Short answer',
+      QuizType.trueFalse => 'True or false',
+      _ => 'Multiple choice',
     };
     final blank = q.type == QuizType.fillBlank && q.question.contains('____');
     final questionStyle = TextStyle(
@@ -354,11 +355,11 @@ class _QuestionState extends State<_Question> {
         Text(
           [
             label,
-            if (widget.topic.isNotEmpty) widget.topic.toUpperCase(),
+            if (widget.topic.isNotEmpty) widget.topic,
           ].join(' · '),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: t.section.copyWith(fontSize: 11, letterSpacing: 1.3),
+          style: t.section.copyWith(fontSize: 11, letterSpacing: 0),
         ),
         const SizedBox(height: 12),
         if (blank)
@@ -403,7 +404,7 @@ class _BlankQuestion extends StatelessWidget {
             text: word,
             style: TextStyle(
               fontFamily: SmFonts.heading,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               color: c.accentSoft,
               decoration: TextDecoration.underline,
               decorationColor: c.accent,
@@ -468,7 +469,7 @@ class _Choice extends StatelessWidget {
                     letter ?? '',
                     style: t.small.copyWith(
                       fontFamily: SmFonts.heading,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       color: c.hint,
                     ),
                   ))
@@ -487,7 +488,7 @@ class _Choice extends StatelessWidget {
         onTap: answered ? null : onTap,
         child: AnimatedScale(
           duration: const Duration(milliseconds: 260),
-          curve: Curves.easeOutBack,
+          curve: OctoMotion.ease,
           scale: state != null && (mine || right) ? 1.02 : 1,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 220),
@@ -713,7 +714,7 @@ class _Why extends StatelessWidget {
   final double bottom;
   final VoidCallback onNext;
 
-  static const _cheers = ['Nice!', 'Spot on', 'Correct', 'You got it'];
+  static const _cheers = ['Nice', 'Spot on', 'Correct', 'You got it'];
 
   @override
   Widget build(BuildContext context) {
@@ -751,7 +752,7 @@ class _Why extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: SmFonts.heading,
                   fontSize: 18,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                   color: tint,
                 ),
               ),
@@ -766,7 +767,7 @@ class _Why extends StatelessWidget {
                   question.explanation.trim(),
                   style: TextStyle(
                     fontFamily: SmFonts.reading,
-                    fontSize: 15.5,
+                    fontSize: 16,
                     height: 1.55,
                     color: text,
                   ),
@@ -793,7 +794,7 @@ class _Why extends StatelessWidget {
                     style: const TextStyle(
                       fontFamily: SmFonts.heading,
                       fontSize: 14,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       color: Colors.white,
                     ),
                   ),
@@ -882,7 +883,7 @@ class _Results extends StatelessWidget {
                             style: TextStyle(
                               fontFamily: SmFonts.heading,
                               fontSize: 34,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                               color: c.text,
                             ),
                           ),
@@ -917,7 +918,7 @@ class _Results extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        'REVIEW THESE',
+                        'Review these',
                         style: t.section.copyWith(fontSize: 11),
                       ),
                       const SizedBox(height: 6),
@@ -1041,7 +1042,7 @@ class _Button extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: SmFonts.heading,
                     fontSize: 14,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     color: textColor,
                   ),
                 ),

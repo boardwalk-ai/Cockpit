@@ -131,11 +131,11 @@ class _PageBreakPainter extends CustomPainter {
       // Centered "PAGE BREAK" label on a clear patch.
       final tp = TextPainter(
         text: const TextSpan(
-          text: 'PAGE BREAK',
+          text: 'Page break',
           style: TextStyle(
             fontSize: 10,
-            letterSpacing: 2,
-            fontWeight: FontWeight.w700,
+            letterSpacing: 0,
+            fontWeight: FontWeight.w600,
             color: Color(0xFF9AA0AA),
           ),
         ),

@@ -139,7 +139,7 @@ class _GhostWriterSignInState extends State<GhostWriterSignIn>
                         'Your OctoCredits come with it.',
                         textAlign: TextAlign.center,
                         style: kGwBody.copyWith(
-                          fontSize: 11.5,
+                          fontSize: 12,
                           height: 1.5,
                           color: GwColors.hint,
                         ),
@@ -174,13 +174,6 @@ class _GoogleButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: busy ? 0.85 : 1),
           borderRadius: BorderRadius.circular(999),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x40000000),
-              blurRadius: 20,
-              offset: Offset(0, 8),
-            ),
-          ],
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -200,7 +193,7 @@ class _GoogleButton extends StatelessWidget {
                 style: TextStyle(
                   color: Color(0xFF4285F4),
                   fontSize: 18,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             const SizedBox(width: 12),
@@ -209,7 +202,7 @@ class _GoogleButton extends StatelessWidget {
               style: const TextStyle(
                 color: Color(0xFF1C1D1F),
                 fontSize: 14,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ],

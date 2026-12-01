@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:cockpit_ui/cockpit_ui.dart' show OctoMotion;
 import 'package:flutter/material.dart';
 
 import '../../domain/entities/scenario.dart';
@@ -269,7 +270,7 @@ class _ScenarioMobileState extends State<ScenarioMobile> {
                             style: TextStyle(
                               fontFamily: SmFonts.heading,
                               fontSize: 14,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               color: onNext == null ? c.hint : Colors.white,
                             ),
                           ),
@@ -305,7 +306,7 @@ class _Steps extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = SmColors.of(context);
     final t = SmText.of(context);
-    const names = ['BRIEF', 'INVESTIGATE', 'DECIDE'];
+    const names = ['Brief', 'Investigate', 'Decide'];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -314,7 +315,7 @@ class _Steps extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(
               'Scenario $number of $total',
-              style: t.small.copyWith(fontSize: 11.5),
+              style: t.small.copyWith(fontSize: 12),
             ),
           ),
         Row(
@@ -382,7 +383,7 @@ class _Tag extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: t.small.copyWith(fontSize: 11.5, color: ink),
+              style: t.small.copyWith(fontSize: 12, color: ink),
             ),
           ),
         ],
@@ -418,7 +419,7 @@ class _Brief extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        Text('THE SITUATION', style: t.section.copyWith(fontSize: 11)),
+        Text('The situation', style: t.section.copyWith(fontSize: 11)),
         const SizedBox(height: 8),
         Text(
           s.problem.trim(),
@@ -442,7 +443,7 @@ class _Brief extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'YOUR TASK',
+                  'Your task',
                   style: t.section.copyWith(
                     fontSize: 11,
                     color: dark
@@ -457,7 +458,7 @@ class _Brief extends StatelessWidget {
                     fontFamily: SmFonts.heading,
                     fontSize: 16,
                     height: 1.4,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     color: dark
                         ? const Color(0xFFFFE3E4)
                         : const Color(0xFF5C0D12),
@@ -511,7 +512,7 @@ class _Clues extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text('CLUES', style: t.section.copyWith(fontSize: 11)),
+            Text('Clues', style: t.section.copyWith(fontSize: 11)),
             const Spacer(),
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 220),
@@ -520,7 +521,7 @@ class _Clues extends StatelessWidget {
               child: Text(
                 '${found.length} of ${clues.length} found',
                 key: ValueKey(found.length),
-                style: t.small.copyWith(fontSize: 11.5),
+                style: t.small.copyWith(fontSize: 12),
               ),
             ),
           ],
@@ -528,7 +529,7 @@ class _Clues extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           'Tap a card to inspect it.',
-          style: t.small.copyWith(fontSize: 12.5),
+          style: t.small.copyWith(fontSize: 13),
         ),
         const SizedBox(height: 10),
         LayoutBuilder(
@@ -582,7 +583,7 @@ class _ClueCard extends StatelessWidget {
         duration: smReduceMotion(context)
             ? Duration.zero
             : const Duration(milliseconds: 520),
-        curve: Curves.easeOutBack,
+        curve: OctoMotion.ease,
         builder: (context, v, _) {
           final angle = v.clamp(0.0, 1.0) * math.pi;
           final back = angle > math.pi / 2;
@@ -601,7 +602,7 @@ class _ClueCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        clue.label.toUpperCase(),
+                        clue.label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: t.section.copyWith(
@@ -616,7 +617,7 @@ class _ClueCard extends StatelessWidget {
                         clue.detail.trim(),
                         style: TextStyle(
                           fontFamily: SmFonts.body,
-                          fontSize: 12.5,
+                          fontSize: 13,
                           height: 1.45,
                           color: dark
                               ? const Color(0xFFD6E6F7)
@@ -714,7 +715,7 @@ class _Decide extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('YOUR CALL', style: t.section.copyWith(fontSize: 11)),
+        Text('Your call', style: t.section.copyWith(fontSize: 11)),
         const SizedBox(height: 6),
         Text('What would you do first?', style: t.title.copyWith(fontSize: 17)),
         const SizedBox(height: 12),
@@ -778,7 +779,7 @@ class _Decide extends StatelessWidget {
                                     'ABCDEFGH'[i % 8],
                                     style: t.small.copyWith(
                                       fontFamily: SmFonts.heading,
-                                      fontWeight: FontWeight.w700,
+                                      fontWeight: FontWeight.w600,
                                       color: state != null
                                           ? Colors.white
                                           : c.hint,
@@ -858,7 +859,7 @@ class _Outcome extends StatelessWidget {
                         style: TextStyle(
                           fontFamily: SmFonts.heading,
                           fontSize: 17,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                           color: tint,
                         ),
                       ),
@@ -893,7 +894,7 @@ class _Outcome extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'WHAT YOU PRACTISED',
+                  'What you practised',
                   style: t.section.copyWith(fontSize: 11),
                 ),
                 const SizedBox(height: 6),
@@ -915,7 +916,7 @@ class _Outcome extends StatelessWidget {
                         Expanded(
                           child: Text(
                             skill,
-                            style: t.body.copyWith(fontSize: 13.5),
+                            style: t.body.copyWith(fontSize: 14),
                           ),
                         ),
                       ],
@@ -933,7 +934,7 @@ class _Outcome extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'RELATED LESSONS',
+                  'Related lessons',
                   style: t.section.copyWith(fontSize: 11),
                 ),
                 const SizedBox(height: 8),
